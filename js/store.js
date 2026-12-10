@@ -160,7 +160,9 @@ window.App = window.App || {};
     throwAway: function (id) {
       const it = state.items.find(function (x) { return x.id === id; });
       if (!it) return;
-      state.waste.push({ key: it.key, name: it.name, date: isoDate(new Date()) });
+      // V5: a kidobott tétel becsült értéke (egy csomag ára) a pazarlás-statisztikához
+      const ft = it.key && App.packInfo ? App.packInfo(it.key, state.prices).price : 0;
+      state.waste.push({ key: it.key, name: it.name, date: isoDate(new Date()), ft: ft });
       if (state.waste.length > 500) state.waste.shift();
       state.items = state.items.filter(function (x) { return x.id !== id; });
       persist();
@@ -312,8 +314,8 @@ window.App = window.App || {};
       persist();
     },
 
-    logReceipt: function (store, count) {
-      state.receipts.push({ id: uid(), date: isoDate(new Date()), store: store, items: count });
+    logReceipt: function (store, count, spend) {
+      state.receipts.push({ id: uid(), date: isoDate(new Date()), store: store, items: count, spend: spend || null });
       if (state.receipts.length > 50) state.receipts.shift();
       persist();
     },

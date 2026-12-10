@@ -328,11 +328,21 @@
     });
     if (shown.length > 1) html += '</div>';
     if (shown.length) html += '<button class="btn block" id="t-reroll">🔄 Másik javaslatok</button>';
+    html += statTeaser();
     view.innerHTML = html;
     bindToday();
     bindUncertain(view, function () { if (!view.querySelector('[data-chk]')) render(); });
   }
 
+  // V5: kis összefoglaló a Ma fül alján → Statisztika oldal
+  function statTeaser() {
+    if (!App.statsFor) return '';
+    const x = App.statsFor(S.get(), 'honap', S.isoDate(new Date()));
+    if (!x.cooked && !x.receipts && !x.waste) return '';
+    return '<button class="card stat-teaser" data-goto="stat"><span class="st-ico">📊</span><span class="grow"><b>A hónapod</b><span class="small muted">' +
+      [x.cooked ? x.cooked + ' főzés' : '', x.spend ? '~' + App.fmtFt(App.roundFt(x.spend)) + ' költés' : '', x.waste ? x.waste + ' kidobva' : ''].filter(Boolean).join(' · ') +
+      '</span></span><span aria-hidden="true">›</span></button>';
+  }
   function bindToday() {
     const q = document.getElementById('t-quick'); if (q) q.onclick = function () { ui.todayQuick = !ui.todayQuick; render(); };
     const o = document.getElementById('t-others'); if (o) o.onclick = function () { ui.forOthers = !ui.forOthers; ui.servings = {}; render(); };
@@ -556,6 +566,93 @@
     };
   }
 
+  // ---------- Statisztika (V5) ----------
+  // Költés-donut: kategóriánként fix szín (validált, színvak-biztos kategória-paletta), a jelmagyarázatban név + összeg + %
+  const SPEND_COLORS = {
+    light: ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2'],
+    dark: ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef']
+  };
+  function spendColors() { return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? SPEND_COLORS.dark : SPEND_COLORS.light; }
+  function donutSvg(segs, total) {
+    const R = 70, C = 2 * Math.PI * R;
+    let off = 0;
+    const arcs = segs.map(function (sg) {
+      const L = sg.v / total * C;
+      const gap = segs.length > 1 ? 2 : 0; // 2px rés a szeletek között
+      const a = '<circle class="dn-seg" data-tip="' + esc(sg.name + ': ' + App.fmtFt(sg.v) + ' · ' + Math.round(sg.v / total * 100) + '%') + '" cx="100" cy="100" r="' + R + '" fill="none" stroke="' + sg.c +
+        '" stroke-width="26" stroke-dasharray="' + Math.max(L - gap, 0.5) + ' ' + C + '" stroke-dashoffset="' + (-off) + '" transform="rotate(-90 100 100)"/>';
+      off += L; return a;
+    }).join('');
+    return '<svg viewBox="0 0 200 200" role="img" aria-label="Költés kategóriánként, összesen ' + App.fmtFt(total) + '">' + arcs +
+      '<text x="100" y="97" text-anchor="middle" class="dn-total">' + App.fmtFt(App.roundFt(total)).replace(/\s*Ft$/, '') + '</text>' +
+      '<text x="100" y="117" text-anchor="middle" class="dn-unit">forint</text></svg>';
+  }
+  function renderStats() {
+    const st = S.get();
+    const period = ui.statPeriod || 'honap';
+    const today = S.isoDate(new Date());
+    const x = App.statsFor(st, period, today);
+    const label = period === 'ev' ? today.slice(0, 4) + '-ben' : 'ebben a hónapban';
+    let html = '<div class="seg">' + [['honap', 'Ez a hónap'], ['ev', 'Idén']].map(function (p) {
+      return '<button data-speriod="' + p[0] + '" class="' + (period === p[0] ? 'on' : '') + '">' + p[1] + '</button>';
+    }).join('') + '</div>';
+    // kiemelt számok
+    html += '<div class="kpis">' +
+      kpi(x.cooked, 'főzés', x.streak > 1 ? '🔥 ' + x.streak + ' hete egyfolytában' : (x.newOnes ? '✨ ' + x.newOnes + ' új recept' : '')) +
+      kpi(x.spend ? '~' + App.fmtFt(App.roundFt(x.spend)).replace(/\s*Ft$/, '') : '–', 'Ft költés', x.receipts ? x.receipts + ' blokkból' : 'még nincs blokk') +
+      kpi(x.waste ? '~' + App.fmtFt(App.roundFt(x.wasteFt)).replace(/\s*Ft$/, '') : '0', 'Ft kidobva', x.waste ? x.waste + ' tétel' : '👏 semmi') + '</div>';
+    // költés
+    const cols = spendColors();
+    const segs = App.SPEND_CATS.map(function (c, i) { return { id: c.id, name: c.name, v: x.cats[c.id] || 0, c: cols[i] }; }).filter(function (sg) { return sg.v > 0; });
+    html += '<div class="card"><h3 style="margin-top:0">Mire ment a pénz ' + label + '?</h3>';
+    if (segs.length) {
+      html += '<div class="donut-wrap">' + donutSvg(segs, x.spend) + '<ul class="legend">' + segs.map(function (sg) {
+        return '<li><i style="background:' + sg.c + '"></i><span>' + esc(sg.name) + '</span><span>' + App.fmtFt(sg.v) + ' · ' + Math.round(sg.v / x.spend * 100) + '%</span></li>';
+      }).join('') + '</ul></div>' +
+        '<p class="small muted" style="margin:8px 0 0">A beolvasott blokkok alapján. A nasi a hűtőbe nem kerül be, de a költésben benne van.' +
+        (x.cats.nasi ? ' Nasira ment a ' + Math.round(x.cats.nasi / x.spend * 100) + '%.' : '') + '</p><div id="dn-tip" class="small" aria-live="polite"></div>';
+    } else {
+      html += '<p class="small muted" style="margin:0">Ha beolvasol egy blokkot, itt látod, mire megy el a pénz kategóriánként, a nasit is.</p>' +
+        '<button class="btn block" data-goto="blokk" style="margin-top:10px">🧾 Blokk beolvasása</button>';
+    }
+    html += '</div>';
+    // főzés
+    html += '<div class="card"><h3 style="margin-top:0">Főzés ' + label + '</h3>';
+    if (x.cooked) {
+      html += '<div class="stat-row"><span>Átlagos értékelés</span><b>' + (x.avgRating ? (x.avgRating >= 2.5 ? '❤️' : x.avgRating >= 1.5 ? '👍' : '👎') + ' ' + x.avgRating.toFixed(1).replace('.', ',') + ' / 3' : '–') + '</b></div>' +
+        '<div class="stat-row"><span>Átlagos adagár</span><b>~' + App.fmtFt(App.roundFt(x.avgCost)) + '</b></div>' +
+        '<div class="stat-row"><span>Átlag fehérje adagonként</span><b>' + x.avgProtein + ' g</b></div>' +
+        '<div class="stat-row"><span>Új receptek</span><b>' + x.newOnes + '</b></div>';
+      if (x.top.length) html += '<div class="small muted" style="margin:12px 0 6px"><b>Kedvencek</b></div>' + x.top.map(function (t, i) {
+        const r = App.RECIPES.find(function (q) { return q.id === t.id; });
+        return '<div class="row top-rec recipe" data-id="' + t.id + '">' + '<span class="rank">' + (i + 1) + '</span>' + plate(r, 36) + '<span class="grow"><b>' + esc(r.name) + '</b></span><span class="small muted">' + t.count + '×</span></div>';
+      }).join('');
+      const cu = Object.keys(x.cuisines).sort(function (a, b) { return x.cuisines[b] - x.cuisines[a]; });
+      const mx = x.cuisines[cu[0]];
+      html += '<div class="small muted" style="margin:14px 0 6px"><b>Konyhák</b></div>' + cu.map(function (c) {
+        const cc = cuisineOf(c);
+        return '<div class="cu-bar"><span class="cu-name">' + cc.icon + ' ' + esc(cc.name) + '</span><span class="cu-track"><i style="width:' + Math.round(x.cuisines[c] / mx * 100) + '%"></i></span><span class="cu-n">' + x.cuisines[c] + '</span></div>';
+      }).join('');
+    } else {
+      html += '<p class="small muted" style="margin:0">Ha egy receptnél az „Ezt főzöm” gombot nyomod, itt látod a kedvenceidet, a konyhákat és az átlagos adagárat.</p>';
+    }
+    html += '</div>';
+    if (period === 'ev' && x.cooked) {
+      html += '<div class="card year-card"><div class="kicker">🎉 Az éved a konyhában</div><h2>' + x.cooked + ' étel, ebből ' + x.newOnes + ' új</h2>' +
+        (x.top[0] ? '<p style="margin:0">A legtöbbször: <b>' + esc(App.RECIPES.find(function (q) { return q.id === x.top[0].id; }).name) + '</b> (' + x.top[0].count + '×)</p>' : '') + '</div>';
+    }
+    view.innerHTML = html;
+    view.querySelectorAll('[data-speriod]').forEach(function (b) { b.onclick = function () { ui.statPeriod = b.getAttribute('data-speriod'); render(); }; });
+    view.querySelectorAll('.top-rec').forEach(function (c) { c.onclick = function () { showRecipe(c.getAttribute('data-id')); }; });
+    // a donut szeletére koppintva / fölé víve kiírja a kategóriát
+    const tip = document.getElementById('dn-tip');
+    view.querySelectorAll('.dn-seg').forEach(function (c) {
+      const show = function () { if (tip) tip.textContent = c.getAttribute('data-tip'); view.querySelectorAll('.dn-seg').forEach(function (o) { o.classList.toggle('dim', o !== c); }); };
+      c.addEventListener('mouseenter', show); c.addEventListener('click', show);
+    });
+    function kpi(v, l, sub) { return '<div class="kpi"><b>' + v + '</b><span>' + l + '</span>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>'; }
+  }
+
   // ---------- Fűszereim (V4.2) ----------
   function renderSpices() {
     S.initSpices();
@@ -718,9 +815,11 @@
     if (commit) commit.onclick = function () {
       const lines = ui.receipt.lines;
       let added = 0;
+      const chosen = {};
       view.querySelectorAll('.rline').forEach(function (row) {
         const l = lines[parseInt(row.getAttribute('data-idx'), 10)];
         const key = row.querySelector('[data-role=key]').value;
+        chosen[parseInt(row.getAttribute('data-idx'), 10)] = key;
         const qty = parseInt(row.querySelector('[data-role=qty]').value, 10) || 1;
         // tanulás: ha a felismerés eltér attól, amit a felhasználó választott
         if (l.lk && (l.kind === 'unknown' || key !== (l.key || 'skip'))) S.learnAlias(l.lk, key);
@@ -740,7 +839,7 @@
           }
         }
       });
-      S.logReceipt(ui.receipt.store, added);
+      S.logReceipt(ui.receipt.store, added, App.receiptSpend ? App.receiptSpend(lines, chosen) : null);
       ui.receipt = null;
       toast(added + ' tétel a hűtőben');
       go('huto');
@@ -1601,6 +1700,7 @@
       staples.map(function (i) {
         return '<label class="check"><input type="checkbox" data-staple="' + i.key + '"' + (st.staples[i.key] ? ' checked' : '') + '>' + esc(i.name) + '</label>';
       }).join('') + '</div>' +
+      '<button class="card stat-teaser" data-goto="stat"><span class="st-ico">📊</span><span class="grow"><b>Statisztika</b><span class="small muted">költés, pazarlás, kedvencek, éves összefoglaló</span></span><span aria-hidden="true">›</span></button>' +
       '<div class="card stack"><h2>Adatok</h2>' +
       '<p class="small muted" style="margin:0">Minden adat most ezen az eszközön, a böngészőben van. Beolvasott blokkok: ' + st.receipts.length +
       ', megtanult blokksorok: ' + Object.keys(st.aliases).length + ', főzések: ' + st.history.length +
@@ -1608,7 +1708,7 @@
       '<div class="row wrap"><button class="btn" id="st-export">Mentés fájlba</button>' +
       '<label class="btn">Visszatöltés fájlból<input type="file" id="st-import" accept="application/json" hidden></label>' +
       '<button class="btn danger" id="st-reset">Minden törlése</button></div></div>' +
-      '<p class="small muted" style="text-align:center">Hűtő app · V4.2 · ' + App.RECIPES.length + ' recept, ' + App.INGREDIENTS.length + ' alapanyag</p>';
+      '<p class="small muted" style="text-align:center">Hűtő app · V5 · ' + App.RECIPES.length + ' recept, ' + App.INGREDIENTS.length + ' alapanyag</p>';
 
     document.getElementById('st-profile').onclick = function () { onboarding(0); };
     view.querySelectorAll('[data-staple]').forEach(function (cb) {
@@ -1638,9 +1738,9 @@
   }
 
   // ---------- Navigáció ----------
-  const TITLES = { ma: 'Mit egyek ma?', huto: 'Hűtő', blokk: 'Blokk beolvasása', fuszer: 'Fűszereim', lista: 'Terv és lista', receptek: 'Receptek', chat: 'Kérdezz', beallitasok: 'Profil és beállítások' };
+  const TITLES = { ma: 'Mit egyek ma?', huto: 'Hűtő', blokk: 'Blokk beolvasása', fuszer: 'Fűszereim', stat: 'Statisztika', lista: 'Terv és lista', receptek: 'Receptek', chat: 'Kérdezz', beallitasok: 'Profil és beállítások' };
   // a Blokk a Hűtő, a Beállítások a fejléc fogaskereke alól nyílik – a fülsávon a szülő fül világít
-  const TAB_PARENT = { blokk: 'huto', fuszer: 'huto', beallitasok: null };
+  const TAB_PARENT = { blokk: 'huto', fuszer: 'huto', stat: 'ma', beallitasok: null };
   function render() {
     if (!TITLES[ui.tab]) ui.tab = 'ma';
     titleEl.textContent = TITLES[ui.tab];
@@ -1651,6 +1751,7 @@
     else if (ui.tab === 'huto') renderFridge();
     else if (ui.tab === 'blokk') renderReceipt();
     else if (ui.tab === 'fuszer') renderSpices();
+    else if (ui.tab === 'stat') renderStats();
     else if (ui.tab === 'lista') renderList();
     else if (ui.tab === 'receptek') renderRecipes();
     else if (ui.tab === 'chat') renderChat();
