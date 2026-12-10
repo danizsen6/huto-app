@@ -622,8 +622,14 @@
       .map(function (r) { return { s: App.scoreRecipe(r, have, S.daysLeft), allow: App.recipeAllowed(r, st.profile, {}) }; })
       .filter(function (x) { return x.allow.ok || x.allow.reason === 'nem szereted'; });
     let html = '<input type="search" class="search" id="r-search" placeholder="' + (anya ? 'Keresés anya receptjei között' : 'Keresés (pl. curry, tészta, csirke)') + '" value="' + esc(ui.recipeSearch || '') + '" style="margin-bottom:10px">';
-    if (!list.length) return html + '<div class="empty"><div class="big">🤔</div><p>Nincs ilyen recept.</p></div>';
-    html += '<p class="small muted" style="margin:0 0 8px">' + list.length + ' recept' + (fridgeCount ? ', elöl azok, amikhez a legkevesebb hiányzik' : '') + '</p>';
+    // ha az étkezés / olcsó / keresés / alkategória szűrő elrejt recepteket, mondjuk meg, és egy gombbal törölhető
+    const filtered = ui.recipeMeal !== 'mind' || ui.recipeCheap || q || (anya && ui.anyaCat !== 'mind');
+    const total = App.RECIPES.filter(function (r) { return ui.recipeCuisine === 'mind' || r.cuisine === ui.recipeCuisine; }).length;
+    const clear = filtered && list.length < total
+      ? '<p class="small" style="margin:0 0 8px">🔎 ' + total + ' receptből ' + list.length + ' látszik a szűrők miatt' + (ui.recipeCheap ? ' (💰 Olcsó bekapcsolva)' : '') +
+        ' · <button class="chip on" data-clearf="1" style="padding:2px 10px">Szűrők törlése</button></p>' : '';
+    if (!list.length) return html + clear + '<div class="empty"><div class="big">🤔</div><p>Nincs ilyen recept.</p></div>';
+    html += clear || ('<p class="small muted" style="margin:0 0 8px">' + list.length + ' recept' + (fridgeCount ? ', elöl azok, amikhez a legkevesebb hiányzik' : '') + '</p>');
     (anya ? App.ANYA_CATS : App.CUISINES).forEach(function (c) {
       const group = list.filter(function (x) { return anya ? x.s.recipe.acat === c.id : x.s.recipe.cuisine === c.id; })
         .sort(function (a, b) { return (a.s.missing.length - b.s.missing.length) || a.s.recipe.name.localeCompare(b.s.recipe.name, 'hu'); });
@@ -715,6 +721,7 @@
     view.querySelectorAll('[data-time]').forEach(function (b) { b.onclick = function () { ui.recipeMaxTime = ui.recipeMaxTime ? 0 : 30; render(); }; });
     view.querySelectorAll('[data-urgent]').forEach(function (b) { b.onclick = function () { ui.urgentFirst = !ui.urgentFirst; render(); }; });
     view.querySelectorAll('[data-cheap]').forEach(function (b) { b.onclick = function () { ui.recipeCheap = !ui.recipeCheap; render(); }; });
+    view.querySelectorAll('[data-clearf]').forEach(function (b) { b.onclick = function () { ui.recipeCheap = false; ui.recipeMeal = 'mind'; ui.recipeSearch = ''; ui.anyaCat = 'mind'; render(); }; });
     view.querySelectorAll('.recipe').forEach(function (c) { c.onclick = function () { showRecipe(c.getAttribute('data-id')); }; });
   }
 
