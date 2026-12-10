@@ -14,6 +14,7 @@
 <script src="js/store.js"></script>
 <script src="js/receipt.js"></script>
 <script src="js/recommend.js"></script>
+<script src="js/chat.js"></script>
 <script>
   const out = document.getElementById('out');
   let pass = 0, fail = 0;
@@ -138,6 +139,30 @@
   t('rég vett tej: bizonytalan', App.store.certainty({ key: 'tej', addedAt: d(12) }) === 'bizonytalan');
   t('5 napos rizs: valószínű', App.store.certainty({ key: 'rizs', addedAt: d(5), expiresAt: d(-300) }) === 'valoszinu');
   t('lejárt: bizonytalan', App.store.certainty({ key: 'rizs', addedAt: d(1), expiresAt: d(2) }) === 'bizonytalan');
+
+  // --- V3: chat ---
+  const ctx = { have: { tojas: { key: 'tojas' }, so: { key: 'so', staple: true } }, daysLeft: () => 10, profile: { allergies: [], dislikes: [] } };
+  const c1 = App.chatReply('ezt akarom főzni: rakott krumpli', ctx);
+  t('„ezt akarom főzni” → rakott krumpli + hiányzók', c1.recipes[0] === 'rakott_krumpli' && c1.actions[0].type === 'offer-list', c1);
+  const c2 = App.chatReply('mit főzzek csirkéből?', ctx);
+  t('„mit főzzek csirkéből” → csirkés receptek', c2.recipes && c2.recipes.length > 0 && c2.recipes.every(id => App.RECIPES.find(r => r.id === id).ing.some(i => i.k.startsWith('csirke'))), c2);
+  const c3 = App.chatReply('mivel helyettesíthetem a tejfölt?', ctx);
+  t('helyettesítés: tejföl → joghurt', /joghurt/i.test(c3.text), c3);
+  t('„tejfölt” nem hozza a tejet is', !/^Tej helyett/m.test(c3.text), c3);
+  t('ragozott rövid szó: „tejet” → tej', App.findIngredients('van egy kis tejet') .join() === 'tej');
+  const c4 = App.chatReply('meddig áll el a darált hús?', ctx);
+  t('eltarthatóság: darált hús 2 nap', /Darált hús.*2 napig/.test(c4.text), c4);
+  const c5 = App.chatReply('hogyan kell rántást csinálni', ctx);
+  t('fogás: rántás magyarázat', /Rántás/.test(c5.text), c5);
+  const c6 = App.chatReply('írd a listára: tej, kenyér', ctx);
+  t('listára írás: két tétel', c6.actions[0].type === 'list' && c6.actions[0].items.length === 2, c6);
+  const c7 = App.chatReply('https://www.tiktok.com/@valaki/video/123 lecsó recept', ctx);
+  t('link → kívánságlista + lecsó', c7.actions[0].type === 'wish' && c7.actions[0].recipeId === 'lecso', c7);
+  const c8 = App.chatReply('Mivel helyettesítsem, ami nincs itthon?', Object.assign({}, ctx, { recipeId: 'rantott_csirke' }));
+  t('főzés közben: a recept hiányzó hozzávalóira ad helyettesítést', /Zsemlemorzsa helyett/.test(c8.text), c8);
+  const c9 = App.chatReply('blabla', ctx);
+  t('ismeretlen kérdésre súgó', /Ebben tudok segíteni/.test(c9.text));
+  t('allergiás profil: figyelmeztet', /nem neked való/.test(App.chatReply('carbonara', Object.assign({}, ctx, { profile: { allergies: ['tojas'] } })).text));
 
   const sum = document.createElement('h2');
   sum.textContent = fail ? (fail + ' hiba, ' + pass + ' sikeres') : ('Minden teszt sikeres (' + pass + ')');

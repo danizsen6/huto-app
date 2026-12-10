@@ -140,8 +140,9 @@ window.App = window.App || {};
     }
 
     // 3) Új felfedezés – még sosem főzted
+    const wished = opts.wished || {};
     const discovery = take(pool.filter(function (s) { return !stats[s.recipe.id]; }).sort(function (a, b) {
-      return (a.missing.length - b.missing.length) || (hash(seed + 'u' + a.recipe.id) - hash(seed + 'u' + b.recipe.id));
+      return ((wished[b.recipe.id] ? 1 : 0) - (wished[a.recipe.id] ? 1 : 0)) || (a.missing.length - b.missing.length) || (hash(seed + 'u' + a.recipe.id) - hash(seed + 'u' + b.recipe.id));
     }));
 
     return { favorite: favorite, favoriteIsFallback: favoriteIsFallback, rescue: rescue, discovery: discovery };

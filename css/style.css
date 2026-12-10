@@ -135,3 +135,21 @@ label.check input { width: 18px; height: 18px; }
 .tip { margin-top: 6px; padding: 8px 10px; background: var(--accent-soft); border-radius: var(--radius-sm); font-size: 13px; }
 .btn.choice { text-align: left; white-space: normal; }
 .btn.choice.on { border-color: var(--accent); background: var(--accent-soft); }
+/* V3 */
+.topbar { display: flex; align-items: center; gap: 8px; }
+.topbar h1 { flex: 1; }
+.topbtn { border: 0; background: none; font-size: 20px; padding: 6px; cursor: pointer; border-radius: var(--radius-sm); }
+.seg { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+.item.done .name { text-decoration: line-through; color: var(--muted); }
+.lcheck { width: 22px; height: 22px; accent-color: var(--accent); }
+.chat { display: flex; flex-direction: column; gap: 8px; padding-bottom: 72px; }
+.chat-ctx { background: var(--accent-soft); border-radius: var(--radius-sm); padding: 6px 10px; display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.msg { max-width: 85%; padding: 10px 12px; border-radius: var(--radius); line-height: 1.4; }
+.msg.bot { align-self: flex-start; background: var(--surface); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+.msg.me { align-self: flex-end; background: var(--accent); color: var(--accent-ink); border-bottom-right-radius: 4px; }
+.msg-recipes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chat-input {
+  position: fixed; left: 0; right: 0; bottom: calc(60px + env(safe-area-inset-bottom)); z-index: 9;
+  display: flex; gap: 8px; padding: 8px 16px; background: var(--bg); border-top: 1px solid var(--border);
+}
+.chat-input input { flex: 1; }

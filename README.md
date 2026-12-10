@@ -35,6 +35,13 @@ Tesztek: `http://localhost:8080/tests.html` (36 teszt az adatokra, a blokk-érte
 - Bizonyossági szintek: a régóta bent lévő vagy főzésnél megbontott tételekre a Ma fülön és főzés előtt rákérdez (Megvan / Elfogyott / Kidobtam). A kidobott tételeket havonta számolja.
 - Kezdő szinten a trükkösebb lépéseknél (rántás, nokedli, panírozás…) magyarázat jelenik meg, és a haladó receptek nem kerülnek a napi javaslatok közé.
 
+**V3 – Chat és egyszerű lista**
+- **Kérdezz** fül: konyhai segéd, AI nélkül, a saját receptek és szótár fölött. Érti: „ezt akarom főzni: …”, „mit főzzek csirkéből?”, „mivel helyettesíthetem a tejfölt?”, „meddig áll el a darált hús?”, „hogyan kell rántást csinálni?”, „írd a listára: tej, kenyér”. Receptből a „💬 Kérdezek” gombbal főzés közben is: ilyenkor a recept hiányzó hozzávalóira ad helyettesítést.
+- **Videólink**: TikTok / Insta / YouTube receptlink beillesztve a kívánságlistára kerül, és ha felismeri az étel nevét, a mi receptünket is mellé teszi. Androidon a telepített app megjelenik a Megosztás menüben.
+- **Kívánságlista** a Receptek fülön; az „Új felfedezés” javaslat innen válogat először.
+- **Lista** fül: kézi felvétel (vesszővel több is), „🛒 Hiányzók listára” a receptből, bepipálás, „Bepipáltak a hűtőbe”, megosztás.
+- A Blokk a Hűtő fülről, a Profil a fejléc ⚙️ gombjáról nyílik.
+
 ## A design módosítása
 
 Minden szín, betűtípus és lekerekítés a `css/theme.css` fájlban van, világos és sötét módra külön. Ezt átírva az egész app kinézete változik; a `css/style.css` csak az elrendezést tartalmazza.

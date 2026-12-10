@@ -18,7 +18,11 @@ window.App = window.App || {};
       // V2
       profile: { onboarded: false, dislikes: [], allergies: [], skill: 'kezdo' },
       history: [],   // [{ id, recipeId, date, rating: 1|2|3, note, forOthers }]
-      waste: []      // [{ key, name, date }]
+      waste: [],     // [{ key, name, date }]
+      // V3
+      shopping: [],  // [{ id, name, key, done, recipeId }]
+      wishlist: [],  // [{ id, recipeId, title, url, addedAt }]
+      chat: []       // [{ from: 'me'|'bot', text, recipes, actions, at }]
     };
   }
 
@@ -158,6 +162,61 @@ window.App = window.App || {};
       const m = isoDate(new Date()).slice(0, 7);
       return state.waste.filter(function (w) { return w.date.slice(0, 7) === m; });
     },
+
+    // --- V3: bevásárlólista ---
+    addToList: function (names, recipeId) {
+      let added = 0;
+      names.forEach(function (n) {
+        const name = String(n).trim();
+        if (!name) return;
+        const c = App.classifyLine ? App.classifyLine(name, state.aliases) : { kind: 'unknown' };
+        const key = c.kind === 'item' ? c.key : null;
+        const ing = key ? byKey[key] : null;
+        const label = ing && App.normalize(ing.name) === App.normalize(name) ? ing.name : name.charAt(0).toUpperCase() + name.slice(1);
+        const dup = state.shopping.find(function (s) { return !s.done && ((key && s.key === key) || App.normalize(s.name) === App.normalize(label)); });
+        if (dup) return;
+        state.shopping.push({ id: uid(), name: label, key: key, done: false, recipeId: recipeId || null });
+        added++;
+      });
+      persist();
+      return added;
+    },
+    toggleListItem: function (id) {
+      const s = state.shopping.find(function (x) { return x.id === id; });
+      if (s) { s.done = !s.done; persist(); }
+    },
+    removeListItem: function (id) { state.shopping = state.shopping.filter(function (x) { return x.id !== id; }); persist(); },
+    // A bepipált tételek: ami alapanyag (és nem nasi), a hűtőbe kerül; a lista ezekből kiürül
+    boughtToFridge: function () {
+      const done = state.shopping.filter(function (s) { return s.done; });
+      let moved = 0;
+      done.forEach(function (s) {
+        if (s.key) { App.store.addItem({ key: s.key, qty: 1, source: 'lista' }); moved++; }
+      });
+      state.shopping = state.shopping.filter(function (s) { return !s.done; });
+      persist();
+      return { moved: moved, cleared: done.length };
+    },
+
+    // --- V3: kívánságlista ---
+    addWish: function (w) {
+      if (w.recipeId && state.wishlist.some(function (x) { return x.recipeId === w.recipeId && !w.url; })) return null;
+      if (w.url && state.wishlist.some(function (x) { return x.url === w.url; })) return null;
+      const item = { id: uid(), recipeId: w.recipeId || null, title: w.title || '', url: w.url || '', addedAt: isoDate(new Date()) };
+      state.wishlist.unshift(item);
+      persist();
+      return item;
+    },
+    removeWish: function (id) { state.wishlist = state.wishlist.filter(function (x) { return x.id !== id; }); persist(); },
+    isWished: function (recipeId) { return state.wishlist.some(function (x) { return x.recipeId === recipeId; }); },
+
+    // --- V3: chat napló ---
+    addChat: function (m) {
+      state.chat.push(Object.assign({ at: Date.now() }, m));
+      if (state.chat.length > 60) state.chat = state.chat.slice(-60);
+      persist();
+    },
+    clearChat: function () { state.chat = []; persist(); },
 
     // --- V2: profil és előzmények ---
     setProfile: function (patch) { Object.assign(state.profile, patch); persist(); },
