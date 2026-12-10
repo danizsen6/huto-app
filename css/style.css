@@ -386,3 +386,19 @@ dialog .toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
 .plan-btns { gap: 8px; margin-top: 8px; }
 .plan-btns .btn { flex: 1; padding: 6px 10px; font-size: 14px; }
 .plan-today { cursor: pointer; }
+
+/* V4.0.1 – Hűtő szerkesztés: telefonon ne lógjon ki */
+.fridge-item { cursor: pointer; }
+.fridge-item .name { overflow-wrap: break-word; word-break: normal; -webkit-hyphens: auto; hyphens: auto; }
+/* iOS Safari: a dátummező saját szélességet kér és kitolja az ablakot */
+input[type=date] { -webkit-appearance: none; appearance: none; display: block; width: 100%; max-width: 100%; min-height: 48px; text-align: left; }
+input[type=date]::-webkit-date-and-time-value { text-align: left; }
+dialog { max-width: calc(100vw - 24px); }
+#modal-body { overflow-x: hidden; }
+.ed-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.ed-acts .btn { flex: 1 1 auto; padding: 10px 12px; }
+@media (max-width: 370px) {
+  .fridge-item { padding: 10px; gap: 8px; }
+  .qty .btn.icon { min-width: 32px; }
+  .btn.icon.edit { min-width: 36px; min-height: 36px; }
+}

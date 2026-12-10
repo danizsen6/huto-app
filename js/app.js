@@ -419,9 +419,13 @@
     view.querySelectorAll('.item').forEach(function (row) {
       const id = row.getAttribute('data-id');
       row.addEventListener('click', function (e) {
-        const act = e.target.getAttribute && e.target.getAttribute('data-act');
+        // az ikon (svg/path) is lehet a target, ezért a legközelebbi gombot keressük
+        const btn = e.target.closest ? e.target.closest('[data-act]') : null;
         const it = S.get().items.find(function (x) { return x.id === id; });
-        if (!it || !act) return;
+        if (!it) return;
+        // a sor bármely részére koppintva (nem a +/− gombra) megnyílik a szerkesztés
+        if (!btn && e.target.closest && e.target.closest('.qty')) return;
+        const act = btn ? btn.getAttribute('data-act') : 'edit';
         if (act === 'plus') S.updateItem(id, { qty: it.qty + 1 });
         if (act === 'minus') S.updateItem(id, { qty: it.qty - 1 });
         if (act === 'edit') return editItem(it);
@@ -435,7 +439,7 @@
       '<div class="stack">' +
       '<label class="small muted">Lejárat</label><input type="date" id="ed-exp" value="' + esc(it.expiresAt || '') + '">' +
       '<label class="small muted">Darab / csomag</label><input type="number" id="ed-qty" min="0" value="' + it.qty + '">' +
-      '<div class="row wrap" style="margin-top:14px">' +
+      '<div class="ed-acts">' +
       '<button class="btn" id="ed-ok">✓ Megvan</button><button class="btn" id="ed-del">Elfogyott</button><button class="btn danger" id="ed-waste">🗑 Kidobtam</button></div>' +
       '<div class="row" style="margin-top:8px"><span class="grow"></span>' +
       '<button class="btn" id="ed-cancel">Mégse</button><button class="btn primary" id="ed-save">Mentés</button></div></div>');
