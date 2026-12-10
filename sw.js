@@ -1,12 +1,12 @@
 // Service worker: az app offline is elindul. Verzióemeléskor a régi cache törlődik.
-const CACHE = 'hutoapp-v2.0.0';
+const CACHE = 'hutoapp-v2.0.1';
 const SHELL = [
   './', 'index.html', 'css/theme.css', 'css/style.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
   'js/data/ingredients.js', 'js/data/recipes.js', 'js/data/profile-data.js', 'js/store.js', 'js/receipt.js', 'js/recommend.js', 'js/app.js'
 ];
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL.map(function (u) { return new Request(u, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener('activate', function (e) {
@@ -19,8 +19,9 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('fetch', function (e) {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  // cache: 'no-cache' → a böngésző HTTP-cache-e helyett mindig a szervertől kérdezi meg, van-e újabb fájl
   e.respondWith(
-    fetch(e.request).then(function (res) {
+    fetch(e.request, { cache: 'no-cache' }).then(function (res) {
       const copy = res.clone();
       caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
       return res;
