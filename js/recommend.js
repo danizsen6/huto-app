@@ -70,7 +70,7 @@ window.App = window.App || {};
   App.defaultServings = function (recipe, opts) {
     opts = opts || {};
     if (opts.forOthers && opts.guests) return opts.guests;
-    return recipe.cuisine === 'radnoti' ? recipe.servings : 2;
+    return (recipe.cuisine === 'radnoti' || recipe.cuisine === 'anya') ? recipe.servings : 2;
   };
 
   // Szöveges mennyiség átszámolása: '20 dkg' ×1,5 → '30 dkg', '½ fej' ×4 → '2 fej', '1–2 db' ×2 → '2–4 db'.
@@ -117,6 +117,7 @@ window.App = window.App || {};
     opts = opts || {};
     const maxMissing = opts.maxMissing === undefined ? 2 : opts.maxMissing;
     return App.RECIPES
+      .filter(function (r) { return !r.noSuggest; }) // pl. hetekig érlelt házi pancetta nem „mai” ajánlat
       .filter(function (r) { return !opts.meal || opts.meal === 'mind' || r.meal.indexOf(opts.meal) !== -1; })
       .filter(function (r) { return !opts.maxTime || r.time <= opts.maxTime; })
       .filter(function (r) { return !opts.cuisine || opts.cuisine === 'mind' || r.cuisine === opts.cuisine; })
@@ -149,6 +150,7 @@ window.App = window.App || {};
     const beginner = opts.profile && opts.profile.skill === 'kezdo' && !opts.forOthers;
 
     const pool = App.RECIPES
+      .filter(function (r) { return !r.noSuggest; })
       .filter(function (r) { return r.meal.indexOf('ebed') !== -1 || r.meal.indexOf('vacsora') !== -1; }) // főétkezések
       .filter(function (r) { return !opts.quick || r.time <= 30; })
       .filter(function (r) { return !beginner || !App.isHard(r); })

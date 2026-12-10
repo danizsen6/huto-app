@@ -369,3 +369,10 @@ dialog .toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
 .rv-photo { display: block; width: calc(100% + 36px); margin: -18px -18px 14px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 28px 28px 0 0; background: var(--surface-2); }
 #modal-body.has-photo .rv-hero .plate { display: none; }
 #modal-body:focus { outline: none; }
+
+/* Anya receptjei (V3.5) */
+.seg button { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; font-size: 13px; padding-left: 2px; padding-right: 2px; }
+.anya-intro { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+.anya-intro .big { font-size: 28px; line-height: 1; }
+.anya-quote { margin: 0 0 12px; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--surface-2); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-style: italic; }
+.anya-quote span { font-style: normal; color: var(--muted); font-size: 13px; white-space: nowrap; }

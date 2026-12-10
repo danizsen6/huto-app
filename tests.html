@@ -14,6 +14,7 @@
 <script src="js/data/recipes-world.js"></script>
 <script src="js/data/recipe-details.js"></script>
 <script src="js/data/recipes-radnoti.js"></script>
+<script src="js/data/recipes-anya.js"></script>
 <script src="js/store.js"></script>
 <script src="js/receipt.js"></script>
 <script src="js/recommend.js"></script>
@@ -38,7 +39,7 @@
   t('legalább 40 recept', App.RECIPES.length >= 40, App.RECIPES.length);
   // V3.1: konyhák
   const cuisineIds = new Set(App.CUISINES.map(c => c.id));
-  t('133 recept összesen (113 + 20 Radnóti)', App.RECIPES.length === 133, App.RECIPES.length);
+  t('204 recept összesen (113 + 20 Radnóti + 71 Anya)', App.RECIPES.length === 204, App.RECIPES.length);
   t('minden új konyhában legalább 10 recept', ['thai', 'kinai', 'mediterran', 'olasz', 'spanyol', 'delamerikai', 'mexikoi'].every(c => App.RECIPES.filter(r => r.cuisine === c).length >= 10));
   t('egy receptben sincs ismétlődő lépés', App.RECIPES.every(r => new Set(r.steps).size === r.steps.length), App.RECIPES.filter(r => new Set(r.steps).size !== r.steps.length).map(r => r.id));
   t('minden receptnek van érvényes konyhája', App.RECIPES.every(r => cuisineIds.has(r.cuisine)), App.RECIPES.filter(r => !cuisineIds.has(r.cuisine)).map(r => r.id));
@@ -195,6 +196,15 @@
   t('átszámolás: szöveg szám nélkül változatlan', App.scaleAmount('ízlés szerint', 3) === 'ízlés szerint');
   t('átszámolás: darabos egészre kerekít (4 gerezd ×0,875 = 4)', App.scaleAmount('4 gerezd', 0.875) === '4 gerezd', App.scaleAmount('4 gerezd', 0.875));
   t('átszámolás: 1-es szorzó nem nyúl hozzá', App.scaleAmount('2,5 dl', 1) === '2,5 dl');
+
+  // ---------- V3.5: Anya receptjei ----------
+  const anya = App.RECIPES.filter(function (r) { return r.cuisine === 'anya'; });
+  t('Anya: 71 recept', anya.length === 71, anya.length);
+  t('Anya: mindnek van érvényes kategóriája', anya.every(function (r) { return App.ANYA_CATS.some(function (c) { return c.id === r.acat; }); }));
+  t('Anya: mindnek van forráslinkje a blogra', anya.every(function (r) { return (r.src || '').indexOf('https://anyareceptjei') === 0; }));
+  t('Anya: nincs köztük édesség', anya.every(function (r) { return r.meal.indexOf('desszert') === -1; }));
+  t('Anya: fotó csak az img/anya mappából', anya.every(function (r) { return !r.photo || r.photo.indexOf('img/anya/') === 0; }));
+  t('adag: Anya receptjeinél a recept saját adagja', App.defaultServings({ servings: 6, cuisine: 'anya' }) === 6);
 
   const sum = document.createElement('h2');
   sum.textContent = fail ? (fail + ' hiba, ' + pass + ' sikeres') : ('Minden teszt sikeres (' + pass + ')');
