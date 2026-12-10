@@ -371,7 +371,6 @@ dialog .toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
 #modal-body:focus { outline: none; }
 
 /* Anya receptjei (V3.5) */
-.seg button { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; font-size: 13px; padding-left: 2px; padding-right: 2px; }
 .anya-intro { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
 .anya-intro .big { font-size: 28px; line-height: 1; }
 .anya-quote { margin: 0 0 12px; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--surface-2); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-style: italic; }

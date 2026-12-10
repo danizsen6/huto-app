@@ -13,7 +13,7 @@
     recipeMaxTime: 0,
     recipeView: 'osszes', // osszes | ajanlott | korabbi | kivansag
     recipeCuisine: 'mind',
-    anyaCat: 'mind', // Anya receptjei fül kategóriája
+    anyaCat: 'mind', // Anya receptjei konyhán belüli alkategória
     recipeSearch: '',
     todayQuick: false,
     forOthers: false,
@@ -553,8 +553,7 @@
 
   function cuisineOf(id) { return App.CUISINES.find(function (c) { return c.id === id; }) || App.CUISINES[0]; }
   function cuisineChips() {
-    // Anya receptjei külön fülön vannak, a konyhák között nem
-    return '<div class="chips scroll">' + [{ id: 'mind', name: 'Minden konyha', icon: '🌍' }].concat(App.CUISINES.filter(function (c) { return c.id !== 'anya'; })).map(function (c) {
+    return '<div class="chips scroll">' + [{ id: 'mind', name: 'Minden konyha', icon: '🌍' }].concat(App.CUISINES).map(function (c) {
       return '<button class="chip' + (ui.recipeCuisine === c.id ? ' on' : '') + '" data-cuisine="' + c.id + '">' + c.icon + ' ' + esc(c.name) + '</button>';
     }).join('') + '</div>';
   }
@@ -575,13 +574,14 @@
   }
 
   // Összes recept: szűrés nélkül (csak allergia), konyhák szerint csoportosítva
-  // anya: true → csak Anya receptjei, az ő kategóriái szerint csoportosítva (külön fül)
-  function allRecipesHtml(have, fridgeCount, anya) {
+  // Anya receptjei konyha kiválasztva → az ő 10 alkategóriája szerint szűrhető és csoportosított
+  function allRecipesHtml(have, fridgeCount) {
+    const anya = ui.recipeCuisine === 'anya';
     const st = S.get();
     const q = App.normalize(ui.recipeSearch || '');
     const list = App.RECIPES
-      .filter(function (r) { return anya ? r.cuisine === 'anya' : r.cuisine !== 'anya'; })
-      .filter(function (r) { return anya ? (ui.anyaCat === 'mind' || r.acat === ui.anyaCat) : (ui.recipeCuisine === 'mind' || r.cuisine === ui.recipeCuisine); })
+      .filter(function (r) { return ui.recipeCuisine === 'mind' || r.cuisine === ui.recipeCuisine; })
+      .filter(function (r) { return !anya || ui.anyaCat === 'mind' || r.acat === ui.anyaCat; })
       .filter(function (r) { return ui.recipeMeal === 'mind' || (anya && ui.recipeMeal === 'desszert') || r.meal.indexOf(ui.recipeMeal) !== -1; })
       .filter(function (r) { return !q || App.normalize(r.name + ' ' + (r.desc || '')).indexOf(q) !== -1; })
       .map(function (r) { return { s: App.scoreRecipe(r, have, S.daysLeft), allow: App.recipeAllowed(r, st.profile, {}) }; })
@@ -611,7 +611,7 @@
   function renderRecipes() {
     const have = S.haveKeys();
     const fridgeCount = S.get().items.filter(function (it) { return it.key; }).length;
-    const seg = '<div class="seg">' + [['osszes', 'Összes'], ['anya', '❤️ Anya'], ['ajanlott', 'Ajánlott'], ['korabbi', 'Korábbiak'], ['kivansag', 'Kívánság']].map(function (x) {
+    const seg = '<div class="seg">' + [['osszes', 'Összes'], ['ajanlott', 'Ajánlott'], ['korabbi', 'Korábbiak'], ['kivansag', 'Kívánság']].map(function (x) {
       return '<button data-rview="' + x[0] + '" class="' + (ui.recipeView === x[0] ? 'on' : '') + '">' + x[1] + '</button>';
     }).join('') + '</div>';
     if (ui.recipeView === 'korabbi' || ui.recipeView === 'kivansag') {
@@ -620,9 +620,9 @@
       bindWish();
       return;
     }
-    if (ui.recipeView === 'osszes' || ui.recipeView === 'anya') {
-      const anya = ui.recipeView === 'anya';
-      view.innerHTML = seg + (anya ? anyaIntro() + anyaCatChips() : cuisineChips()) + mealChips(anya) + allRecipesHtml(have, fridgeCount, anya);
+    if (ui.recipeView === 'osszes') {
+      const anya = ui.recipeCuisine === 'anya';
+      view.innerHTML = seg + cuisineChips() + (anya ? anyaIntro() + anyaCatChips() : '') + mealChips(anya) + allRecipesHtml(have, fridgeCount);
       view.querySelectorAll('[data-acat]').forEach(function (b) { b.onclick = function () { ui.anyaCat = b.getAttribute('data-acat'); render(); }; });
       bindRecipes();
       const sb = document.getElementById('r-search');

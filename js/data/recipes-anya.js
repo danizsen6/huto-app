@@ -6,7 +6,9 @@ window.App = window.App || {};
 
 App.CUISINES = App.CUISINES || [];
 if (!App.CUISINES.some(function (c) { return c.id === 'anya'; })) {
-  App.CUISINES.push({ id: 'anya', name: 'Anya receptjei', icon: '❤️' });
+  // a hazai konyhák (Hazai, Radnóti) után jön
+  const after = App.CUISINES.findIndex(function (c) { return c.id === 'radnoti'; });
+  App.CUISINES.splice(after === -1 ? App.CUISINES.length : after + 1, 0, { id: 'anya', name: 'Anya receptjei', icon: '❤️' });
 }
 
 App.ANYA_CATS = [
