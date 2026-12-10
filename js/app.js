@@ -137,6 +137,31 @@
     return '<span class="m">' + ICON.clock + fmtTime(r.time) + '</span><span class="m">' + ICON.people + r.servings + ' adag</span>' +
       (App.recipeCost ? '<span class="m" title="becsült ár egy adagra">💰 ~' + App.fmtFt(App.roundFt(costPerServing(r))) + '/adag</span>' : '');
   }
+  // Listára gomb a receptkártyákon: a hiányzók egy koppintással a bevásárlólistára kerülnek
+  const CART = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>';
+  function onList(k) {
+    const n = App.normalize(ingName(k));
+    return S.get().shopping.some(function (x) { return !x.done && (x.key === k || App.normalize(x.name) === n); });
+  }
+  function cartBtn(r, missing) {
+    if (!missing.length) return '<span class="badge ok">megvan</span>';
+    const all = missing.every(onList);
+    return '<button class="cart-btn' + (all ? ' done' : '') + '" data-cart="' + r.id + '" aria-label="' + (all ? 'A hiányzók a listán' : missing.length + ' hiányzó a bevásárlólistára') + '">' +
+      (all ? '✓' : CART) + '<span>' + (all ? 'listán' : missing.length) + '</span></button>';
+  }
+  function bindCart(root) {
+    root.querySelectorAll('[data-cart]').forEach(function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation();
+        const r = App.RECIPES.find(function (x) { return x.id === b.getAttribute('data-cart'); });
+        const miss = App.scoreRecipe(r, S.haveKeys(), S.daysLeft).missing;
+        if (b.classList.contains('done')) { toast('Már a listán: ' + miss.map(ingName).join(', ')); return; }
+        const n = S.addToList(miss.map(ingName), r.id);
+        b.classList.add('done', 'pop'); b.innerHTML = '✓<span>listán</span>';
+        toast(n ? n + ' tétel a listán: ' + miss.map(ingName).join(', ') : 'Már mind a listán van');
+      };
+    });
+  }
   // V4: becsült adagár (a blokkárakkal, ha vannak)
   function costPerServing(r) { return App.recipeCost(r, r.servings, { prices: S.get().prices }).perServing; }
   const CHEAP = 500; // „Olcsó” szűrő: legfeljebb ennyi Ft egy adag
@@ -401,7 +426,8 @@
       '    <input type="number" id="add-qty" value="1" min="1" style="width:64px" aria-label="darab">' +
       '    <button class="btn primary" type="submit">Hozzáad</button>' +
       '  </form>' +
-      '  <button class="btn block" data-goto="blokk" style="margin-top:8px">🧾 Blokk beolvasása</button>' +
+      '  <div class="row fridge-links"><button class="btn grow" data-goto="blokk">🧾 Blokk</button>' +
+      '<button class="btn grow" data-goto="fuszer">🧂 Fűszereim' + (st.spices ? ' <span class="count">' + Object.keys(st.spices).length + '</span>' : '') + '</button></div>' +
       '</div>';
 
     if (!st.items.length) {
@@ -527,6 +553,69 @@
     document.getElementById('ed-save').onclick = function () {
       S.updateItem(it.id, { expiresAt: document.getElementById('ed-exp').value || null, qty: parseInt(document.getElementById('ed-qty').value, 10) || 0 });
       closeModal(); render();
+    };
+  }
+
+  // ---------- Fűszereim (V4.2) ----------
+  function renderSpices() {
+    S.initSpices();
+    const st = S.get();
+    const have = st.spices || {};
+    const q = App.normalize(ui.spiceSearch || '');
+    const custom = Object.keys(have).filter(function (id) { return id.indexOf('c:') === 0; });
+    const total = App.SPICES.length + custom.length;
+    let html = '<div class="card spice-head"><div class="row" style="align-items:baseline"><b class="grow">Ami itthon van</b>' +
+      '<span class="spice-count"><b>' + Object.keys(have).length + '</b> / ' + total + '</span></div>' +
+      '<div class="bar" style="margin:8px 0 10px"><i style="width:' + Math.round(Object.keys(have).length / Math.max(1, total) * 100) + '%"></i></div>' +
+      '<p class="small muted" style="margin:0 0 10px">Koppints arra, ami megvan. A receptajánló a só, bors, pirospaprika és a szárított fűszerek alapján tudja, mit nem kell venned.</p>' +
+      '<input type="search" class="search" id="sp-q" enterkeyhint="search" placeholder="Fűszer keresése" value="' + esc(ui.spiceSearch || '') + '"></div>' +
+      '<div id="sp-list">' + spiceListHtml() + '</div>' +
+      '<form id="sp-add" class="card row" autocomplete="off" style="gap:8px"><input class="grow" type="text" id="sp-name" placeholder="Más fűszer, ami nincs a listán" required>' +
+      '<button class="btn primary" type="submit">Hozzáad</button></form>';
+    view.innerHTML = html;
+    function spiceListHtml() {
+      const qq = App.normalize(ui.spiceSearch || '');
+      const match = function (name) { return !qq || App.normalize(name).indexOf(qq) !== -1; };
+      let h = '';
+      App.SPICE_GROUPS.forEach(function (g) {
+        const list = App.SPICES.filter(function (x) { return x.g === g.id && match(x.name); });
+        if (!list.length) return;
+        const n = list.filter(function (x) { return have[x.id]; }).length;
+        h += '<div class="cat-title">' + g.icon + ' ' + esc(g.name) + ' <span class="muted">' + n + '/' + list.length + '</span></div><div class="chips spice-chips">' +
+          list.map(function (x) { return '<button class="chip spice' + (have[x.id] ? ' on' : '') + '" data-spice="' + x.id + '" aria-pressed="' + !!have[x.id] + '">' + (have[x.id] ? '✓ ' : '') + esc(x.name) + '</button>'; }).join('') + '</div>';
+      });
+      const cl = custom.filter(function (id) { return match(id.slice(2)); });
+      if (cl.length) h += '<div class="cat-title">✍️ Saját</div><div class="chips spice-chips">' + cl.map(function (id) {
+        return '<button class="chip spice on" data-spice="' + esc(id) + '">✓ ' + esc(id.slice(2)) + '</button>';
+      }).join('') + '</div>';
+      return h || '<div class="empty"><p>Nincs ilyen a listán. Lent felveheted sajátként.</p></div>';
+    }
+    function bindChips() {
+      view.querySelectorAll('[data-spice]').forEach(function (b) {
+        b.onclick = function () {
+          const id = b.getAttribute('data-spice');
+          const on = !have[id];
+          S.setSpice(id, on);
+          if (id.indexOf('c:') === 0 && !on) { renderSpices(); return; }
+          b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+          b.textContent = (on ? '✓ ' : '') + (App.SPICES.find(function (x) { return x.id === id; }) || { name: id.slice(2) }).name;
+          const cnt = view.querySelector('.spice-count b'); if (cnt) cnt.textContent = Object.keys(S.get().spices).length;
+          const bar = view.querySelector('.spice-head .bar i'); if (bar) bar.style.width = Math.round(Object.keys(S.get().spices).length / Math.max(1, total) * 100) + '%';
+        };
+      });
+    }
+    bindChips();
+    const sq = document.getElementById('sp-q');
+    sq.oninput = function () { ui.spiceSearch = sq.value; document.getElementById('sp-list').innerHTML = spiceListHtml(); bindChips(); };
+    document.getElementById('sp-add').onsubmit = function (e) {
+      e.preventDefault();
+      const v = document.getElementById('sp-name').value.trim();
+      if (!v) return;
+      const known = App.SPICES.find(function (x) { return App.normalize(x.name) === App.normalize(v); });
+      S.setSpice(known ? known.id : 'c:' + v.charAt(0).toUpperCase() + v.slice(1), true);
+      ui.spiceSearch = '';
+      toast(v + ' hozzáadva');
+      renderSpices();
     };
   }
 
@@ -715,7 +804,7 @@
         const s = x.s, r = s.recipe;
         html += '<div class="card recipe rcard" data-id="' + r.id + '">' + plate(r, 64) +
           '<div class="rbody"><div class="rhead"><h3>' + esc(r.name) + '</h3>' +
-          (fridgeCount ? (s.missing.length ? '<span class="badge' + (s.missing.length <= 2 ? ' soon' : '') + '">' + s.missing.length + ' hiányzik</span>' : '<span class="badge ok">megvan</span>') : '') + '</div>' +
+          cartBtn(r, s.missing) + '</div>' +
           (r.desc ? '<div class="small muted desc">' + esc(r.desc) + '</div>' : '') +
           '<div class="meta small muted">' + metaHtml(r) +
           (App.isHard(r) ? '<span class="badge">haladó</span>' : '') +
@@ -784,7 +873,7 @@
       const pct = Math.round(s.coverage * 100);
       html += '<div class="card recipe rcard" data-id="' + r.id + '">' + plate(r, 64) +
         '<div class="rbody"><div class="rhead"><h3>' + esc(r.name) + '</h3>' +
-        (s.missing.length ? '<span class="badge soon">' + s.missing.length + ' hiányzik</span>' : '<span class="badge ok">megvan</span>') + '</div>' +
+        cartBtn(r, s.missing) + '</div>' +
         '<div class="bar" title="' + pct + '% megvan"><i style="width:' + pct + '%"></i></div>' +
         '<div class="meta small muted">' + metaHtml(r) +
         (App.isHard(r) ? '<span class="badge">haladó</span>' : '') +
@@ -800,6 +889,7 @@
     if (root) {
       root.querySelectorAll('[data-clearf]').forEach(function (b) { b.onclick = function () { ui.recipeCheap = false; ui.recipeMeal = 'mind'; ui.recipeSearch = ''; ui.anyaCat = 'mind'; render(); }; });
       root.querySelectorAll('.recipe').forEach(function (c) { c.onclick = function () { showRecipe(c.getAttribute('data-id')); }; });
+      bindCart(root);
       return;
     }
     view.querySelectorAll('[data-rview]').forEach(function (b) { b.onclick = function () { ui.recipeView = b.getAttribute('data-rview'); render(); }; });
@@ -811,6 +901,7 @@
     view.querySelectorAll('[data-cheap]').forEach(function (b) { b.onclick = function () { ui.recipeCheap = !ui.recipeCheap; render(); }; });
     view.querySelectorAll('[data-clearf]').forEach(function (b) { b.onclick = function () { ui.recipeCheap = false; ui.recipeMeal = 'mind'; ui.recipeSearch = ''; ui.anyaCat = 'mind'; render(); }; });
     view.querySelectorAll('.recipe').forEach(function (c) { c.onclick = function () { showRecipe(c.getAttribute('data-id')); }; });
+    bindCart(view);
   }
 
 
@@ -891,7 +982,7 @@
       (r.src ? '<p class="small"><a href="' + esc(r.src) + '" target="_blank" rel="noopener">❤️ Az eredeti recept anya blogján ↗</a></p>' : '') +
       '<div class="rv-actions">' +
       '<button class="btn" id="rv-wish">' + (S.isWished(r.id) ? '★ Mentve' : '☆ Mentés') + '</button>' +
-      (s.missing.length ? '<button class="btn" id="rv-list">🛒 Listára</button>' : '') +
+      (s.missing.length ? (s.missing.every(onList) ? '<button class="btn" id="rv-list" disabled>✓ Listán</button>' : '<button class="btn" id="rv-list">🛒 ' + s.missing.length + ' listára</button>') : '') +
       '<button class="btn" id="rv-ask">💬 Kérdezek</button></div>' +
       '<div class="row" style="margin-top:8px"><button class="btn" id="rv-close">Bezár</button><span class="grow"></span>' +
       '<button class="btn primary" id="rv-cook">Ezt főzöm</button></div>', keepScroll);
@@ -1028,7 +1119,7 @@
     const st = S.get();
     const ps = st.planSettings;
     return Object.assign({
-      days: ps.days, people: ps.people, budget: ps.budget, leftovers: ps.leftovers, quick: ps.quick,
+      days: ps.days, people: ps.people, budget: ps.budget, leftovers: ps.leftovers, quick: ps.quick, goal: ps.goal || 'mind',
       have: S.haveKeys(), daysLeft: S.daysLeft, profile: st.profile, stats: S.recipeStats(), prices: st.prices,
       wished: st.wishlist.reduce(function (m, w) { if (w.recipeId) m[w.recipeId] = true; return m; }, {}),
       seed: ui.planSeed, start: S.isoDate(new Date())
@@ -1078,6 +1169,10 @@
     return '<div class="card stack">' +
       (first ? '<h2 style="margin:0">Tervezd meg a heted</h2><p class="small muted" style="margin:0">Főételeket tervezek (ebéd vagy vacsora) abból, ami a hűtőben van, a romlandókat előre téve. Utána egy gombbal kész a bevásárlólista, becsült árakkal.</p>'
         : '<h3 style="margin:0">A terv beállításai</h3>') +
+      '<div><div class="small"><b>Mi a cél?</b></div><div class="goal-grid">' + App.PLAN_GOALS.map(function (g) {
+        return '<button class="goal' + ((ps.goal || 'mind') === g.id ? ' on' : '') + '" data-pgoal="' + g.id + '"><span class="g-ico">' + g.icon + '</span>' +
+          '<b>' + esc(g.name) + '</b><span class="small muted">' + esc(g.desc) + '</span></button>';
+      }).join('') + '</div></div>' +
       '<div><div class="small"><b>Hány napra?</b></div><div class="chips">' + [3, 4, 5, 6, 7].map(function (n) {
         return '<button class="chip' + (ps.days === n ? ' on' : '') + '" data-pdays="' + n + '">' + n + ' nap</button>';
       }).join('') + '</div></div>' +
@@ -1092,6 +1187,12 @@
       (first ? '' : '<button class="btn block" id="p-cancel">Mégse</button>') + '</div>';
   }
   function bindPlanSettings() {
+    view.querySelectorAll('[data-pgoal]').forEach(function (b) {
+      b.onclick = function () {
+        S.setPlanSettings({ goal: b.getAttribute('data-pgoal') });
+        view.querySelectorAll('[data-pgoal]').forEach(function (x) { x.classList.toggle('on', x === b); });
+      };
+    });
     view.querySelectorAll('[data-pdays]').forEach(function (b) { b.onclick = function () { S.setPlanSettings({ days: parseInt(b.getAttribute('data-pdays'), 10) }); render(); }; });
     view.querySelectorAll('[data-ppl]').forEach(function (b) { b.onclick = function () { S.setPlanSettings({ people: parseInt(b.getAttribute('data-ppl'), 10) }); render(); }; });
     const bud = document.getElementById('p-budget');
@@ -1124,9 +1225,15 @@
     const tot = planTotals(plan);
     const perPortion = tot.portions ? tot.value / tot.portions : 0;
     let html = listSeg();
+    const goal = App.PLAN_GOALS.find(function (g) { return g.id === (ps.goal || 'mind'); }) || App.PLAN_GOALS[0];
+    const cookedR = plan.slots.filter(function (x) { return x.recipeId && !x.leftoverOf; }).map(function (x) { return App.RECIPES.find(function (r) { return r.id === x.recipeId; }); }).filter(Boolean);
+    const avgProt = cookedR.length ? Math.round(cookedR.reduce(function (a, r) { return a + App.recipeProtein(r); }, 0) / cookedR.length) : 0;
+    // felül: újratervezés és beállítások, hogy könnyen megtalálható legyen
+    html += '<div class="plan-tools"><button class="chip" id="p-edit">' + goal.icon + ' ' + esc(goal.name) + ' · ' + ps.days + ' nap · ' + ps.people + ' fő' + (ps.budget ? ' · ' + App.fmtFt(ps.budget) : '') + ' <span aria-hidden="true">›</span></button>' +
+      '<button class="chip on" id="p-reroll">🔄 Újratervezés</button></div>';
     // költségösszesítő
     html += '<div class="card plan-sum"><div class="row" style="align-items:baseline"><b class="grow">💰 A hét becsült költsége</b><b>~' + App.fmtFt(App.roundFt(tot.value)) + '</b></div>' +
-      '<div class="small muted">~' + App.fmtFt(App.roundFt(perPortion)) + ' egy adag · ' + tot.portions + ' adag · ' + ps.people + ' fő</div>';
+      '<div class="small muted">~' + App.fmtFt(App.roundFt(perPortion)) + ' egy adag · ' + tot.portions + ' adag · ' + ps.people + ' fő' + (avgProt ? ' · átlag ' + avgProt + ' g fehérje/adag' : '') + '</div>';
     if (ps.budget) {
       const pct = Math.min(100, Math.round(tot.value / ps.budget * 100));
       const over = tot.value > ps.budget;
@@ -1154,14 +1261,14 @@
       html += '<div class="row plan-recipe" data-popen="' + r.id + '" data-psrv="' + s.servings + '">' + plate(r, 48) +
         '<div class="grow"><div class="name"><b>' + esc(r.name) + '</b></div><div class="small muted">' +
         (s.leftoverOf ? '♻️ Maradék a ' + esc(App.dayName(s.leftoverOf)) + 'i főzésből' :
-          fmtTime(r.time) + ' · ' + s.servings + ' adag · ~' + App.fmtFt(App.roundFt(c.total)) + (miss && !done ? ' · ' + miss + ' hiányzik' : '')) +
+          fmtTime(r.time) + ' · ' + s.servings + ' adag · ~' + App.fmtFt(App.roundFt(c.total)) + (goal.id === 'protein' ? ' · ' + App.recipeProtein(r) + ' g fehérje' : '') + (miss && !done ? ' · ' + miss + ' hiányzik' : '')) +
         '</div></div></div>' +
-        (s.leftoverOf || past ? '' : '<div class="row plan-btns"><button class="btn" data-pswap="' + s.date + '">🔄 Csere</button>' +
+        (past ? '' : '<div class="row plan-btns"><button class="btn" data-pswap="' + s.date + '">' + (s.leftoverOf ? '🍳 Inkább főzök' : '🔄 Csere') + '</button>' +
           '<button class="btn" data-pfree="' + s.date + '">Szabad nap</button></div>') + '</div>';
     });
     html += '<button class="btn primary block" id="p-tolist" style="margin-top:4px"' + (tot.shop.length ? '' : ' disabled') + '>🛒 ' +
       (tot.shop.length ? tot.shop.length + ' tétel a bevásárlólistára' : 'Mindened megvan a tervhez') + '</button>' +
-      '<div class="row" style="gap:8px;margin-top:8px"><button class="btn grow" id="p-reroll">🔄 Más terv</button><button class="btn grow" id="p-edit">⚙️ Beállítások</button></div>' +
+      '<div class="row" style="gap:8px;margin-top:8px"><button class="btn grow" id="p-reroll2">🔄 Újratervezés</button><button class="btn grow" id="p-edit2">⚙️ Cél és keret</button></div>' +
       '<p class="small muted" style="margin-top:10px">Az árak becsült bolti árak. Ha blokkot olvasol be, a blokk árai lesznek az alapanyagok árai, így a becslés egyre pontosabb.</p>';
     view.innerHTML = html;
 
@@ -1179,14 +1286,21 @@
       b.onclick = function () { swapDialog(b.getAttribute('data-pswap'), inPlan); };
     });
     document.getElementById('p-tolist').onclick = function () { planToListDialog(tot.shop); };
-    document.getElementById('p-reroll').onclick = function () { ui.planSeed++; makePlan(); toast('Új terv'); render(); };
-    document.getElementById('p-edit').onclick = function () { ui.planEdit = true; render(); };
+    ['p-reroll', 'p-reroll2'].forEach(function (id) { document.getElementById(id).onclick = function () { ui.planSeed++; makePlan(); toast('Új terv, ugyanazzal a céllal'); render(); }; });
+    ['p-edit', 'p-edit2'].forEach(function (id) { document.getElementById(id).onclick = function () { ui.planEdit = true; render(); window.scrollTo(0, 0); }; });
   }
 
   // a nap felszabadítása: ha a másnapi maradék ebből jött, az is szabad lesz
+  // ha ez a nap az előző napi főzés maradéka volt, az előző nap elég egyszeres adagot főzni
+  function unLeftover(date) {
+    const st = S.get();
+    const slot = st.plan.slots.find(function (x) { return x.date === date; });
+    if (slot && slot.leftoverOf) S.setPlanSlot(slot.leftoverOf, { servings: st.planSettings.people });
+  }
   function freeDay(date) {
     const plan = S.get().plan;
     plan.slots.forEach(function (x) { if (x.leftoverOf === date) { x.recipeId = null; x.leftoverOf = null; } });
+    unLeftover(date);
     S.setPlanSlot(date, { recipeId: null, leftoverOf: null });
     render();
   }
@@ -1227,6 +1341,7 @@
           const id = el.getAttribute('data-swpick');
           const plan = S.get().plan;
           plan.slots.forEach(function (x) { if (x.leftoverOf === date) x.recipeId = id; });
+          unLeftover(date);
           S.setPlanSlot(date, { recipeId: id, servings: servings, leftoverOf: null });
           ui.planSearch = '';
           closeModal(); render();
@@ -1356,6 +1471,16 @@
       last: lastBot && lastBot.pool ? { pool: lastBot.pool, shown: lastBot.shown || 0 } : null
     };
   }
+  const SPARK = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z" opacity=".7"/></svg>';
+  const SEND = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+  const CHAT_STARTERS = [
+    ['🍳', 'Mit főzzek ma?', 'a hűtőd alapján'],
+    ['⏰', 'Mi jár le?', 'mentsük meg, ami romlik'],
+    ['📅', 'Tervezd meg a hetet 2 főre', 'bevásárlólistával együtt'],
+    ['💰', 'Mennyibe kerül a lecsó?', 'becsült bolti árakkal'],
+    ['🔄', 'Mivel helyettesíthetem a tejfölt?', 'ha épp kifogyott'],
+    ['🌱', 'Valami gyors vega vacsora', '30 perc alatt']
+  ];
   function sendChat(text) {
     text = String(text || '').trim();
     if (!text) return;
@@ -1366,45 +1491,85 @@
       if (a.type === 'list') S.addToList(a.items);
       if (a.type === 'setplan') { S.setPlanSettings(a.settings); S.setPlan(a.slots); }
     });
-    S.addChat({ from: 'bot', text: reply.text, recipes: reply.recipes || [],
+    const botMsg = { from: 'bot', text: reply.text, recipes: reply.recipes || [],
       pool: reply.pool ? reply.pool.slice(0, 40) : undefined, shown: reply.shown,
       offer: (reply.actions || []).filter(function (a) { return a.type === 'offer-list'; })[0] || null,
-      planLink: (reply.actions || []).some(function (a) { return a.type === 'setplan'; }) || undefined });
-    if (ui.tab === 'chat') render();
+      planLink: (reply.actions || []).some(function (a) { return a.type === 'setplan'; }) || undefined };
+    if (ui.tab !== 'chat') { S.addChat(botMsg); return; }
+    // a válasz egy rövid „gépel…” után érkezik, hogy élőbb legyen a beszélgetés
+    // több gyors kérdésnél a válaszok sorban érkeznek, egyik sem vész el
+    ui.chatPending = (ui.chatPending || 0) + 1;
+    ui.chatTyping = true; render();
+    const delay = 450 + Math.min(500, reply.text.length * 2);
+    sendChat._q = Math.max(Date.now(), sendChat._q || 0) + delay;
+    setTimeout(function () {
+      ui.chatPending--; ui.chatTyping = ui.chatPending > 0; ui.chatFresh = true;
+      S.addChat(botMsg);
+      if (ui.tab === 'chat') render();
+    }, sendChat._q - Date.now());
+  }
+  function chatRecipeCard(id) {
+    const r = App.RECIPES.find(function (x) { return x.id === id; });
+    if (!r) return '';
+    const s = App.scoreRecipe(r, S.haveKeys(), S.daysLeft);
+    return '<button class="mrc" data-open="' + id + '">' + plate(r, 52) + '<span class="mrc-name">' + esc(r.name) + '</span>' +
+      '<span class="mrc-meta">' + fmtTime(r.time) + ' · ' + (s.missing.length ? s.missing.length + ' hiányzik' : 'minden megvan') + '</span></button>';
+  }
+  function linkify(t) {
+    return esc(t).replace(/\n/g, '<br>').replace(/(https?:\/\/[^\s<]+)/g, function (u) {
+      let host = u; try { host = new URL(u.replace(/&amp;/g, '&')).hostname.replace(/^www\./, ''); } catch (e) {}
+      return '<a href="' + u + '" target="_blank" rel="noopener">' + host + ' ↗</a>';
+    });
   }
   function renderChat() {
     const msgs = S.get().chat;
     const cur = ui.chatRecipe ? App.RECIPES.find(function (r) { return r.id === ui.chatRecipe; }) : null;
     let html = '<div class="chat">';
-    if (msgs.length) html += '<div style="text-align:right"><button class="btn icon small" id="ch-clear">Beszélgetés törlése</button></div>';
-    if (cur) html += '<div class="chat-ctx small">🍳 Főzés közben: <b>' + esc(cur.name) + '</b> <button class="btn icon" id="ch-noctx" aria-label="kilépés">✕</button></div>';
-    if (!msgs.length) {
-      html += '<div class="msg bot">Szia! Kérdezz bármit a főzésről, a hűtődről vagy a heti tervről. Például:<br>• mit főzzek ma? / valami gyors vega vacsora<br>• mit főzzek csirkéből?<br>• olcsó leves 2000 Ft-ból<br>• mi jár le?<br>• tervezd meg a hetet 2 főre 12 000 Ft-ból<br>• mennyibe kerül a lecsó?<br>• mivel helyettesíthetem a tejfölt?<br>• meddig áll el a darált hús?<br>• írd a listára: tej, kenyér<br>• vagy illessz be egy TikTok / Insta receptlinket</div>';
+    if (cur) html += '<div class="chat-ctx">' + plate(cur, 28) + '<span class="grow small">Főzés közben: <b>' + esc(cur.name) + '</b></span><button class="btn icon" id="ch-noctx" aria-label="kilépés">' + ICON.close + '</button></div>';
+    if (!msgs.length && !ui.chatTyping) {
+      html += '<div class="chat-hero"><div class="orb">' + SPARK + '</div><h2>Miben segíthetek?</h2>' +
+        '<p class="small muted">Kérdezz a főzésről, a hűtődről vagy a heti tervről, vagy illessz be egy TikTok / Insta receptlinket.</p></div>' +
+        '<div class="starters">' + CHAT_STARTERS.map(function (x) {
+          return '<button class="starter" data-say="' + esc(x[1]) + '"><span class="st-ico">' + x[0] + '</span><b>' + esc(x[1]) + '</b><span class="small muted">' + esc(x[2]) + '</span></button>';
+        }).join('') + '</div>';
+    } else {
+      html += '<div class="chat-top"><button class="chip" id="ch-clear">✨ Új beszélgetés</button></div>';
     }
     msgs.forEach(function (m, i) {
-      html += '<div class="msg ' + m.from + '">' + esc(m.text).replace(/\n/g, '<br>').replace(/(https?:\/\/[^\s<]+)/g, function (u) {
-        let host = u; try { host = new URL(u.replace(/&amp;/g, '&')).hostname.replace(/^www\./, ''); } catch (e) {}
-        return '<a href="' + u + '" target="_blank" rel="noopener">' + host + ' ↗</a>';
-      });
-      if (m.recipes && m.recipes.length) {
-        html += '<div class="msg-recipes">' + m.recipes.map(function (id) {
-          const r = App.RECIPES.find(function (x) { return x.id === id; });
-          return r ? '<button class="chip" data-open="' + id + '">' + esc(r.name) + ' →</button>' : '';
-        }).join('') + '</div>';
-      }
-      if (m.offer && !m.offerDone) html += '<div class="msg-recipes"><button class="chip on" data-offer="' + i + '">🛒 Hiányzók listára</button></div>';
-      if (m.planLink) html += '<div class="msg-recipes"><button class="chip on" data-goplan="1">📅 Heti terv megnyitása</button></div>';
-      html += '</div>';
+      const last = i === msgs.length - 1;
+      const anim = last && ui.chatFresh ? ' in' : '';
+      if (m.from === 'me') { html += '<div class="msg me' + anim + '">' + linkify(m.text) + '</div>'; return; }
+      html += '<div class="bot-row' + anim + '"><span class="avatar">' + SPARK + '</span><div class="bot-col"><div class="msg bot">' + linkify(m.text) + '</div>';
+      if (m.recipes && m.recipes.length) html += '<div class="mrc-row">' + m.recipes.map(chatRecipeCard).join('') + '</div>';
+      const acts = [];
+      if (m.offer && !m.offerDone) acts.push('<button class="chip on" data-offer="' + i + '">🛒 Hiányzók listára</button>');
+      if (m.planLink) acts.push('<button class="chip on" data-goplan="1">📅 Heti terv megnyitása</button>');
+      if (acts.length) html += '<div class="msg-recipes">' + acts.join('') + '</div>';
+      html += '</div></div>';
     });
-    html += '</div><form id="ch-form" class="chat-input"><input type="text" id="ch-text" placeholder="Kérdezz…" autocomplete="off">' +
-      '<button class="btn primary" type="submit">Küld</button></form>';
+    if (ui.chatTyping) html += '<div class="bot-row in"><span class="avatar">' + SPARK + '</span><div class="msg bot typing"><i></i><i></i><i></i></div></div>';
+    html += '</div>';
+    // gyors válaszok az utolsó javaslatlista után
+    const lastBot = msgs.length && msgs[msgs.length - 1].from === 'bot' ? msgs[msgs.length - 1] : null;
+    const quick = lastBot && lastBot.recipes && lastBot.recipes.length ? ['Mást', 'Valami gyorsat', 'Olcsóbbat', 'Vega'] : (msgs.length ? ['Mit főzzek ma?', 'Mi jár le?'] : []);
+    html += '<form id="ch-form" class="chat-input">' +
+      (quick.length && !ui.chatTyping ? '<div class="quick">' + quick.map(function (q) { return '<button type="button" class="chip" data-say="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>' : '') +
+      '<div class="ci-row"><input type="text" id="ch-text" placeholder="Kérdezz bármit…" autocomplete="off" enterkeyhint="send">' +
+      '<button class="send" type="submit" aria-label="Küldés" disabled>' + SEND + '</button></div></form>';
     view.innerHTML = html;
+    ui.chatFresh = false;
+    const inp = document.getElementById('ch-text');
+    const sendBtn = view.querySelector('.chat-input .send');
+    inp.value = ui.chatDraft || '';
+    sendBtn.disabled = !inp.value.trim();
+    inp.oninput = function () { ui.chatDraft = inp.value; sendBtn.disabled = !inp.value.trim(); };
     document.getElementById('ch-form').onsubmit = function (e) {
       e.preventDefault();
-      const v = document.getElementById('ch-text').value;
+      const v = inp.value; ui.chatDraft = '';
       sendChat(v);
-      const inp = document.getElementById('ch-text'); if (inp) inp.focus();
+      const ni = document.getElementById('ch-text'); if (ni) ni.focus();
     };
+    view.querySelectorAll('[data-say]').forEach(function (b) { b.onclick = function () { sendChat(b.getAttribute('data-say')); }; });
     view.querySelectorAll('[data-open]').forEach(function (b) { b.onclick = function () { showRecipe(b.getAttribute('data-open')); }; });
     view.querySelectorAll('[data-goplan]').forEach(function (b) { b.onclick = function () { ui.listView = 'terv'; go('lista'); }; });
     view.querySelectorAll('[data-offer]').forEach(function (b) {
@@ -1417,7 +1582,7 @@
     });
     const nc = document.getElementById('ch-noctx'); if (nc) nc.onclick = function () { ui.chatRecipe = null; render(); };
     const cl = document.getElementById('ch-clear'); if (cl) cl.onclick = function () { S.clearChat(); render(); };
-    window.scrollTo(0, document.body.scrollHeight);
+    if (msgs.length || ui.chatTyping) window.scrollTo(0, document.body.scrollHeight);
   }
 
   // ---------- Beállítások ----------
@@ -1443,7 +1608,7 @@
       '<div class="row wrap"><button class="btn" id="st-export">Mentés fájlba</button>' +
       '<label class="btn">Visszatöltés fájlból<input type="file" id="st-import" accept="application/json" hidden></label>' +
       '<button class="btn danger" id="st-reset">Minden törlése</button></div></div>' +
-      '<p class="small muted" style="text-align:center">Hűtő app · V4.1 · ' + App.RECIPES.length + ' recept, ' + App.INGREDIENTS.length + ' alapanyag</p>';
+      '<p class="small muted" style="text-align:center">Hűtő app · V4.2 · ' + App.RECIPES.length + ' recept, ' + App.INGREDIENTS.length + ' alapanyag</p>';
 
     document.getElementById('st-profile').onclick = function () { onboarding(0); };
     view.querySelectorAll('[data-staple]').forEach(function (cb) {
@@ -1473,9 +1638,9 @@
   }
 
   // ---------- Navigáció ----------
-  const TITLES = { ma: 'Mit egyek ma?', huto: 'Hűtő', blokk: 'Blokk beolvasása', lista: 'Terv és lista', receptek: 'Receptek', chat: 'Kérdezz', beallitasok: 'Profil és beállítások' };
+  const TITLES = { ma: 'Mit egyek ma?', huto: 'Hűtő', blokk: 'Blokk beolvasása', fuszer: 'Fűszereim', lista: 'Terv és lista', receptek: 'Receptek', chat: 'Kérdezz', beallitasok: 'Profil és beállítások' };
   // a Blokk a Hűtő, a Beállítások a fejléc fogaskereke alól nyílik – a fülsávon a szülő fül világít
-  const TAB_PARENT = { blokk: 'huto', beallitasok: null };
+  const TAB_PARENT = { blokk: 'huto', fuszer: 'huto', beallitasok: null };
   function render() {
     if (!TITLES[ui.tab]) ui.tab = 'ma';
     titleEl.textContent = TITLES[ui.tab];
@@ -1485,6 +1650,7 @@
     if (ui.tab === 'ma') renderToday();
     else if (ui.tab === 'huto') renderFridge();
     else if (ui.tab === 'blokk') renderReceipt();
+    else if (ui.tab === 'fuszer') renderSpices();
     else if (ui.tab === 'lista') renderList();
     else if (ui.tab === 'receptek') renderRecipes();
     else if (ui.tab === 'chat') renderChat();
@@ -1501,10 +1667,12 @@
       if (skipPop) pendingPush = tab; // még fut az ablak „vissza” lépése
       else { try { history.pushState({ tab: tab }, ''); } catch (e) {} }
     }
+    const changed = tab !== ui.tab;
     ui.tab = tab;
     try { localStorage.setItem('hutoapp.tab', tab); } catch (e) {}
     render();
     window.scrollTo(0, 0);
+    if (changed) { view.classList.remove('enter'); void view.offsetWidth; view.classList.add('enter'); }
   }
   // Telefon „vissza” gombja: előbb a nyitott ablakot zárja, aztán az előző fülre lép (nem lép ki az appból)
   window.addEventListener('popstate', function (e) {
@@ -1529,6 +1697,14 @@
     history.replaceState(null, '', location.pathname);
     ui.tab = 'chat';
     setTimeout(function () { sendChat(shared); }, 0);
+  })();
+
+  // görgetéskor a fejléc összehúzódik és üveges, elmosott hátteret kap
+  (function headerOnScroll() {
+    let ticking = false;
+    function upd() { document.body.classList.toggle('scrolled', window.scrollY > 8); ticking = false; }
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, { passive: true });
+    upd();
   })();
 
   try { history.replaceState({ tab: ui.tab }, ''); } catch (e) {}

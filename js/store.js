@@ -26,7 +26,9 @@ window.App = window.App || {};
       // V4
       prices: {},    // { key: { perUnit (Ft / alapegység), src: 'blokk'|'kezi', date } }
       plan: null,    // { createdAt, slots: [{ date, recipeId, servings, leftoverOf }] }
-      planSettings: { days: 7, people: 2, budget: 0, leftovers: true, quick: false }
+      planSettings: { days: 7, people: 2, budget: 0, leftovers: true, quick: false, goal: 'mind' },
+      // V4.2: Fűszereim ({ id: true }); null = még nem nyitotta meg
+      spices: null
     };
   }
 
@@ -283,6 +285,25 @@ window.App = window.App || {};
     },
 
     setStaple: function (key, on) { state.staples[key] = !!on; persist(); },
+    // Fűszereim: a bepipált fűszer a hozzá tartozó alapanyagot is „mindig van otthon”-ná teszi
+    setSpice: function (id, on) {
+      if (!state.spices) state.spices = {};
+      if (on) state.spices[id] = true; else delete state.spices[id];
+      const sp = (App.SPICES || []).find(function (x) { return x.id === id; });
+      if (sp && sp.staple) {
+        state.staples[sp.staple] = (App.SPICES || []).some(function (x) { return x.staple === sp.staple && state.spices[x.id]; });
+      }
+      persist();
+    },
+    initSpices: function () {
+      if (state.spices) return;
+      // első megnyitáskor a „Mindig van otthon” beállításból indulunk
+      state.spices = {};
+      const first = { so: 'so', bors: 'feketebors', orolt_paprika: 'edesnemes', fuszerek: 'majoranna', leveskocka: 'vegeta' };
+      Object.keys(first).forEach(function (k) { if (state.staples[k]) state.spices[first[k]] = true; });
+      if (state.staples.fuszerek) ['komeny', 'baberlevel', 'oregano', 'bazsalikom'].forEach(function (id) { state.spices[id] = true; });
+      persist();
+    },
 
     // Tanulás: ha a felhasználó egy ismeretlen blokksort alapanyaghoz rendel, megjegyezzük
     learnAlias: function (normLine, key) {
