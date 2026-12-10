@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<title>Hűtő app tesztek</title>
+<style>body{font:14px system-ui;padding:16px} .ok{color:#2f7d5b} .fail{color:#b3261e;font-weight:600}</style>
+</head>
+<body>
+<h1>Hűtő app – tesztek</h1>
+<div id="out"></div>
+<script src="js/data/ingredients.js"></script>
+<script src="js/data/recipes.js"></script>
+<script src="js/data/profile-data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/receipt.js"></script>
+<script src="js/recommend.js"></script>
+<script>
+  const out = document.getElementById('out');
+  let pass = 0, fail = 0;
+  function t(name, cond, info) {
+    const d = document.createElement('div');
+    d.className = cond ? 'ok' : 'fail';
+    d.textContent = (cond ? '✓ ' : '✗ ') + name + (cond || info === undefined ? '' : '  → ' + JSON.stringify(info));
+    out.appendChild(d); cond ? pass++ : fail++;
+  }
+
+  // --- Adatintegritás ---
+  const keys = new Set(App.INGREDIENTS.map(i => i.key));
+  t('alapanyag-kulcsok egyediek', keys.size === App.INGREDIENTS.length);
+  const badRefs = [];
+  App.RECIPES.forEach(r => r.ing.forEach(i => { if (!keys.has(i.k)) badRefs.push(r.id + ':' + i.k); }));
+  t('minden recept-hozzávaló létező alapanyag', badRefs.length === 0, badRefs);
+  t('recept-azonosítók egyediek', new Set(App.RECIPES.map(r => r.id)).size === App.RECIPES.length);
+  t('legalább 40 recept', App.RECIPES.length >= 40, App.RECIPES.length);
+
+  // --- Soronkénti besorolás ---
+  const cases = [
+    ['TEJ UHT 2,8% 1L 329 A', 'item', 'tej'],
+    ['PILOS TEJFÖL 20% 399 A', 'item', 'tejfol'],
+    ['TOJÁS M 10DB 899 A', 'item', 'tojas'],
+    ['CSIRKEMELL FILÉ 1 899 A', 'item', 'csirkemell'],
+    ['BURGONYA 2KG 649 A', 'item', 'krumpli'],
+    ['VÖRÖSHAGYMA 299', 'item', 'hagyma'],
+    ['FOKHAGYMA 3DB 199', 'item', 'fokhagyma'],
+    ['SPAR TRAPPISTA SAJT 20DKG 899', 'item', 'sajt'],
+    ['DARÁLT SERTÉSHÚS 500G 1299', 'item', 'daralthus'],
+    ['SPAGETTI 500G 299', 'item', 'teszta'],
+    ['HABTEJSZÍN 30% 459', 'item', 'tejszin'],
+    ['TEJCSOKOLÁDÉ 100G 449 C', 'snack', null],
+    ['CHIPS SÓS 150G 599 C', 'snack', null],
+    ['TÚRÓ RUDI 89', 'snack', null],
+    ['BALATON SZELET 199', 'snack', null],
+    ['BETÉTDÍJ 50 E', 'nonfood', null],
+    ['ÖSSZESEN 9 120', 'nonfood', null],
+    ['BANKKÁRTYA 9 120', 'nonfood', null],
+    ['MOSÓGÉL 1L 1 999 C', 'nonfood', null],
+    ['CSIRKEMELL SZELET 1499', 'item', 'csirkemell']
+  ];
+  cases.forEach(c => {
+    const r = App.classifyLine(c[0], {});
+    t('„' + c[0] + '” → ' + c[1] + (c[2] ? ' (' + c[2] + ')' : ''), r.kind === c[1] && (r.key || null) === c[2], r);
+  });
+
+  // --- Teljes blokk ---
+  const sample = 'LIDL Magyarország Bt.\nTEJ UHT 2,8% 1L        329 A\n2 x 329\nTOJÁS M 10DB           899 A\nCHIPS SÓS 150G 599 C\nXYZ ISMERETLEN 1L   499 A\nÖSSZESEN 2 000\n3 x TEJFÖL 20% 399';
+  const lines = App.parseReceipt(sample, {});
+  const tej = lines.find(l => l.key === 'tej');
+  t('mennyiségsor a tételre vonatkozik (2 x tej)', tej && tej.qty === 2, tej);
+  const tf = lines.find(l => l.key === 'tejfol');
+  t('sor eleji mennyiség (3 x tejföl)', tf && tf.qty === 3, tf);
+  t('fejléc → zaj', lines[0].kind === 'nonfood' || lines[0].kind === 'noise', lines[0]);
+  t('ismeretlen áras sor → unknown', lines.some(l => l.kind === 'unknown' && /XYZ/.test(l.raw)));
+  t('nasi kiszűrve', lines.some(l => l.kind === 'snack'));
+
+  // --- Tanulás ---
+  const learned = {}; learned[App.letterKey('XYZ ISMERETLEN 1L')] = 'joghurt';
+  const l2 = App.parseReceipt('XYZ ISMERETLEN 1L 499 A', learned)[0];
+  t('megtanult sor felismerve', l2.kind === 'item' && l2.key === 'joghurt' && l2.learned, l2);
+
+  // --- Ajánló ---
+  const have = { tojas: { key: 'tojas' }, vaj: { key: 'vaj' }, so: { key: 'so', staple: true } };
+  const rec = App.recommend(have, () => 10, { maxMissing: 0 });
+  t('tojás+vaj → rántotta az ajánlottak közt', rec.some(s => s.recipe.id === 'rantotta'), rec.map(s => s.recipe.id));
+  t('0 hiányzó szűrő tartja magát', rec.every(s => s.missing.length === 0));
+  const onlyStaples = App.recommend({ so: { key: 'so', staple: true }, liszt: { key: 'liszt', staple: true } }, () => 10, { maxMissing: 5 });
+  t('csak alapokból nem ajánl', onlyStaples.length === 0, onlyStaples.length);
+
+  const have2 = {
+    tojas: { key: 'tojas', d: 20 }, csirkemell: { key: 'csirkemell', d: 1 }, tejfol: { key: 'tejfol', d: 10 },
+    tortilla: { key: 'tortilla', d: 10 }, salata: { key: 'salata', d: 5 },
+    so: { key: 'so', staple: true }, olaj: { key: 'olaj', staple: true }, fuszerek: { key: 'fuszerek', staple: true }
+  };
+  const rec2 = App.recommend(have2, it => it.d, { maxMissing: 2 });
+  const wrap = rec2.find(s => s.recipe.id === 'csirkes_wrap');
+  t('lejáró csirkemell jelölve sürgősként', wrap && wrap.urgent.some(u => u.key === 'csirkemell'), wrap);
+  t('teljesen elkészíthető recept az első helyen', rec2[0].missing.length === 0, rec2.slice(0, 3).map(s => [s.recipe.id, s.missing]));
+  const mealFiltered = App.recommend(have2, it => it.d, { maxMissing: 5, meal: 'desszert' });
+  t('étkezés-szűrő működik', mealFiltered.every(s => s.recipe.meal.includes('desszert')));
+
+  // --- V2: profil ---
+  const carbonara = App.RECIPES.find(r => r.id === 'carbonara');
+  t('tojásallergia kizárja a carbonarát', !App.recipeAllowed(carbonara, { allergies: ['tojas'] }).ok);
+  const omlett = App.RECIPES.find(r => r.id === 'omlett');
+  const om = App.recipeAllowed(omlett, { allergies: ['sertes'] });
+  t('elhagyható allergén csak figyelmeztet (omlett sonka nélkül)', om.ok && om.warnings.length === 1, om);
+  const lecso = App.RECIPES.find(r => r.id === 'lecso');
+  t('nem szeretem: paprika → lecsó kimarad', !App.recipeAllowed(lecso, { dislikes: ['paprika'] }).ok);
+  t('másnak főzésnél a nem szeretem nem számít', App.recipeAllowed(lecso, { dislikes: ['paprika'] }, { forOthers: true }).ok);
+  t('másnak főzésnél az allergia továbbra is számít', !App.recipeAllowed(carbonara, { allergies: ['tojas'] }, { forOthers: true }).ok);
+  const veg = App.recommend({ csirkemell: { key: 'csirkemell' }, tojas: { key: 'tojas' }, krumpli: { key: 'krumpli' }, so: { key: 'so', staple: true } }, () => 10, { maxMissing: 5, profile: { allergies: ['hus'] } });
+  t('vegetáriánus profil: nincs húsos kötelező hozzávaló', veg.every(s => !s.recipe.ing.some(i => !i.opt && ['csirkemell','csirkecomb','daralthus','sertes','marha','kolbasz','szalonna','sonka','hal','tonhalkonzerv'].includes(i.k))));
+
+  // --- V2: Mit egyek ma? ---
+  const full = {};
+  ['tojas','tej','krumpli','hagyma','kolbasz','sajt','tejfol','paprika','teszta','csirkemell','paradicsom','rizs','szalonna','turo','vaj'].forEach(k => full[k] = { key: k, d: 10 });
+  full.csirkemell.d = 1;
+  ['so','bors','olaj','cukor','liszt','orolt_paprika','fuszerek','ecet'].forEach(k => full[k] = { key: k, staple: true });
+  const p0 = App.mitEgyekMa(full, it => it.d, { profile: { skill: 'halado' }, stats: {}, today: '2026-12-10' });
+  t('három javaslat jön', p0.favorite && p0.rescue && p0.discovery, p0);
+  t('a három javaslat különböző', new Set([p0.favorite, p0.rescue, p0.discovery].map(s => s.recipe.id)).size === 3);
+  t('"mentsd meg" a lejáró csirkemellet használja', p0.rescue.urgent.some(u => u.key === 'csirkemell'), p0.rescue);
+  t('előzmény nélkül a kedvenc helyén "biztos választás"', p0.favoriteIsFallback === true);
+  const statsFav = { paprikas_krumpli: { count: 2, lastRating: 3, daysAgo: 10, notes: [] } };
+  const p1 = App.mitEgyekMa(full, it => it.d, { profile: { skill: 'halado' }, stats: statsFav, today: '2026-12-10' });
+  t('jól értékelt recept lesz a biztos kedvenc', p1.favorite && p1.favorite.recipe.id === 'paprikas_krumpli' && !p1.favoriteIsFallback, p1.favorite && p1.favorite.recipe.id);
+  t('új felfedezés még nem főzött recept', p1.discovery && p1.discovery.recipe.id !== 'paprikas_krumpli');
+  const p2 = App.mitEgyekMa(full, it => it.d, { profile: { skill: 'halado' }, stats: { paprikas_krumpli: { count: 1, lastRating: 3, daysAgo: 1, notes: [] } }, today: '2026-12-10' });
+  t('tegnap főzött étel nem jön újra', [p2.favorite, p2.rescue, p2.discovery].every(s => !s || s.recipe.id !== 'paprikas_krumpli'));
+  const p3 = App.mitEgyekMa(full, it => it.d, { profile: { skill: 'kezdo' }, stats: {}, today: '2026-12-10' });
+  t('kezdő szinten nincs haladó recept', [p3.favorite, p3.rescue, p3.discovery].every(s => !s || !App.isHard(s.recipe)));
+  const p4 = App.mitEgyekMa(full, it => it.d, { profile: { skill: 'halado' }, stats: {}, today: '2026-12-10', quick: true });
+  t('gyors szűrő: max 30 perc', [p4.favorite, p4.rescue, p4.discovery].every(s => !s || s.recipe.time <= 30));
+
+  // --- V2: bizonyosság ---
+  const d = n => App.store.isoDate(new Date(Date.now() - n * 86400000));
+  t('friss tétel: biztos', App.store.certainty({ key: 'tej', addedAt: d(0), expiresAt: d(-7) }) === 'biztos');
+  t('főzésnél használt: bizonytalan', App.store.certainty({ key: 'tej', addedAt: d(0), used: true }) === 'bizonytalan');
+  t('rég vett tej: bizonytalan', App.store.certainty({ key: 'tej', addedAt: d(12) }) === 'bizonytalan');
+  t('5 napos rizs: valószínű', App.store.certainty({ key: 'rizs', addedAt: d(5), expiresAt: d(-300) }) === 'valoszinu');
+  t('lejárt: bizonytalan', App.store.certainty({ key: 'rizs', addedAt: d(1), expiresAt: d(2) }) === 'bizonytalan');
+
+  const sum = document.createElement('h2');
+  sum.textContent = fail ? (fail + ' hiba, ' + pass + ' sikeres') : ('Minden teszt sikeres (' + pass + ')');
+  sum.className = fail ? 'fail' : 'ok';
+  out.prepend(sum);
+  window.TEST_RESULT = { pass, fail };
+</script>
+</body>
+</html>
