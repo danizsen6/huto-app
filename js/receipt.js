@@ -89,7 +89,13 @@ window.App = window.App || {};
         if (prev && prev.kind !== 'nonfood' && !prev.qtySet) { prev.qty = q; prev.qtySet = true; } else pendingQty = q;
         return;
       }
-      if (WEIGHT_ONLY.test(line)) return;
+      if (WEIGHT_ONLY.test(line)) {
+        // "0,512 kg x 1299 Ft/kg" – a kilós ár az előző (mért) tételhez tartozik (V4: árak)
+        const wk = line.match(/[x×*]\s*([\d\s.,]+?)\s*(?:ft)?\s*\/\s*kg/i);
+        const prevW = out[out.length - 1];
+        if (wk && prevW) prevW.perKg = parseFloat(wk[1].replace(/\s/g, '').replace(',', '.')) || null;
+        return;
+      }
       const letters = (line.match(/[a-záéíóöőúüű]/gi) || []).length;
       if (letters < 3) return; // csak szám/kód
 

@@ -375,3 +375,14 @@ dialog .toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
 .anya-intro .big { font-size: 28px; line-height: 1; }
 .anya-quote { margin: 0 0 12px; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--surface-2); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-style: italic; }
 .anya-quote span { font-style: normal; color: var(--muted); font-size: 13px; white-space: nowrap; }
+
+/* V4: heti terv */
+.plan-day { padding: 12px 14px; }
+.plan-day.past { opacity: .55; }
+.plan-day.today { outline: 2px solid var(--accent); outline-offset: -2px; }
+.plan-dname { margin-bottom: 6px; }
+.plan-recipe { gap: 10px; cursor: pointer; align-items: center; }
+.plan-recipe .plate, .plan-recipe svg { flex: none; }
+.plan-btns { gap: 8px; margin-top: 8px; }
+.plan-btns .btn { flex: 1; padding: 6px 10px; font-size: 14px; }
+.plan-today { cursor: pointer; }

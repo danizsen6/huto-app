@@ -18,6 +18,7 @@
 <script src="js/store.js"></script>
 <script src="js/receipt.js"></script>
 <script src="js/recommend.js"></script>
+  <script src="js/budget.js"></script>
 <script src="js/chat.js"></script>
 <script>
   const out = document.getElementById('out');
@@ -177,6 +178,64 @@
   const c9 = App.chatReply('blabla', ctx);
   t('ismeretlen kérdésre súgó', /Ebben tudok segíteni/.test(c9.text));
   t('allergiás profil: figyelmeztet', /nem neked való/.test(App.chatReply('carbonara', Object.assign({}, ctx, { profile: { allergies: ['tojas'] } })).text));
+
+  // ---------- V4: költség, heti terv, lista a tervből ----------
+  t('minden alapanyagnak van ára', App.INGREDIENTS.every(function (i) { return App.PRICES[i.key]; }), App.INGREDIENTS.filter(function (i) { return !App.PRICES[i.key]; }).map(function (i) { return i.key; }));
+  t('mennyiség: 20 dkg → 0,2 kg', Math.abs(App.parseAmount('20 dkg', 'daralthus') - 0.2) < 1e-9);
+  t('mennyiség: 2 gerezd fokhagyma → 0,2 fej', Math.abs(App.parseAmount('2 gerezd', 'fokhagyma') - 0.2) < 1e-9);
+  t('mennyiség: 1 fej hagyma → 0,15 kg', Math.abs(App.parseAmount('1 fej', 'hagyma') - 0.15) < 1e-9);
+  t('mennyiség: 1 kis konzerv kukorica → 1 doboz', Math.abs(App.parseAmount('1 kis konzerv', 'kukorica') - 0.34) < 1e-9);
+  t('mennyiség: ízlés szerint → nincs', App.parseAmount('ízlés szerint', 'so') === null);
+  const allCosts = App.RECIPES.map(function (r) { return App.recipeCost(r, r.servings).perServing; });
+  t('minden recept adagára 30–4000 Ft között', allCosts.every(function (c) { return c >= 30 && c <= 4000; }), App.RECIPES.filter(function (r, i) { return allCosts[i] < 30 || allCosts[i] > 4000; }).map(function (r) { return r.id; }));
+  const lecso2 = App.recipeCost(App.RECIPES.find(function (r) { return r.id === 'lecso'; }), 2).total;
+  const lecso4 = App.recipeCost(App.RECIPES.find(function (r) { return r.id === 'lecso'; }), 4).total;
+  t('dupla adag ~dupla ár', Math.abs(lecso4 / lecso2 - 2) < 0.05, [lecso2, lecso4]);
+  t('saját (blokk) ár felülírja a becslést', App.recipeCost(App.RECIPES.find(function (r) { return r.id === 'lecso'; }), 2, { prices: { paprika: { perUnit: 3200, src: 'blokk' } } }).total > lecso2);
+  t('abszurd blokkár nem írja felül', App.unitPrice('paprika', { paprika: { perUnit: 99999, src: 'blokk' } }).src === 'becsles');
+  t('blokksor ára + kiszerelés: tej 1L 2×', (function () { const p = App.priceFromReceiptLine({ raw: 'TEJ UHT 2,8% 1L 658 A', qty: 2 }); return p.pack === 329 && p.perKgSized === 329; })());
+  t('blokksor: ezres tagolás', App.priceFromReceiptLine({ raw: 'CSIRKEMELL FILÉ 1 899 A', qty: 1 }).pack === 1899);
+  const hv = { csirkemell: { key: 'csirkemell', qty: 1 }, krumpli: { key: 'krumpli', qty: 1 }, so: { staple: true }, olaj: { staple: true }, liszt: { staple: true }, bors: { staple: true }, orolt_paprika: { staple: true } };
+  const pl = App.planWeek({ days: 7, people: 2, leftovers: true, have: hv, daysLeft: () => 2, prices: {}, seed: 1, start: '2026-12-14' });
+  t('terv: 7 nap', pl.length === 7 && pl[0].date === '2026-12-14' && pl[6].date === '2026-12-20');
+  t('terv maradékkal: minden 2. nap maradék', pl[1].leftoverOf === '2026-12-14' && pl[1].recipeId === pl[0].recipeId && pl[0].servings === 4);
+  t('terv: nincs ismétlődő főzés', (function () { const ids = pl.filter(function (s) { return !s.leftoverOf; }).map(function (s) { return s.recipeId; }); return new Set(ids).size === ids.length; })());
+  t('terv: csak főétel (nincs desszert, köret)', pl.every(function (s) { const r = App.RECIPES.find(function (x) { return x.id === s.recipeId; }); return r && r.meal.indexOf('desszert') === -1 && r.id !== 'anya_rizs'; }));
+  t('terv: a romló csirkét az első napokban használja', ['csirkemell'].every(function (k) { return pl.slice(0, 3).some(function (s) { return App.RECIPES.find(function (x) { return x.id === s.recipeId; }).ing.some(function (i) { return i.k === k; }); }); }), pl.map(function (s) { return s.recipeId; }));
+  const plv = App.planWeek({ days: 5, people: 2, have: hv, profile: { allergies: ['hus'], dislikes: [] }, seed: 2 });
+  t('terv: vegetáriánus profil → nincs hús', plv.every(function (s) { return !App.RECIPES.find(function (x) { return x.id === s.recipeId; }).ing.some(function (i) { return !i.opt && ['csirkemell', 'csirkecomb', 'daralthus', 'sertes', 'marha', 'kolbasz', 'szalonna', 'sonka', 'hal'].indexOf(i.k) !== -1; }); }));
+  const cost = function (p) { return p.reduce(function (a, s) { return a + (s.recipeId && !s.leftoverOf ? App.recipeCost(App.RECIPES.find(function (x) { return x.id === s.recipeId; }), s.servings).total : 0); }, 0); };
+  const free = App.planWeek({ days: 7, people: 2, leftovers: false, have: hv, seed: 3 });
+  const tight = App.planWeek({ days: 7, people: 2, leftovers: false, budget: 6000, have: hv, seed: 3 });
+  t('keret: szűkös kerettel olcsóbb a terv', cost(tight) <= cost(free) && cost(tight) <= 6000 * 1.15, [cost(free), cost(tight)]);
+  const shop = App.planShopping(pl, hv, {});
+  t('lista a tervből: nincs benne alap (só, olaj)', !shop.some(function (x) { return ['so', 'olaj', 'liszt', 'bors'].indexOf(x.key) !== -1; }));
+  t('lista a tervből: egész csomag, ár > 0', shop.length > 0 && shop.every(function (x) { return x.packs >= 1 && x.price > 0; }), shop);
+  t('lista a tervből: maradéknapra nem vesz külön', App.planShopping([pl[1]], hv, {}).length === 0);
+
+  // ---------- V4: okosabb Kérdezz ----------
+  const cx = Object.assign({}, ctx, { items: [{ key: 'csirkemell', name: 'Csirkemell', cat: 'hus', qty: 1, expiresAt: '2000-01-01' }], have: Object.assign({ csirkemell: { key: 'csirkemell', qty: 1 } }, ctx.have), daysLeft: () => 1, prices: {}, stats: {}, shopping: [{ name: 'Tej', done: false }] });
+  t('chat: „szia” → köszön', /Szia/.test(App.chatReply('szia', cx).text));
+  t('chat: „köszi” → szívesen', /Szívesen/.test(App.chatReply('köszi!', cx).text));
+  t('chat: „mi jár le?” → csirkemell', /Csirkemell/.test(App.chatReply('mi jár le?', cx).text));
+  t('chat: „mi van a hűtőben?” → listáz', /Csirkemell/.test(App.chatReply('mi van a hűtőben?', cx).text));
+  t('chat: „mi van a listán?” → tej', /Tej/.test(App.chatReply('mi van a listán?', cx).text));
+  const v1 = App.chatReply('valami gyors vega vacsora', cx);
+  t('chat: gyors vega → csak hús nélküli, 30 perc alatti', v1.recipes.length > 0 && v1.recipes.every(function (id) { const r = App.RECIPES.find(function (x) { return x.id === id; }); return r.time <= 30 && !r.ing.some(function (i) { return !i.opt && ['csirkemell', 'csirkecomb', 'daralthus', 'sertes', 'marha', 'kolbasz', 'szalonna', 'sonka', 'hal', 'tonhalkonzerv', 'garnela'].indexOf(i.k) !== -1; }); }), v1);
+  const v2 = App.chatReply('olcsó leves 2000 forintból', cx);
+  t('chat: olcsó leves keretből → levesek', v2.recipes.length > 0 && v2.recipes.every(function (id) { return /leves|kha|chlodnik|gazpacho/i.test(App.RECIPES.find(function (x) { return x.id === id; }).name) || App.RECIPES.find(function (x) { return x.id === id; }).acat === 'leves'; }), v2);
+  const v3 = App.chatReply('mit főzzek ma?', cx);
+  t('chat: „mit főzzek ma?” → javaslatok + „mást” lehetőség', v3.recipes.length > 0 && v3.pool.length > v3.recipes.length, v3);
+  const v4 = App.chatReply('mást', Object.assign({}, cx, { last: { pool: v3.pool, shown: v3.shown } }));
+  t('chat: „mást” → új receptek', v4.recipes.length > 0 && v4.recipes.every(function (id) { return v3.recipes.indexOf(id) === -1; }), v4);
+  t('chat: „mennyibe kerül a lecsó?” → ár', /lecsó.*Ft/i.test(App.chatReply('mennyibe kerül a lecsó?', cx).text));
+  t('chat: „mi kell a gulyáshoz?” → hozzávalók', /Gulyásleves hozzávalói/.test(App.chatReply('mi kell a gulyáshoz?', cx).text));
+  t('chat: elgépelés „csirkemel” → csirke', App.findIngredients('csirkemel').indexOf('csirkemell') !== -1);
+  t('chat: „tészta csirke nélkül” → nincs csirke', App.chatReply('mit főzzek tésztából csirke nélkül', cx).recipes.every(function (id) { return !App.RECIPES.find(function (x) { return x.id === id; }).ing.some(function (i) { return !i.opt && i.k.indexOf('csirke') === 0; }); }));
+  const pm = App.chatReply('tervezd meg a hetet 3 főre 15000 forintból', cx);
+  t('chat: „tervezd meg a hetet 3 főre 15000 Ft-ból” → terv', pm.actions && pm.actions[0].type === 'setplan' && pm.actions[0].settings.people === 3 && pm.actions[0].settings.budget === 15000, pm);
+  t('chat: „mi lesz holnap?” terv nélkül → tanács', /Még nincs heti terved/.test(App.chatReply('mi lesz holnap?', cx).text));
+  t('chat: „mi lesz holnap?” tervvel', /ez van a tervben/.test(App.chatReply('mi lesz holnap?', Object.assign({}, cx, { today: pm.actions[0].slots[0].date, plan: { slots: pm.actions[0].slots } })).text));
 
   // ---------- V3.4: Radnóti + adagszám ----------
   const rad = App.RECIPES.filter(function (r) { return r.cuisine === 'radnoti'; });

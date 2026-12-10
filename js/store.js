@@ -22,7 +22,11 @@ window.App = window.App || {};
       // V3
       shopping: [],  // [{ id, name, key, done, recipeId }]
       wishlist: [],  // [{ id, recipeId, title, url, addedAt }]
-      chat: []       // [{ from: 'me'|'bot', text, recipes, actions, at }]
+      chat: [],      // [{ from: 'me'|'bot', text, recipes, actions, at }]
+      // V4
+      prices: {},    // { key: { perUnit (Ft / alapegység), src: 'blokk'|'kezi', date } }
+      plan: null,    // { createdAt, slots: [{ date, recipeId, servings, leftoverOf }] }
+      planSettings: { days: 7, people: 2, budget: 0, leftovers: true, quick: false }
     };
   }
 
@@ -35,6 +39,7 @@ window.App = window.App || {};
   const def = defaultState();
   Object.keys(def).forEach(function (k) { if (state[k] === undefined) state[k] = def[k]; });
   Object.keys(def.profile).forEach(function (k) { if (state.profile[k] === undefined) state.profile[k] = def.profile[k]; });
+  Object.keys(def.planSettings).forEach(function (k) { if (state.planSettings[k] === undefined) state.planSettings[k] = def.planSettings[k]; });
 
   const listeners = [];
   function persist() {
@@ -191,11 +196,39 @@ window.App = window.App || {};
       const done = state.shopping.filter(function (s) { return s.done; });
       let moved = 0;
       done.forEach(function (s) {
-        if (s.key) { App.store.addItem({ key: s.key, qty: 1, source: 'lista' }); moved++; }
+        if (s.key) { App.store.addItem({ key: s.key, qty: s.qty || 1, source: 'lista' }); moved++; }
       });
       state.shopping = state.shopping.filter(function (s) { return !s.done; });
       persist();
       return { moved: moved, cleared: done.length };
+    },
+
+    // --- V4: árak, heti terv, lista a tervből ---
+    setPrice: function (key, perUnit, src) {
+      if (!key || !(perUnit > 0)) return;
+      state.prices[key] = { perUnit: Math.round(perUnit), src: src || 'blokk', date: isoDate(new Date()) };
+      persist();
+    },
+    clearPrice: function (key) { delete state.prices[key]; persist(); },
+    setPlanSettings: function (patch) { Object.assign(state.planSettings, patch); persist(); },
+    setPlan: function (slots) { state.plan = slots ? { createdAt: isoDate(new Date()), slots: slots } : null; persist(); },
+    setPlanSlot: function (date, patch) {
+      if (!state.plan) return;
+      const s = state.plan.slots.find(function (x) { return x.date === date; });
+      if (s) { Object.assign(s, patch); persist(); }
+    },
+    // A tervből számolt tételek a listára: a korábbi, még meg nem vett „tervből” tételeket lecseréli
+    setPlanList: function (items) {
+      state.shopping = state.shopping.filter(function (s) { return s.done || !s.fromPlan; });
+      let added = 0;
+      items.forEach(function (it) {
+        const dup = state.shopping.find(function (s) { return !s.done && s.key && s.key === it.key; });
+        if (dup) { dup.amount = it.amount; dup.price = it.price; dup.qty = it.packs || 1; return; }
+        state.shopping.push({ id: uid(), name: it.name, key: it.key, done: false, recipeId: null, fromPlan: true, amount: it.amount, price: it.price, qty: it.packs || 1 });
+        added++;
+      });
+      persist();
+      return added;
     },
 
     // --- V3: kívánságlista ---
