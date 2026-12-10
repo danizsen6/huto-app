@@ -1,51 +1,68 @@
 /* ============================================================
-   TÉMA – a design minden alapértéke itt van egy helyen.
-   Szín, betűtípus, lekerekítés, árnyék: csak ezt a fájlt kell
-   átírni, az app többi része ezekből a változókból dolgozik.
+   TÉMA – "Égbolt üveg" (E design, 2026-12)
+   Szín, betűtípus, lekerekítés, árnyék, üveghatás: csak ezt a
+   fájlt kell átírni, az app többi része ezekből dolgozik.
    ============================================================ */
 :root {
-  /* Betű */
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Betű (Manrope a Google Fontsból, offline a rendszerbetű ugrik be) */
+  --font: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, Consolas, monospace;
   --font-size: 16px;
 
   /* Forma */
-  --radius: 14px;        /* kártyák */
-  --radius-sm: 10px;     /* gombok, mezők */
-  --shadow: 0 1px 2px rgba(0,0,0,.06), 0 2px 8px rgba(0,0,0,.04);
+  --radius: 24px;        /* kártyák */
+  --radius-sm: 16px;     /* mezők, kisebb elemek */
+  --shadow: 0 10px 30px rgba(31, 111, 209, .10);
+
+  /* Üveghatás */
+  --glass-blur: blur(18px) saturate(140%);
 
   /* Színek – világos mód */
-  --bg: #f6f7f4;
-  --surface: #ffffff;
-  --surface-2: #eef1ec;
-  --text: #1d2420;
-  --muted: #5f6b64;
-  --border: #dde3dc;
-  --accent: #2f7d5b;       /* fő márkaszín */
-  --accent-ink: #ffffff;   /* szöveg a fő színen */
-  --accent-soft: #e1f0e8;
-  --warn: #b5651d;
-  --warn-soft: #fbeedd;
+  --bg: #d6e8f8;                         /* égkék háttér */
+  --bg-blob-1: #f2f8fe;                  /* háttér fényfoltok */
+  --bg-blob-2: #a9cff3;
+  --surface: rgba(255, 255, 255, .55);   /* üvegkártya */
+  --surface-solid: #f4f9fe;              /* ahol nem lehet átlátszó (ablak alja) */
+  --surface-2: rgba(255, 255, 255, .72); /* mezők, belső elemek */
+  --text: #0e2540;
+  --muted: #3f5d7d;
+  --border: rgba(255, 255, 255, .85);
+  --line: rgba(14, 37, 64, .10);         /* vékony elválasztó vonal */
+  --accent: #1f6fd1;                     /* fő márkaszín */
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(255, 255, 255, .9);
+  --warn: #9a520e;
+  --warn-soft: #ffe9d6;
   --danger: #b3261e;
-  --danger-soft: #fbe4e2;
+  --danger-soft: #fde4e2;
 }
 
-/* Színek – sötét mód (a telefon beállítását követi) */
+/* Színek – sötét mód (a telefon beállítását követi): éjkék üveg */
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #121614;
-    --surface: #1b211e;
-    --surface-2: #232b27;
-    --text: #e7ece9;
-    --muted: #9aa8a0;
-    --border: #2e3833;
-    --accent: #5cc08f;
-    --accent-ink: #0d1a13;
-    --accent-soft: #1f3a2d;
-    --warn: #e7a35c;
-    --warn-soft: #3a2b1a;
-    --danger: #f08a82;
-    --danger-soft: #3d1f1d;
-    --shadow: none;
+    --bg: #0b1a2e;
+    --bg-blob-1: #16345a;
+    --bg-blob-2: #123f6e;
+    --surface: rgba(255, 255, 255, .07);
+    --surface-solid: #11243d;
+    --surface-2: rgba(255, 255, 255, .10);
+    --text: #e8f1fb;
+    --muted: #9db6d1;
+    --border: rgba(255, 255, 255, .12);
+    --line: rgba(255, 255, 255, .10);
+    --accent: #6aaeff;
+    --accent-ink: #06182c;
+    --accent-soft: rgba(106, 174, 255, .18);
+    --warn: #f0b072;
+    --warn-soft: rgba(240, 176, 114, .16);
+    --danger: #f39a92;
+    --danger-soft: rgba(243, 154, 146, .16);
+    --shadow: 0 10px 30px rgba(0, 0, 0, .30);
   }
+}
+
+/* Régebbi böngésző üveghatás nélkül: a kártyák szinte tömörek lesznek */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --surface: rgba(255, 255, 255, .92); --surface-2: #ffffff; }
+  @media (prefers-color-scheme: dark) { :root { --surface: #13283f; --surface-2: #183150; } }
 }
