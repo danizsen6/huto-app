@@ -36,10 +36,11 @@ App.INGREDIENTS = [
   { key: 'daralthus', name: 'Darált hús', cat: 'hus', days: 2, aliases: ['daralt', 'daralthus', 'daralt hus', 'daralt sertes', 'daralt marha', 'daralt pulyka'] },
   { key: 'sertes', name: 'Sertéshús', cat: 'hus', days: 3, aliases: ['sertes', 'karaj', 'tarja', 'sertescomb', 'sertes lapocka', 'lapocka', 'szuzpecsenye'] },
   { key: 'marha', name: 'Marhahús', cat: 'hus', days: 3, aliases: ['marha', 'marhahus', 'marhalabszar', 'labszar', 'marhapofa'] },
-  { key: 'kolbasz', name: 'Kolbász', cat: 'hus', days: 21, aliases: ['kolbasz', 'virsli', 'debreceni', 'parizsi', 'kabanosz'] },
+  { key: 'kolbasz', name: 'Kolbász', cat: 'hus', days: 21, aliases: ['kolbasz', 'virsli', 'debreceni', 'parizsi', 'kabanosz', 'chorizo'] },
   { key: 'szalonna', name: 'Szalonna / bacon', cat: 'hus', days: 30, aliases: ['szalonna', 'bacon', 'baconszalonna', 'csaszarszalonna', 'csaszar'] },
   { key: 'sonka', name: 'Sonka', cat: 'hus', days: 10, aliases: ['sonka', 'gepsonka', 'puly sonka', 'pulykasonka', 'felvagott', 'szalami', 'turistaszalami'] },
   { key: 'hal', name: 'Hal', cat: 'hus', days: 2, aliases: ['hal', 'lazac', 'tonhal', 'hekk', 'pangasius', 'tilapia', 'halrud'] },
+  { key: 'garnela', name: 'Garnéla / rák', cat: 'hus', days: 2, aliases: ['garnela', 'tigrisrak', 'koktelrak', 'kiraly rak', 'rakfarok'] },
 
   // Zöldség
   { key: 'krumpli', name: 'Burgonya', cat: 'zoldseg', days: 30, aliases: ['krumpli', 'burgonya', 'burg', 'ujburgonya', 'uj burgonya', 'etkezesi burgonya'] },
@@ -61,14 +62,18 @@ App.INGREDIENTS = [
   { key: 'borso', name: 'Zöldborsó', cat: 'zoldseg', days: 180, aliases: ['borso', 'zoldborso', 'zold borso', 'mirelit borso', 'fagyasztott borso'] },
   { key: 'kukorica', name: 'Kukorica', cat: 'kamra', days: 365, aliases: ['kukorica', 'csemegekukorica', 'csemege kukorica'] },
   { key: 'zoldbab', name: 'Zöldbab', cat: 'zoldseg', days: 180, aliases: ['zoldbab', 'zold bab', 'sargabab', 'sarga bab'] },
+  { key: 'padlizsan', name: 'Padlizsán', cat: 'zoldseg', days: 7, aliases: ['padlizsan'] },
+  { key: 'gyomber', name: 'Gyömbér (friss)', cat: 'zoldseg', days: 21, aliases: ['gyomber', 'gyombergyoker'] },
+  { key: 'chilipaprika', name: 'Chilipaprika (friss)', cat: 'zoldseg', days: 14, aliases: ['chili', 'chilipaprika', 'jalapeno', 'csilipaprika', 'thai chili'] },
   { key: 'brokkoli', name: 'Brokkoli', cat: 'zoldseg', days: 7, aliases: ['brokkoli', 'karfiol'] },
-  { key: 'zoldfuszer', name: 'Petrezselyemzöld / friss fűszer', cat: 'zoldseg', days: 7, aliases: ['petrezselyemzold', 'snidling', 'kapor', 'bazsalikom friss', 'friss fuszer'] },
+  { key: 'zoldfuszer', name: 'Petrezselyemzöld / friss fűszer', cat: 'zoldseg', days: 7, aliases: ['petrezselyemzold', 'snidling', 'kapor', 'bazsalikom friss', 'friss fuszer', 'koriander', 'menta friss'] },
 
   // Gyümölcs
   { key: 'alma', name: 'Alma', cat: 'gyumolcs', days: 30, aliases: ['alma', 'golden', 'jonagold', 'idared', 'gala alma'] },
   { key: 'banan', name: 'Banán', cat: 'gyumolcs', days: 6, aliases: ['banan'] },
   { key: 'citrom', name: 'Citrom', cat: 'gyumolcs', days: 21, aliases: ['citrom', 'lime'] },
   { key: 'bogyos', name: 'Bogyós gyümölcs', cat: 'gyumolcs', days: 5, aliases: ['eper', 'malna', 'afonya', 'szeder', 'bogyos', 'erdei gyumolcs'] },
+  { key: 'avokado', name: 'Avokádó', cat: 'gyumolcs', days: 5, aliases: ['avokado', 'avocado'] },
   { key: 'narancs', name: 'Narancs / mandarin', cat: 'gyumolcs', days: 14, aliases: ['narancs', 'mandarin', 'klementin', 'grapefruit'] },
 
   // Pékáru
@@ -82,10 +87,16 @@ App.INGREDIENTS = [
   { key: 'griz', name: 'Búzadara (gríz)', cat: 'kamra', days: 365, aliases: ['griz', 'buzadara', 'buza dara'] },
   { key: 'zab', name: 'Zabpehely', cat: 'kamra', days: 365, aliases: ['zab', 'zabpehely', 'zabkasa', 'abszolut zab'] },
   { key: 'lencse', name: 'Lencse', cat: 'kamra', days: 365, aliases: ['lencse', 'voros lencse'] },
-  { key: 'bab', name: 'Bab (szárazbab / konzerv)', cat: 'kamra', days: 365, aliases: ['bab', 'feherbab', 'feher bab', 'vorosbab', 'voros bab', 'tarkabab', 'tarka bab', 'kidney', 'chili bab'] },
+  { key: 'bab', name: 'Bab (szárazbab / konzerv)', cat: 'kamra', days: 365, aliases: ['bab', 'feherbab', 'feher bab', 'vorosbab', 'voros bab', 'tarkabab', 'tarka bab', 'kidney', 'chili bab', 'fekete bab', 'feketebab'] },
   { key: 'olivabogyo', name: 'Olívabogyó', cat: 'kamra', days: 180, aliases: ['oliva', 'olivabogyo', 'kalamata'] },
   { key: 'mez', name: 'Méz / lekvár', cat: 'kamra', days: 365, aliases: ['mez', 'akacmez', 'viragmez', 'lekvar', 'dzsem', 'baracklekvar'] },
   { key: 'kakao', name: 'Kakaópor', cat: 'kamra', days: 365, aliases: ['kakaopor', 'kakao por', 'holland kakao'] },
+  { key: 'rizsteszta', name: 'Rizstészta / wok tészta', cat: 'kamra', days: 365, aliases: ['rizsteszta', 'rizs teszta', 'rizsmetelt', 'noodle', 'noodles', 'wok teszta', 'udon'] },
+  { key: 'kokusztej', name: 'Kókusztej', cat: 'kamra', days: 365, aliases: ['kokusztej', 'kokusz tej', 'kokuszkrem', 'coconut milk'] },
+  { key: 'szojaszosz', name: 'Szójaszósz', cat: 'kamra', days: 365, aliases: ['szojaszosz', 'szoja szosz', 'kikkoman', 'soy sauce'] },
+  { key: 'csicseri', name: 'Csicseriborsó', cat: 'kamra', days: 365, aliases: ['csicseri', 'csicseriborso', 'csicseri borso'] },
+  { key: 'kuszkusz', name: 'Kuszkusz / bulgur', cat: 'kamra', days: 365, aliases: ['kuszkusz', 'bulgur', 'quinoa'] },
+  { key: 'magvak', name: 'Mogyoró / dió / mag', cat: 'kamra', days: 180, aliases: ['foldimogyoro', 'kesudio', 'kesu', 'dio', 'diobel', 'mandula', 'fenyomag', 'napraforgomag'] },
   { key: 'tonhalkonzerv', name: 'Tonhalkonzerv', cat: 'kamra', days: 365, aliases: ['tonhalkonzerv', 'tonhal konzerv', 'tonhal sajat'] },
 
   // Fűszer, alap (alapértelmezésben "mindig van otthon")

@@ -71,6 +71,7 @@ window.App = window.App || {};
     return App.RECIPES
       .filter(function (r) { return !opts.meal || opts.meal === 'mind' || r.meal.indexOf(opts.meal) !== -1; })
       .filter(function (r) { return !opts.maxTime || r.time <= opts.maxTime; })
+      .filter(function (r) { return !opts.cuisine || opts.cuisine === 'mind' || r.cuisine === opts.cuisine; })
       .filter(function (r) { return !opts.profile || App.recipeAllowed(r, opts.profile, opts).ok; })
       .map(function (r) { return App.scoreRecipe(r, have, daysLeftFn); })
       // legalább egy valódi hűtőtételt használjon (különben csak "alapokból" ajánlana)

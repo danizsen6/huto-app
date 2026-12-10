@@ -6,12 +6,13 @@ window.App = window.App || {};
 App.ALLERGENS = [
   { id: 'laktoz', name: 'Tej / laktóz', keys: ['tej', 'vaj', 'sajt', 'feta', 'turo', 'tejfol', 'tejszin', 'joghurt'] },
   { id: 'tojas', name: 'Tojás', keys: ['tojas'] },
-  { id: 'gluten', name: 'Glutén', keys: ['liszt', 'kenyer', 'teszta', 'zsemlemorzsa', 'griz', 'zab', 'tortilla'] },
-  { id: 'hal', name: 'Hal', keys: ['hal', 'tonhalkonzerv'] },
+  { id: 'gluten', name: 'Glutén', keys: ['liszt', 'kenyer', 'teszta', 'zsemlemorzsa', 'griz', 'zab', 'tortilla', 'szojaszosz', 'kuszkusz'] },
+  { id: 'hal', name: 'Hal, rákféle', keys: ['hal', 'tonhalkonzerv', 'garnela'] },
+  { id: 'dio', name: 'Diófélék, földimogyoró', keys: ['magvak'] },
   { id: 'zeller', name: 'Zeller', keys: ['zeller'] },
   { id: 'mustar', name: 'Mustár', keys: ['mustar'] },
   { id: 'sertes', name: 'Sertéshús (vallási/etikai)', keys: ['sertes', 'kolbasz', 'szalonna', 'sonka', 'daralthus'] },
-  { id: 'hus', name: 'Vegetáriánus (semmi hús, hal)', keys: ['csirkemell', 'csirkecomb', 'daralthus', 'sertes', 'marha', 'kolbasz', 'szalonna', 'sonka', 'hal', 'tonhalkonzerv'] }
+  { id: 'hus', name: 'Vegetáriánus (semmi hús, hal)', keys: ['csirkemell', 'csirkecomb', 'daralthus', 'sertes', 'marha', 'kolbasz', 'szalonna', 'sonka', 'hal', 'tonhalkonzerv', 'garnela'] }
 ];
 
 // Több lépéses, gyakorlatot igénylő receptek: kezdő szintnél a "Mit egyek ma?" nem ajánlja őket

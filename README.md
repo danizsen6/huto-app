@@ -21,7 +21,7 @@ Tesztek: `http://localhost:8080/tests.html` (36 teszt az adatokra, a blokk-érte
 - Tanul: ha egy ismeretlen sort alapanyaghoz rendelsz (vagy kihagysz), legközelebb magától tudja.
 
 **V1 – Receptajánló**
-- 40 magyar recept (rántotta, paprikás krumpli, lecsó, főzelékek, csirkepaprikás, bolognai…).
+- 78 recept 8 konyhából: hazai kedvencek, olasz, mediterrán, spanyol, thai, kínai, mexikói, dél-amerikai. Minden receptnek rövid leírása és részletes lépései vannak. A Receptek fül „Összes” nézete szűrés nélkül, konyhák szerint mutat mindent, kereséssel.
 - Rangsor: legkevesebb hiányzó hozzávaló → a hamarosan lejáró tételek felhasználása → a legtöbb hűtőtétel felhasználása.
 - Szűrők: étkezés, max. hiányzó (0/1/2), 30 perc alatt, „Lejárók előre”.
 - „Elkészítettem” gomb: levonja a felhasznált alapanyagokat a hűtőből.
@@ -52,7 +52,9 @@ Minden szín, betűtípus és lekerekítés a `css/theme.css` fájlban van, vil�
 index.html            app váz, PWA
 css/style.css         stílus (világos/sötét mód)
 js/data/ingredients.js  alapanyag-szótár, blokk-aliasok, nasi- és nem-élelmiszer listák
-js/data/recipes.js    receptek
+js/data/recipes.js    hazai receptek
+js/data/recipes-world.js  nemzetközi receptek (konyhánként 5)
+js/data/recipe-details.js konyhák listája, leírások és részletes lépések a hazai receptekhez
 js/store.js           adattárolás (most localStorage; később Supabase ugyanazzal a felülettel)
 js/receipt.js         blokk-értelmező + OCR
 js/recommend.js       receptajánló pontozás

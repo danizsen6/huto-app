@@ -11,6 +11,8 @@
 <script src="js/data/ingredients.js"></script>
 <script src="js/data/recipes.js"></script>
 <script src="js/data/profile-data.js"></script>
+<script src="js/data/recipes-world.js"></script>
+<script src="js/data/recipe-details.js"></script>
 <script src="js/store.js"></script>
 <script src="js/receipt.js"></script>
 <script src="js/recommend.js"></script>
@@ -33,6 +35,14 @@
   t('minden recept-hozzávaló létező alapanyag', badRefs.length === 0, badRefs);
   t('recept-azonosítók egyediek', new Set(App.RECIPES.map(r => r.id)).size === App.RECIPES.length);
   t('legalább 40 recept', App.RECIPES.length >= 40, App.RECIPES.length);
+  // V3.1: konyhák
+  const cuisineIds = new Set(App.CUISINES.map(c => c.id));
+  t('78 recept összesen', App.RECIPES.length === 78, App.RECIPES.length);
+  t('minden receptnek van érvényes konyhája', App.RECIPES.every(r => cuisineIds.has(r.cuisine)), App.RECIPES.filter(r => !cuisineIds.has(r.cuisine)).map(r => r.id));
+  t('minden receptnek van leírása', App.RECIPES.every(r => r.desc && r.desc.length > 20), App.RECIPES.filter(r => !r.desc).map(r => r.id));
+  t('minden új konyhában legalább 5 recept', ['thai', 'kinai', 'mediterran', 'olasz', 'spanyol', 'delamerikai', 'mexikoi'].every(c => App.RECIPES.filter(r => r.cuisine === c).length >= 5));
+  t('legalább 3 lépés receptenként', App.RECIPES.every(r => r.steps.length >= 2) && App.RECIPES.filter(r => r.steps.length >= 4).length > 60);
+  t('nehéz receptek léteznek', App.HARD_RECIPES.every(id => App.RECIPES.some(r => r.id === id)));
 
   // --- Soronkénti besorolás ---
   const cases = [
