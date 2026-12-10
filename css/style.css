@@ -47,7 +47,7 @@ main { max-width: 720px; margin: 0 auto; padding: 12px 16px 24px; }
 .stack > * + * { margin-top: 8px; }
 
 input, select, textarea, button { font: inherit; color: inherit; }
-input[type=text], input[type=number], input[type=date], select, textarea {
+input[type=text], input[type=search], input[type=number], input[type=date], select, textarea {
   background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm);
   padding: 10px 12px; width: 100%; min-width: 0;
 }
@@ -228,7 +228,7 @@ main { padding: 8px 16px 24px; }
 .badge { font-weight: 700; padding: 4px 10px; }
 .badge.ok { background: var(--accent-soft); color: var(--accent); }
 
-input[type=text], input[type=number], input[type=date], select, textarea {
+input[type=text], input[type=search], input[type=number], input[type=date], select, textarea {
   border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px;
 }
 .seg { border-radius: 999px; padding: 4px; }
@@ -259,3 +259,109 @@ dialog::backdrop { background: rgba(14, 37, 64, .35); -webkit-backdrop-filter: b
 .chat { padding-bottom: 96px; }
 .toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
 body.chat-mode .toast { bottom: calc(160px + env(safe-area-inset-bottom)); }
+
+/* ============================================================
+   V3.3 – UI átnézés: kicsúszó szövegek, tányérképek, Ma hero,
+   friss-jelző a Hűtőben, egységes ikonok
+   ============================================================ */
+/* hosszú szavak, linkek ne lógjanak ki */
+.name, .grow, h1, h2, h3, .msg, .desc, .item, .card { overflow-wrap: anywhere; min-width: 0; }
+.badge { white-space: nowrap; }
+a { color: var(--accent); font-weight: 600; text-decoration: none; }
+a:hover { text-decoration: underline; }
+.msg a { color: inherit; text-decoration: underline; }
+.btn svg { display: block; }
+.btn.icon { display: inline-flex; align-items: center; justify-content: center; }
+.topbar h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* kereső ikonnal */
+input.search {
+  padding-left: 42px !important; -webkit-appearance: none; appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233f5d7d' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: 14px center; background-size: 18px;
+  border-radius: 999px !important;
+}
+
+/* rajzolt tányér */
+.plate { flex: none; display: block; position: relative; border-radius: 50%; filter: drop-shadow(0 4px 10px rgba(14, 37, 64, .14)); }
+.plate svg { display: block; }
+.plate img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 3px solid #fff; box-sizing: border-box; background: #fff; }
+
+/* Ma */
+.greet { margin: 0 0 10px; font-weight: 600; }
+.hero { position: relative; overflow: hidden; padding: 18px; border-radius: 30px; background: var(--surface-2); }
+.hero-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.hero-plate { display: flex; justify-content: center; margin: 10px 0 6px; }
+.hero-title { margin: 0; font-size: 26px; line-height: 1.15; font-weight: 800; text-align: center; }
+.hero-why { text-align: center; margin-top: 4px; }
+.hero .miss { text-align: center; margin-top: 6px; }
+.hero-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.hero-foot .meta { margin: 0; }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+.tiles .card { margin: 0; }
+.tile { display: flex; flex-direction: column; gap: 4px; padding: 14px; }
+.tile .kicker { font-size: 10.5px; margin-top: 6px; }
+.tile h3 { margin: 0; font-size: 16px; line-height: 1.2; }
+.tile-badge { margin-top: auto; padding-top: 6px; }
+.miss { margin-top: 4px; }
+.meta { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.meta .m { display: inline-flex; align-items: center; gap: 4px; }
+
+/* receptkártya tányérral */
+.rcard { display: flex; gap: 14px; align-items: flex-start; }
+.rbody { flex: 1; min-width: 0; }
+.rhead { display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; }
+.rhead h3 { margin: 2px 0 0; }
+
+/* recept ablak */
+.rv-hero { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+.rv-head { min-width: 0; }
+.rv-head h2 { margin: 2px 0 6px; font-size: 24px; line-height: 1.15; }
+.rv-have { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; }
+.rv-have .bar { flex: 1; margin: 0; }
+.rv-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+.rv-actions .btn { padding: 10px 8px; white-space: nowrap; }
+
+/* Hűtő */
+.add-form { flex-wrap: wrap; }
+.add-form #add-name { flex: 1 1 100%; }
+.add-form #add-qty { flex: 0 0 76px; }
+.add-form .btn.primary { flex: 1; }
+.card.urgent { background: var(--warn-soft); border-color: var(--border); }
+.card.urgent h3 { color: var(--warn); }
+.urgent-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.uchip { background: var(--surface-solid); border-radius: 999px; padding: 5px 11px; font-size: 13px; color: var(--muted); }
+.uchip b { color: var(--text); font-weight: 700; }
+.fridge-item { gap: 10px; }
+.fresh { width: 8px; align-self: stretch; border-radius: 4px; flex: none; background: var(--line); }
+.fresh.ok { background: #7cc39a; }
+.fresh.soon { background: #f0a24b; }
+.fresh.bad { background: #e0574c; }
+.badges { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 3px; }
+.badges:empty { display: none; }
+.qty { background: var(--surface-2); border-radius: 999px; padding: 3px; gap: 2px; flex: none; }
+.qty .btn.icon { min-width: 36px; min-height: 36px; padding: 0; border: 0; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; font-size: 18px; }
+.qty b { min-width: 20px; }
+.btn.icon.edit { min-width: 40px; min-height: 40px; padding: 0; flex: none; }
+
+/* Lista */
+.list-progress { display: flex; align-items: center; gap: 10px; margin: 0 4px 12px; }
+.list-progress .bar { flex: 1; margin: 0; }
+.lcheck {
+  -webkit-appearance: none; appearance: none; flex: none; width: 26px; height: 26px; margin: 0;
+  border-radius: 50%; border: 2px solid var(--muted); background: var(--surface-2); cursor: pointer;
+  display: grid; place-content: center;
+}
+.lcheck:checked { background: var(--accent); border-color: var(--accent); }
+.lcheck:checked::after { content: ""; width: 10px; height: 6px; border: 2.5px solid var(--accent-ink); border-top: 0; border-right: 0; transform: translateY(-1px) rotate(-45deg); }
+.item .btn.icon { flex: none; min-width: 40px; min-height: 40px; padding: 0; }
+
+/* Chat */
+.chat > div:first-child .btn.small { min-height: 34px; padding: 6px 14px; }
+.msg-recipes .chip { text-align: left; }
+
+/* bevezető (ízlésprofil) chipek látszódjanak a világos ablakon */
+dialog .chip { background: var(--surface-2); border-color: var(--line); }
+dialog .chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+dialog .card { background: var(--surface-2); }
+dialog .toast { bottom: calc(96px + env(safe-area-inset-bottom)); }

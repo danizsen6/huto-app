@@ -111,11 +111,14 @@ window.App = window.App || {};
       .filter(function (s) { const st = stats[s.recipe.id]; return !st || st.daysAgo > 3; });
 
     const used = {};
+    // a „Másik javaslatok” gomb (seed) a legjobb ~5 jelölt között lépked, így tényleg mást mutat
+    const shift = Math.max(0, opts.seed || 0);
     function take(list) {
-      for (let i = 0; i < list.length; i++) {
-        if (!used[list[i].recipe.id]) { used[list[i].recipe.id] = true; return list[i]; }
-      }
-      return null;
+      const free = list.filter(function (x) { return !used[x.recipe.id]; });
+      if (!free.length) return null;
+      const pick = free[shift % Math.min(free.length, 5)];
+      used[pick.recipe.id] = true;
+      return pick;
     }
 
     // 1) Mentsd meg, ami romlik – először ezt választjuk, mert ez a legszűkebb
