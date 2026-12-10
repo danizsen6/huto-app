@@ -624,3 +624,32 @@ body:not(.scrolled) .topbar { -webkit-backdrop-filter: none; backdrop-filter: no
   .t-map .land { fill: rgba(255,255,255,.12); stroke: rgba(11,26,46,.8); }
   .t-map .ctry { stroke: #0b1a2e; }
 }
+
+/* ===== V5.2 – Hűtő: mértékegység, „Mi van itthon?” lista ===== */
+.add-form2 { display: flex; flex-direction: column; gap: 8px; }
+.add-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.stack .add-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.add-row input, .add-row select { width: 100%; min-width: 0; }
+.fridge-links3 { display: grid; grid-template-columns: 1.3fr 1fr 1.2fr; gap: 6px; margin-top: 10px; }
+.fridge-links3 .btn { padding-left: 6px; padding-right: 6px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 360px) { .fridge-links3 { grid-template-columns: 1fr 1fr; } .fridge-links3 .btn:first-child { grid-column: 1 / -1; } }
+.fridge-item .qty b { min-width: 3.2em; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 14px; }
+
+.pgroup { margin: 0 0 8px; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--border); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); overflow: hidden; }
+.pgroup summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer; font-weight: 700; }
+.pgroup summary::-webkit-details-marker { display: none; }
+.pg-ico { font-size: 20px; }
+.pg-n { font-size: 12px; font-weight: 700; color: var(--muted); padding: 2px 8px; border-radius: 999px; background: var(--line); font-variant-numeric: tabular-nums; }
+.pg-n.on { background: var(--accent); color: var(--accent-ink); }
+.pg-chev { font-size: 22px; line-height: 1; color: var(--muted); transition: transform .2s; }
+.pgroup[open] .pg-chev { transform: rotate(90deg); }
+.plist { padding: 0 6px 6px; }
+.prow { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); }
+.pcheck { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 11px 8px; background: none; border: 0; font: inherit; color: var(--text); text-align: left; cursor: pointer; }
+.pcheck .box { flex: none; width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--muted); display: grid; place-items: center; transition: background .15s, border-color .15s; }
+.prow.on .pcheck .box { background: var(--accent); border-color: var(--accent); }
+.prow.on .pcheck .box::after { content: ''; width: 6px; height: 11px; border: solid var(--accent-ink); border-width: 0 2.5px 2.5px 0; transform: translateY(-1px) rotate(45deg); }
+.pname { overflow: hidden; text-overflow: ellipsis; }
+.prow.on .pname { font-weight: 700; }
+.pdef { padding-right: 8px; white-space: nowrap; }
+.pqty { flex: none; padding: 6px 12px; margin-right: 4px; border-radius: 999px; border: 1px solid var(--accent); background: var(--accent-soft); color: var(--text); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }

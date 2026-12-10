@@ -75,20 +75,30 @@ window.App = window.App || {};
     },
 
     // Tétel hozzáadása. Ha ugyanaz az alapanyag már bent van, a darabszám nő, és a korábbi lejárat marad.
+    // opts: { key | name, qty, unit, productId, expiresAt, source }
+    // V5.2: egység (db, csomag, g, kg, ml, l) és termék (pl. „Mozzarella” a „Sajt” alapanyagon belül)
     addItem: function (opts) {
-      const ing = opts.key ? byKey[opts.key] : null;
-      if (ing && ing.staple) {
+      const prod = opts.productId && App.productById ? App.productById(opts.productId) : null;
+      const key = opts.key || (prod ? prod.key : null);
+      const ing = key ? byKey[key] : null;
+      if (ing && ing.staple && !prod) {
         // fűszer/alap: csak bekapcsoljuk, hogy van otthon
         state.staples[ing.key] = true;
         persist();
         return null;
       }
-      const qty = Math.max(1, Number(opts.qty) || 1);
+      const unit = opts.unit || (prod ? prod.unit : 'db');
+      let qty = Number(opts.qty);
+      if (!(qty > 0)) qty = prod && !opts.qty ? prod.amount : 1;
+      const name = opts.name || (prod ? prod.name : ing ? ing.name : 'Ismeretlen');
       const existing = state.items.find(function (it) {
-        return opts.key ? it.key === opts.key : (!it.key && it.name.toLowerCase() === String(opts.name).toLowerCase());
+        if (prod) return it.productId === prod.id;
+        if (key) return it.key === key && !it.productId;
+        return !it.key && it.name.toLowerCase() === String(name).toLowerCase();
       });
       if (existing) {
-        existing.qty += qty;
+        const conv = App.convertQty ? App.convertQty(qty, unit, existing.unit || 'db') : (unit === (existing.unit || 'db') ? qty : null);
+        existing.qty = Math.round((existing.qty + (conv === null ? qty : conv)) * 1000) / 1000;
         existing.confirmedAt = isoDate(new Date());
         delete existing.used;
         if (opts.expiresAt && (!existing.expiresAt || opts.expiresAt < existing.expiresAt)) existing.expiresAt = opts.expiresAt;
@@ -98,16 +108,25 @@ window.App = window.App || {};
       const item = {
         id: uid(),
         key: ing ? ing.key : null,
-        name: opts.name || (ing ? ing.name : 'Ismeretlen'),
-        cat: ing ? ing.cat : (opts.cat || 'egyeb'),
+        name: name,
+        cat: prod ? prod.cat : ing ? ing.cat : (opts.cat || 'egyeb'),
         qty: qty,
+        unit: unit,
         addedAt: isoDate(new Date()),
         expiresAt: opts.expiresAt || (ing ? App.store.estimateExpiry(ing.key) : null),
         source: opts.source || 'kezi'
       };
+      if (prod) item.productId = prod.id;
       state.items.push(item);
       persist();
       return item;
+    },
+    // „Mi van itthon?” oldal: termék be/ki pipálása
+    setProduct: function (productId, on) {
+      if (on) return App.store.addItem({ productId: productId, source: 'lista-pipa' });
+      state.items = state.items.filter(function (x) { return x.productId !== productId; });
+      persist();
+      return null;
     },
 
     updateItem: function (id, patch) {
@@ -128,7 +147,8 @@ window.App = window.App || {};
     consume: function (keys, usedKeys) {
       keys.forEach(function (k) {
         const it = state.items.find(function (x) { return x.key === k; });
-        if (it) it.qty -= 1;
+        if (!it) return;
+        if (!it.unit || it.unit === 'db' || it.unit === 'csomag') it.qty -= 1; else it.qty = 0; // mért tétel: elfogyott
       });
       (usedKeys || []).forEach(function (k) {
         const it = state.items.find(function (x) { return x.key === k; });

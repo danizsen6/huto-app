@@ -272,7 +272,7 @@ window.App = window.App || {};
     const items = (ctx.items || []).filter(function (it) { return it.qty > 0; });
     if (!items.length) return { text: 'A hűtőd most üres az app szerint. Olvass be egy blokkot, vagy vedd fel kézzel, ami otthon van (Hűtő fül).' };
     const cats = {};
-    items.forEach(function (it) { (cats[it.cat] = cats[it.cat] || []).push(it.name + (it.qty > 1 ? ' (' + it.qty + ')' : '')); });
+    items.forEach(function (it) { (cats[it.cat] = cats[it.cat] || []).push(it.name + (it.unit && it.unit !== 'db' && App.fmtAmount ? ' (' + App.fmtAmount(it.qty, it.unit) + ')' : it.qty > 1 ? ' (' + it.qty + ')' : '')); });
     const lines = (App.CATEGORIES || []).filter(function (c) { return cats[c.id]; }).map(function (c) { return c.icon + ' ' + cats[c.id].join(', '); });
     return { text: items.length + ' tétel van a hűtőben:\n' + lines.join('\n') + '\nÍrd, hogy „mit főzzek”, és ezekből ajánlok.' };
   }

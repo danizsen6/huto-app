@@ -401,7 +401,7 @@ window.App = window.App || {};
     Object.keys(opts.have || {}).forEach(function (k) {
       const it = opts.have[k];
       if (it.staple) sim.staples[k] = true;
-      else sim.fridge[k] = { left: Math.max(1, it.qty || 1), days: opts.daysLeft ? opts.daysLeft(it) : null };
+      else sim.fridge[k] = { left: Math.max(1, App.itemPacks ? Math.round(App.itemPacks(it, opts.prices)) : (it.qty || 1)), days: opts.daysLeft ? opts.daysLeft(it) : null };
     });
 
     // napok kiosztása: maradékkal minden második nap a tegnapi ételt eszed
@@ -489,7 +489,7 @@ window.App = window.App || {};
       let q = e.q;
       if (h) {
         // a hűtőben lévő darabszámot kiszerelésnek vesszük
-        q -= (h.qty || 1) * p.size;
+        q -= (App.itemPacks ? App.itemPacks(h, prices) : (h.qty || 1)) * p.size;
         if (q <= p.size * 0.15) return; // ami otthon van, nagyjából elég
       }
       if (q <= 0 && !e.unknown) return;

@@ -64,7 +64,13 @@
         }
         if (score !== -1) out.push({ ing: ing, score: score, via: via });
       });
-      return out.sort(function (a, b) { return a.score - b.score || a.ing.name.localeCompare(b.ing.name, 'hu'); }).slice(0, 6);
+      if (opts.products && App.PRODUCTS) App.PRODUCTS.forEach(function (p) {
+        const n = App.normalize(p.name);
+        if (out.some(function (o) { return App.normalize(o.ing.name) === n; })) return;
+        const sc = n.indexOf(q) === 0 ? 0.5 : (' ' + n).indexOf(' ' + q) !== -1 ? 1.5 : n.indexOf(q) !== -1 && q.length >= 3 ? 2.5 : -1;
+        if (sc !== -1) out.push({ ing: { name: p.name, cat: p.cat, key: p.key, product: p }, score: sc, via: '' });
+      });
+      return out.sort(function (a, b) { return a.score - b.score || a.ing.name.localeCompare(b.ing.name, 'hu'); }).slice(0, opts.products ? 7 : 6);
     }
     function show() {
       const c = current();
@@ -524,18 +530,19 @@
     const st = S.get();
     let html = '' +
       '<div class="card">' +
-      '  <form id="add-form" class="row add-form" autocomplete="off">' +
-      '    <div class="sug-wrap"><input type="text" id="add-name" placeholder="Mit tettél be? (pl. tojás)" required enterkeyhint="done"></div>' +
-      '    <input type="number" id="add-qty" value="1" min="1" style="width:64px" aria-label="darab">' +
-      '    <button class="btn primary" type="submit">Hozzáad</button>' +
+      '  <form id="add-form" class="add-form2" autocomplete="off">' +
+      '    <div class="sug-wrap"><input type="text" id="add-name" placeholder="Mit tettél be? (pl. mozzarella)" required enterkeyhint="done"></div>' +
+      '    <div class="add-row"><input type="number" id="add-qty" value="1" min="0" step="any" inputmode="decimal" aria-label="mennyiség">' +
+      '    <select id="add-unit" aria-label="mértékegység">' + App.UNITS.map(function (u) { return '<option value="' + u.id + '">' + u.name + '</option>'; }).join('') + '</select>' +
+      '    <button class="btn primary" type="submit">Hozzáad</button></div>' +
       '  </form>' +
-      '  <div class="row fridge-links"><button class="btn grow" data-goto="blokk">🧾 Blokk</button>' +
-      '<button class="btn grow" data-goto="fuszer">🧂 Fűszereim' + (st.spices ? ' <span class="count">' + Object.keys(st.spices).length + '</span>' : '') + '</button></div>' +
+      '  <div class="fridge-links3"><button class="btn" data-goto="termek">📋 Mi van itthon?</button><button class="btn" data-goto="blokk">🧾 Blokk</button>' +
+      '<button class="btn" data-goto="fuszer">🧂 Fűszereim' + (st.spices ? ' <span class="count">' + Object.keys(st.spices).length + '</span>' : '') + '</button></div>' +
       '</div>';
 
     if (!st.items.length) {
       html += '<div class="empty"><div class="big">🧊</div><p>Üres a hűtő.</p>' +
-        '<p class="small">Írd be fent, mit tettél be, vagy olvass be egy blokkot a <b>🧾 Blokk beolvasása</b> gombbal.</p>' +
+        '<p class="small">Írd be fent, mit tettél be, pipáld ki a <b>📋 Mi van itthon?</b> listán, vagy olvass be egy blokkot.</p>' +
         '<button class="btn" id="demo-fill">Kipróbálom mintaadatokkal</button></div>';
       view.innerHTML = html;
       bindFridge();
@@ -563,7 +570,7 @@
           '<span class="fresh ' + fresh + '" aria-hidden="true"></span>' +
           '<div class="grow"><div class="name">' + esc(it.name) + '</div>' +
           '<div class="badges">' + expiryBadge(it) + certaintyBadge(it) + (it.key ? '' : '<span class="badge">nincs receptben</span>') + '</div></div>' +
-          '<div class="qty"><button class="btn icon" data-act="minus" aria-label="kevesebb">−</button><b>' + it.qty + '</b>' +
+          '<div class="qty"><button class="btn icon" data-act="minus" aria-label="kevesebb">−</button><b>' + qtyLabel(it) + '</b>' +
           '<button class="btn icon" data-act="plus" aria-label="több">+</button></div>' +
           '<button class="btn icon edit" data-act="edit" aria-label="szerkesztés">' + ICON.edit + '</button>' +
           '</div>';
@@ -589,23 +596,36 @@
   function bindFridge() {
     const form = document.getElementById('add-form');
     attachSuggest(document.getElementById('add-name'), {
+      products: true,
       filter: function (i) { return !i.staple || !S.get().staples[i.key]; },
       extra: function (i) {
-        const have = S.get().items.filter(function (x) { return x.key === i.key; }).reduce(function (a, x) { return a + x.qty; }, 0);
-        return have ? 'van: ' + have : '';
+        const have = S.get().items.filter(function (x) { return i.product ? x.productId === i.product.id : x.key === i.key && !x.productId; });
+        return have.length ? 'van: ' + qtyLabel(have[0]) : '';
       },
-      onPick: function () { document.getElementById('add-qty').select(); }
+      onPick: function (name) { presetUnit(name); document.getElementById('add-qty').select(); }
     });
+    // beírt névhez a szokásos kiszerelés (pl. mozzarella → 125 g, tojás → 10 db)
+    function presetUnit(name) {
+      const prod = App.productByName(name);
+      const ing = prod ? null : findIngByName(name);
+      const d = prod ? { unit: prod.unit, amount: prod.amount } : ing && ing.key ? App.defaultUnit(ing.key) : null;
+      if (!d) return;
+      document.getElementById('add-unit').value = d.unit;
+      document.getElementById('add-qty').value = d.amount;
+    }
+    document.getElementById('add-name').addEventListener('change', function (e) { presetUnit(e.target.value); });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       const name = document.getElementById('add-name').value.trim();
-      const qty = parseInt(document.getElementById('add-qty').value, 10) || 1;
+      const qty = parseFloat(String(document.getElementById('add-qty').value).replace(',', '.')) || 1;
+      const unit = document.getElementById('add-unit').value || 'db';
       if (!name) return;
-      const ing = findIngByName(name);
+      const prod = App.productByName(name);
+      const ing = prod ? null : findIngByName(name);
       if (ing && ing.snack) { toast('Nasi nem kerül a hűtőbe 🙂'); return; }
       if (ing && ing.staple) { S.setStaple(ing.key, true); toast(ing.name + ': alapanyagként megjelölve'); render(); return; }
-      S.addItem(ing ? { key: ing.key, qty: qty } : { name: name, qty: qty });
-      toast((ing ? ing.name : name) + ' hozzáadva');
+      S.addItem(prod ? { productId: prod.id, qty: qty, unit: unit } : ing ? { key: ing.key, qty: qty, unit: unit } : { name: name.charAt(0).toUpperCase() + name.slice(1), qty: qty, unit: unit });
+      toast((prod ? prod.name : ing ? ing.name : name) + ' hozzáadva · ' + App.fmtAmount(qty, unit));
       render();
       document.getElementById('add-name').focus();
     });
@@ -632,8 +652,9 @@
         // a sor bármely részére koppintva (nem a +/− gombra) megnyílik a szerkesztés
         if (!btn && e.target.closest && e.target.closest('.qty')) return;
         const act = btn ? btn.getAttribute('data-act') : 'edit';
-        if (act === 'plus') S.updateItem(id, { qty: it.qty + 1 });
-        if (act === 'minus') S.updateItem(id, { qty: it.qty - 1 });
+        const stp = App.qtyStep(it.qty, it.unit);
+        if (act === 'plus') S.updateItem(id, { qty: Math.round((it.qty + stp) * 1000) / 1000 });
+        if (act === 'minus') S.updateItem(id, { qty: Math.round((it.qty - (act === 'minus' && it.qty - stp <= 0 ? it.qty : Math.min(stp, it.qty))) * 1000) / 1000 });
         if (act === 'edit') return editItem(it);
         render();
       });
@@ -644,7 +665,8 @@
     openModal('<h2>' + esc(it.name) + '</h2>' +
       '<div class="stack">' +
       '<label class="small muted">Lejárat</label><input type="date" id="ed-exp" value="' + esc(it.expiresAt || '') + '">' +
-      '<label class="small muted">Darab / csomag</label><input type="number" id="ed-qty" min="0" value="' + it.qty + '">' +
+      '<label class="small muted">Mennyiség</label><div class="add-row"><input type="number" id="ed-qty" min="0" step="any" inputmode="decimal" value="' + it.qty + '">' +
+      '<select id="ed-unit" aria-label="mértékegység">' + App.UNITS.map(function (u) { return '<option value="' + u.id + '"' + ((it.unit || 'db') === u.id ? ' selected' : '') + '>' + u.name + '</option>'; }).join('') + '</select></div>' +
       '<div class="ed-acts">' +
       '<button class="btn" id="ed-ok">✓ Megvan</button><button class="btn" id="ed-del">Elfogyott</button><button class="btn danger" id="ed-waste">🗑 Kidobtam</button></div>' +
       '<div class="row" style="margin-top:8px"><span class="grow"></span>' +
@@ -654,7 +676,7 @@
     document.getElementById('ed-del').onclick = function () { S.removeItem(it.id); closeModal(); render(); };
     document.getElementById('ed-waste').onclick = function () { S.throwAway(it.id); closeModal(); toast('Feljegyeztem: kidobva'); render(); };
     document.getElementById('ed-save').onclick = function () {
-      S.updateItem(it.id, { expiresAt: document.getElementById('ed-exp').value || null, qty: parseInt(document.getElementById('ed-qty').value, 10) || 0 });
+      S.updateItem(it.id, { expiresAt: document.getElementById('ed-exp').value || null, qty: parseFloat(String(document.getElementById('ed-qty').value).replace(',', '.')) || 0, unit: document.getElementById('ed-unit').value });
       closeModal(); render();
     };
   }
@@ -744,6 +766,62 @@
       c.addEventListener('mouseenter', show); c.addEventListener('click', show);
     });
     function kpi(v, l, sub) { return '<div class="kpi"><b>' + v + '</b><span>' + l + '</span>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>'; }
+  }
+
+  // ---------- Mi van itthon? (V5.2) ----------
+  function qtyLabel(it) { return App.fmtAmount ? App.fmtAmount(it.qty, it.unit) : String(it.qty); }
+  function renderProducts() {
+    const st = S.get();
+    const byProd = {};
+    st.items.forEach(function (it) { if (it.productId) byProd[it.productId] = it; });
+    const total = App.PRODUCTS.length, haveN = Object.keys(byProd).length;
+    if (!ui.prodOpen) ui.prodOpen = {};
+    view.innerHTML = '<div class="card spice-head"><div class="row" style="align-items:baseline"><b class="grow">Pipáld ki, ami itthon van</b>' +
+      '<span class="spice-count"><b id="pr-n">' + haveN + '</b> termék</span></div>' +
+      '<p class="small muted" style="margin:6px 0 10px">A pipával a szokásos kiszerelés kerül a hűtőbe (pl. mozzarella 125 g). A mennyiségre koppintva átírhatod. Fűszereket a 🧂 Fűszereim oldalon találsz.</p>' +
+      '<input type="search" class="search" id="pr-q" enterkeyhint="search" placeholder="Keresés (pl. feta, lazac, passata)" value="' + esc(ui.prodSearch || '') + '"></div>' +
+      '<div id="pr-list"></div>';
+    function listHtml() {
+      const q = App.normalize(ui.prodSearch || '').trim();
+      const fresh = S.get();
+      const bp = {}; fresh.items.forEach(function (it) { if (it.productId) bp[it.productId] = it; });
+      let h = '';
+      App.PRODUCT_GROUPS.forEach(function (g) {
+        const list = App.PRODUCTS.filter(function (p) { return p.g === g.id && (!q || App.normalize(p.name).indexOf(q) !== -1); });
+        if (!list.length) return;
+        const n = list.filter(function (p) { return bp[p.id]; }).length;
+        const open = q || ui.prodOpen[g.id];
+        h += '<details class="pgroup" data-pg="' + g.id + '"' + (open ? ' open' : '') + '><summary><span class="pg-ico">' + g.icon + '</span><span class="grow">' + esc(g.name) + '</span>' +
+          '<span class="pg-n' + (n ? ' on' : '') + '">' + n + '/' + list.length + '</span><span class="pg-chev" aria-hidden="true">›</span></summary><div class="plist">' +
+          list.map(function (p) {
+            const it = bp[p.id];
+            return '<div class="prow' + (it ? ' on' : '') + '"><button class="pcheck" data-prod="' + p.id + '" role="checkbox" aria-checked="' + !!it + '"><span class="box" aria-hidden="true"></span><span class="pname">' + esc(p.name) + '</span></button>' +
+              (it ? '<button class="pqty" data-pedit="' + it.id + '">' + esc(qtyLabel(it)) + '</button>' : '<span class="pdef small muted">' + esc(App.fmtAmount(p.amount, p.unit)) + '</span>') + '</div>';
+          }).join('') + '</div></details>';
+      });
+      return h || '<div class="empty"><p>Nincs ilyen termék a listán. A Hűtő oldalon beírva bármit felvehetsz.</p></div>';
+    }
+    function draw() {
+      document.getElementById('pr-list').innerHTML = listHtml();
+      document.getElementById('pr-n').textContent = S.get().items.filter(function (x) { return x.productId; }).length;
+      view.querySelectorAll('.pgroup').forEach(function (d) { d.addEventListener('toggle', function () { if (!ui.prodSearch) ui.prodOpen[d.getAttribute('data-pg')] = d.open; }); });
+      view.querySelectorAll('[data-prod]').forEach(function (b) {
+        b.onclick = function () {
+          const id = b.getAttribute('data-prod');
+          const on = b.getAttribute('aria-checked') !== 'true';
+          S.setProduct(id, on);
+          if (on) { const p = App.productById(id); toast(p.name + ' · ' + App.fmtAmount(p.amount, p.unit)); }
+          draw();
+        };
+      });
+      view.querySelectorAll('[data-pedit]').forEach(function (b) {
+        b.onclick = function () { const it = S.get().items.find(function (x) { return x.id === b.getAttribute('data-pedit'); }); if (it) editItem(it); };
+      });
+    }
+    draw();
+    const q = document.getElementById('pr-q');
+    q.oninput = function () { ui.prodSearch = q.value; draw(); };
+    void total; void st;
   }
 
   // ---------- Fűszereim (V4.2) ----------
@@ -1224,10 +1302,10 @@
       [1, 2, 3].map(function (n) { return '<button class="btn grow" data-rate="' + n + '">' + RATINGS[n].icon + ' ' + RATINGS[n].text + '</button>'; }).join('') + '</div>' +
       '<h3 style="margin-top:14px">Csináltál valamit másképp? <span class="small muted">(nem kötelező)</span></h3>' +
       '<input type="text" id="ck-note" placeholder="pl. dupla fokhagyma, tejföl helyett joghurt">' +
-      (usedKeys.length ? '<h3 style="margin-top:14px">Mi fogyott el?</h3><p class="small muted" style="margin-top:0">A bejelöltekből egy csomagot levonok. A többire legközelebb rákérdezek.</p>' +
+      (usedKeys.length ? '<h3 style="margin-top:14px">Mi fogyott el?</h3><p class="small muted" style="margin-top:0">A bejelölteket kiveszem a hűtőből (darabosból egyet vonok le). A többire legközelebb rákérdezek.</p>' +
         usedKeys.map(function (k) {
           const it = S.get().items.find(function (x) { return x.key === k; });
-          return '<label class="check"><input type="checkbox" value="' + k + '"' + (it.qty <= 1 ? ' checked' : '') + '>' + esc(it.name) + ' <span class="small muted">(' + it.qty + ' van)</span></label>';
+          return '<label class="check"><input type="checkbox" value="' + k + '"' + ((!it.unit || it.unit === 'db' || it.unit === 'csomag') && it.qty <= 1 ? ' checked' : '') + '>' + esc(it.name) + ' <span class="small muted">(' + qtyLabel(it) + ' van)</span></label>';
         }).join('') : '') +
       '<div class="row" style="margin-top:14px"><button class="btn" id="ck-cancel">Mégse</button><span class="grow"></span><button class="btn primary" id="ck-ok">Mentés</button></div>');
     modalBody.querySelectorAll('[data-rate]').forEach(function (b) {
@@ -1801,7 +1879,7 @@
       '<div class="row wrap"><button class="btn" id="st-export">Mentés fájlba</button>' +
       '<label class="btn">Visszatöltés fájlból<input type="file" id="st-import" accept="application/json" hidden></label>' +
       '<button class="btn danger" id="st-reset">Minden törlése</button></div></div>' +
-      '<p class="small muted" style="text-align:center">Hűtő app · V5.1 · ' + App.RECIPES.length + ' recept, ' + App.INGREDIENTS.length + ' alapanyag</p>';
+      '<p class="small muted" style="text-align:center">Hűtő app · V5.2 · ' + App.RECIPES.length + ' recept, ' + App.INGREDIENTS.length + ' alapanyag</p>';
 
     document.getElementById('st-profile').onclick = function () { onboarding(0); };
     view.querySelectorAll('[data-staple]').forEach(function (cb) {
@@ -1831,9 +1909,9 @@
   }
 
   // ---------- Navigáció ----------
-  const TITLES = { ma: 'Mit egyek ma?', huto: 'Hűtő', blokk: 'Blokk beolvasása', fuszer: 'Fűszereim', stat: 'Statisztika', lista: 'Terv és lista', receptek: 'Receptek', chat: 'Kérdezz', beallitasok: 'Profil és beállítások' };
+  const TITLES = { ma: 'Mit egyek ma?', huto: 'Hűtő', blokk: 'Blokk beolvasása', fuszer: 'Fűszereim', termek: 'Mi van itthon?', stat: 'Statisztika', lista: 'Terv és lista', receptek: 'Receptek', chat: 'Kérdezz', beallitasok: 'Profil és beállítások' };
   // a Blokk a Hűtő, a Beállítások a fejléc fogaskereke alól nyílik – a fülsávon a szülő fül világít
-  const TAB_PARENT = { blokk: 'huto', fuszer: 'huto', stat: 'ma', beallitasok: null };
+  const TAB_PARENT = { blokk: 'huto', fuszer: 'huto', termek: 'huto', stat: 'ma', beallitasok: null };
   function render() {
     if (!TITLES[ui.tab]) ui.tab = 'ma';
     titleEl.textContent = TITLES[ui.tab];
@@ -1844,6 +1922,7 @@
     else if (ui.tab === 'huto') renderFridge();
     else if (ui.tab === 'blokk') renderReceipt();
     else if (ui.tab === 'fuszer') renderSpices();
+    else if (ui.tab === 'termek') renderProducts();
     else if (ui.tab === 'stat') renderStats();
     else if (ui.tab === 'lista') renderList();
     else if (ui.tab === 'receptek') renderRecipes();
