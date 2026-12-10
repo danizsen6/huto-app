@@ -51,7 +51,8 @@ input[type=text], input[type=number], input[type=date], select, textarea {
   background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm);
   padding: 10px 12px; width: 100%; min-width: 0;
 }
-textarea { min-height: 140px; font-family: var(--font-mono); font-size: 13px; }
+/* 16px alatt az iPhone ráközelít a mezőre gépeléskor */
+textarea { min-height: 140px; font-family: var(--font-mono); font-size: 16px; }
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 .btn {
@@ -111,11 +112,17 @@ details summary { cursor: pointer; color: var(--muted); padding: 6px 0; }
 
 dialog {
   border: 0; border-radius: 18px; padding: 0; width: min(640px, calc(100vw - 24px));
-  max-height: calc(100vh - 48px); background: var(--surface); color: var(--text);
+  max-height: calc(100vh - 48px); max-height: calc(100dvh - 48px); background: var(--surface); color: var(--text);
 }
 dialog::backdrop { background: rgba(0,0,0,.45); }
-#modal-body { padding: 18px; overflow: auto; }
+dialog[open] { display: flex; flex-direction: column; }
+#modal-body { padding: 18px; overflow: auto; min-height: 0; flex: 1 1 auto; }
 #modal-body h2 { margin-top: 0; }
+/* hosszú ablakban (pl. bevezető, recept) a Tovább / Ezt főzöm gomb mindig látszik alul */
+#modal-body > .row:last-child {
+  position: sticky; bottom: -18px; z-index: 1; margin-bottom: -18px;
+  background: var(--surface); padding: 10px 0 18px; border-top: 1px solid var(--border);
+}
 
 .toast {
   position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%);
@@ -124,7 +131,7 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 }
 .progress { font-size: 14px; color: var(--muted); }
 label.check { display: flex; gap: 10px; align-items: center; padding: 6px 0; }
-label.check input { width: 18px; height: 18px; }
+label.check input { width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
 
 /* V2 */
 .seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--surface-2); border-radius: var(--radius-sm); padding: 3px; margin: 0 0 12px; }
@@ -153,3 +160,4 @@ label.check input { width: 18px; height: 18px; }
   display: flex; gap: 8px; padding: 8px 16px; background: var(--bg); border-top: 1px solid var(--border);
 }
 .chat-input input { flex: 1; }
+body.chat-mode .toast { bottom: calc(136px + env(safe-area-inset-bottom)); }

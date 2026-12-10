@@ -35,8 +35,13 @@
     toast._t = setTimeout(function () { t.hidden = true; }, 2600);
   }
 
-  function openModal(html) { modalBody.innerHTML = html; modal.showModal(); }
-  function closeModal() { modal.close(); }
+  // A modal lépésről lépésre újra is nyílhat (pl. bevezető lépései): ilyenkor csak a tartalom cserélődik
+  function openModal(html) {
+    modalBody.innerHTML = html;
+    if (!modal.open) modal.showModal();
+    modal.scrollTop = 0; modalBody.scrollTop = 0;
+  }
+  function closeModal() { if (modal.open) modal.close(); }
   modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
 
   function expiryBadge(item) {
@@ -154,8 +159,11 @@
   }
 
   // ---------- Első indítás / ízlésprofil (V2) ----------
-  function onboarding(step) {
+  // cont: a bevezetőn belüli lapozás. Kívülről nyitva mindig a mentett profilból indul
+  // (ha előzőleg háttérre kattintással / Esc-kel zártad be, a félkész választás elvész).
+  function onboarding(step, cont) {
     step = step || 0;
+    if (!cont) onboarding.draft = null;
     const p = S.get().profile;
     const draft = onboarding.draft || (onboarding.draft = {
       dislikes: p.dislikes.slice(), allergies: p.allergies.slice(), skill: p.skill || 'kezdo',
@@ -202,14 +210,14 @@
       b.onclick = function () { toggleIn(draft.allergies, b.getAttribute('data-all')); b.classList.toggle('on'); };
     });
     modalBody.querySelectorAll('[data-skill]').forEach(function (b) {
-      b.onclick = function () { draft.skill = b.getAttribute('data-skill'); onboarding(step); };
+      b.onclick = function () { draft.skill = b.getAttribute('data-skill'); onboarding(step, true); };
     });
     modalBody.querySelectorAll('[data-st]').forEach(function (cb) {
       cb.onchange = function () { draft.staples[cb.getAttribute('data-st')] = cb.checked; };
     });
-    const back = document.getElementById('ob-back'); if (back) back.onclick = function () { onboarding(step - 1); };
+    const back = document.getElementById('ob-back'); if (back) back.onclick = function () { onboarding(step - 1, true); };
     const skip = document.getElementById('ob-skip'); if (skip) skip.onclick = function () { finish(false); };
-    document.getElementById('ob-next').onclick = function () { if (step < total - 1) onboarding(step + 1); else finish(true); };
+    document.getElementById('ob-next').onclick = function () { if (step < total - 1) onboarding(step + 1, true); else finish(true); };
 
     function finish(save) {
       if (save) {
@@ -307,7 +315,7 @@
       document.getElementById('add-name').focus();
     });
     const useUrgent = document.getElementById('use-urgent');
-    if (useUrgent) useUrgent.onclick = function () { ui.urgentFirst = true; ui.recipeMaxMissing = 2; ui.recipeMeal = 'mind'; go('receptek'); };
+    if (useUrgent) useUrgent.onclick = function () { ui.urgentFirst = true; ui.recipeMaxMissing = 2; ui.recipeMeal = 'mind'; ui.recipeMaxTime = 0; ui.recipeView = 'ajanlott'; go('receptek'); };
     const demo = document.getElementById('demo-fill');
     if (demo) demo.addEventListener('click', function () {
       [['tojas', 6], ['tej', 1], ['krumpli', 1], ['hagyma', 2], ['kolbasz', 1], ['sajt', 1], ['tejfol', 1], ['paprika', 3], ['teszta', 1], ['csirkemell', 1]]
@@ -362,7 +370,7 @@
       '<p class="small muted" style="margin:0">Fotózd le a blokkot (Lidl, Aldi, Spar…), vagy másold be a szövegét. A nasit és a nem élelmiszert automatikusan kihagyom.</p>' +
       '<div class="row wrap">' +
       '<select id="rc-store" style="width:auto"><option>Lidl</option><option>Aldi</option><option>Spar</option><option>Egyéb</option></select>' +
-      '<label class="btn primary" style="display:inline-block">📷 Fotó<input type="file" id="rc-photo" accept="image/*" capture="environment" hidden></label>' +
+      '<label class="btn primary" style="display:inline-block">📷 Fotó<input type="file" id="rc-photo" accept="image/*" hidden></label>' +
       '<button class="btn" id="rc-sample">Minta blokk</button>' +
       '</div>' +
       '<div id="rc-progress" class="progress"></div>' +
@@ -420,23 +428,31 @@
     document.getElementById('rc-sample').onclick = function () { text.value = SAMPLE; store.value = 'Lidl'; };
     document.getElementById('rc-photo').onchange = function (e) {
       const f = e.target.files && e.target.files[0];
+      e.target.value = ''; // ugyanaz a kép újra kiválasztható legyen
       if (!f) return;
+      const storeName = store.value;
       prog.textContent = 'Kép feldolgozása…';
       App.ocrImage(f, function (status, p) {
-        prog.textContent = (STATUS[status] || status) + (p ? ' ' + Math.round(p * 100) + '%' : '');
+        const pg = document.getElementById('rc-progress');
+        if (pg) pg.textContent = (STATUS[status] || status) + (p ? ' ' + Math.round(p * 100) + '%' : '');
       }).then(function (t) {
-        text.value = t;
-        prog.textContent = 'Kész. Nézd át a szöveget, majd nyomd meg a Feldolgozást.';
-        parse();
+        // ha közben másik fülre léptél, az eredmény megmarad, de nem rántunk vissza
+        ui.receipt = { store: storeName, text: t, lines: App.parseReceipt(t, S.get().aliases) };
+        if (ui.tab === 'blokk') { renderReceipt(); scrollToReview(); }
+        else toast('A blokk beolvasva, a Hűtő → Blokk beolvasása alatt nézheted át');
       }).catch(function (err) {
-        prog.textContent = '⚠️ ' + err.message + ' A blokk szövegét be is másolhatod kézzel.';
+        const pg = document.getElementById('rc-progress');
+        if (pg) pg.textContent = '⚠️ ' + err.message + ' A blokk szövegét be is másolhatod kézzel.';
       });
     };
+    function scrollToReview() {
+      const rv = view.querySelector('.card:nth-of-type(2)');
+      if (rv) rv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
     function parse() {
       ui.receipt = { store: store.value, text: text.value, lines: App.parseReceipt(text.value, S.get().aliases) };
       renderReceipt();
-      const rv = view.querySelector('.card:nth-of-type(2)');
-      if (rv) rv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      scrollToReview();
     }
     document.getElementById('rc-parse').onclick = parse;
 
@@ -823,11 +839,18 @@
     };
     document.getElementById('st-import').onchange = function (e) {
       const f = e.target.files[0]; if (!f) return;
+      e.target.value = '';
       f.text().then(function (t) { S.importJson(t); toast('Visszatöltve'); render(); })
-        .catch(function (err) { toast('Hiba: ' + err.message); });
+        .catch(function (err) { toast('Hiba: ' + (err instanceof SyntaxError ? 'ez nem Hűtő app mentésfájl' : err.message)); });
     };
     document.getElementById('st-reset').onclick = function () {
-      if (confirm('Biztosan törlöd a hűtő tartalmát és minden beállítást? Ez nem vonható vissza.')) { S.reset(); toast('Törölve'); render(); }
+      if (confirm('Biztosan törlöd a hűtő tartalmát és minden beállítást? Ez nem vonható vissza.')) {
+        S.reset();
+        Object.assign(ui, { receipt: null, chatRecipe: null, forOthers: false, todayQuick: false, urgentFirst: false, recipeView: 'ajanlott' });
+        toast('Törölve');
+        go('ma');
+        onboarding(0);
+      }
     };
   }
 
@@ -850,12 +873,22 @@
     else renderSettings();
     view.querySelectorAll('[data-goto]').forEach(function (b) { b.onclick = function () { go(b.getAttribute('data-goto')); }; });
   }
-  function go(tab) {
+  function go(tab, fromHistory) {
+    if (!fromHistory && tab !== ui.tab) { try { history.pushState({ tab: tab }, ''); } catch (e) {} }
     ui.tab = tab;
     try { localStorage.setItem('hutoapp.tab', tab); } catch (e) {}
     render();
     window.scrollTo(0, 0);
   }
+  // Telefon „vissza” gombja: előbb a nyitott ablakot zárja, aztán az előző fülre lép (nem lép ki az appból)
+  window.addEventListener('popstate', function (e) {
+    if (modal.open) {
+      closeModal();
+      try { history.pushState({ tab: ui.tab }, ''); } catch (err) {}
+      return;
+    }
+    go((e.state && e.state.tab) || 'ma', true);
+  });
   document.querySelectorAll('.tabbar button').forEach(function (b) { b.onclick = function () { go(b.getAttribute('data-tab')); }; });
   document.getElementById('go-settings').onclick = function () { go('beallitasok'); };
 
@@ -869,6 +902,7 @@
     setTimeout(function () { sendChat(shared); }, 0);
   })();
 
+  try { history.replaceState({ tab: ui.tab }, ''); } catch (e) {}
   render();
   if (!S.get().profile.onboarded) onboarding(0);
 })();

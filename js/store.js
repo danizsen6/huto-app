@@ -276,7 +276,12 @@ window.App = window.App || {};
     importJson: function (text) {
       const parsed = JSON.parse(text);
       if (!parsed || !Array.isArray(parsed.items)) throw new Error('Nem Hűtő app mentés');
-      state = Object.assign(defaultState(), parsed);
+      const d = defaultState();
+      state = Object.assign(d, parsed);
+      state.profile = Object.assign(defaultState().profile, parsed.profile || {});
+      Object.keys(defaultState()).forEach(function (k) {
+        if (Array.isArray(defaultState()[k]) && !Array.isArray(state[k])) state[k] = [];
+      });
       persist();
     },
     reset: function () { state = defaultState(); persist(); },
