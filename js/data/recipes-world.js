@@ -448,6 +448,460 @@ App.RECIPES = (App.RECIPES || []).concat([
       'A maradék olajon tükörtojásokat sütsz, úgy, hogy a sárgájuk folyós maradjon.',
       'A tortillákra babot kensz, rá jön a tojás, majd bőven a ranchero szósz. Avokádóval, morzsolt sajttal és korianderrel tálalod.'
     ]
+  },
+
+  // =====================================================================
+  // V3.2: második kör, konyhánként +5 recept
+  // =====================================================================
+
+  // ---------- Thai ----------
+  {
+    id: 'massaman', name: 'Massaman curry burgonyával', cuisine: 'thai', meal: ['ebed', 'vacsora'], time: 60, servings: 4,
+    desc: 'A legenyhébb thai curry: fahéjas-köményes, kókusztejes szaft, puhára főtt hús, krumpli és pörkölt mogyoró.',
+    ing: [{ k: 'csirkecomb', a: '60 dkg filé (vagy marha)' }, { k: 'marha', a: 'csirke helyett 50 dkg', opt: true }, { k: 'krumpli', a: '50 dkg' }, { k: 'kokusztej', a: '4 dl' }, { k: 'hagyma', a: '1 fej' }, { k: 'magvak', a: 'földimogyoró 4 ek' }, { k: 'gyomber', a: '2 cm' }, { k: 'fokhagyma', a: '3 gerezd' }, { k: 'fuszerek', a: 'curry, fahéj, őrölt kömény' }, { k: 'szojaszosz', a: '2 ek' }, { k: 'cukor', a: '1 ek (barna)' }, { k: 'citrom', a: '½ lime' }, { k: 'rizs', a: 'mellé 25 dkg' }, { k: 'olaj', a: '2 ek' }],
+    steps: [
+      'A húst nagy kockákra, a krumplit 3 cm-es darabokra, a hagymát cikkekre vágod.',
+      'Az olajon 1 percig pirítod a reszelt gyömbért, a fokhagymát és 2 tk curryt egy csipet fahéjjal és köménnyel. Ha van bolti massaman paszta, 3 evőkanál kiváltja.',
+      'Ráöntöd a kókusztej harmadát, és 2–3 percig főzöd, amíg illatos lesz, majd hozzáadod a húst, és körbeforgatod.',
+      'Felöntöd a többi kókusztejjel és 2 dl vízzel, hozzáadod a krumplit és a hagymát, és fedő alatt, kis lángon 35–40 percig főzöd (marhával 1 óra), amíg a hús puha és a krumpli villával szétnyomható.',
+      'Szójaszósszal, cukorral és lime-lével ízesíted: legyen sós, édes és savanykás egyszerre. Belekevered a mogyoró felét.',
+      'Rizzsel tálalod, a tetejére szórod a maradék mogyorót.'
+    ]
+  },
+  {
+    id: 'larb', name: 'Larb (csípős darált húsos saláta)', cuisine: 'thai', meal: ['vacsora', 'ebed'], time: 20, servings: 2,
+    desc: 'Északkelet-thai langyos saláta: lime-os, mentás-korianderes darált hús salátalevélben.',
+    ing: [{ k: 'daralthus', a: '40 dkg (csirke vagy sertés)' }, { k: 'citrom', a: '2 lime' }, { k: 'hagyma', a: '½ lilahagyma' }, { k: 'chilipaprika', a: '1–2 db' }, { k: 'zoldfuszer', a: 'menta és koriander, 1-1 marék' }, { k: 'szojaszosz', a: '2 ek' }, { k: 'rizs', a: '2 ek (pirítva, darálva)' }, { k: 'salata', a: 'fejes saláta levelei' }, { k: 'cukor', a: '1 tk' }, { k: 'uborka', a: 'mellé', opt: true }],
+    steps: [
+      'Egy száraz serpenyőben a 2 ek nyers rizst kevergetve aranybarnára pirítod (4–5 perc), majd mozsárban vagy darálóban durva porrá töröd. Ez adja a jellegzetes ropogós, pirított ízt.',
+      'A darált húst 3 ek vízzel, olaj nélkül, közepes lángon morzsásra főzöd-pirítod (5–6 perc), amíg átfő.',
+      'Lehúzod a tűzről, és amíg langyos, belekevered a lime levét, a szójaszószt, a cukrot és az apróra vágott chilit.',
+      'Hozzáadod a vékonyra szelt lilahagymát, a durvára vágott mentát és koriandert, és a pirított rizsport.',
+      'Kóstold meg: savanyú, sós és csípős legyen. Salátalevelekbe kanalazva, uborkával tálalod.'
+    ]
+  },
+  {
+    id: 'khao_pad', name: 'Khao pad (thai sült rizs garnélával)', cuisine: 'thai', meal: ['ebed', 'vacsora'], time: 20, servings: 2,
+    desc: 'A thai sült rizs: paradicsommal, tojással, garnélával vagy csirkével, lime-mal és friss uborkával.',
+    ing: [{ k: 'rizs', a: '3 bögre főtt (előző napi)' }, { k: 'garnela', a: '20 dkg' }, { k: 'csirkemell', a: 'garnéla helyett 20 dkg', opt: true }, { k: 'tojas', a: '2 db' }, { k: 'hagyma', a: '1 fej' }, { k: 'paradicsom', a: '1 db' }, { k: 'fokhagyma', a: '2 gerezd' }, { k: 'szojaszosz', a: '3 ek' }, { k: 'cukor', a: '1 tk' }, { k: 'citrom', a: '1 lime' }, { k: 'uborka', a: 'mellé', opt: true }, { k: 'olaj', a: '3 ek' }],
+    steps: [
+      'A hagymát cikkekre, a paradicsomot nyolcadokra vágod, a fokhagymát összezúzod.',
+      'Wokban vagy nagy serpenyőben, erős lángon az olajon fél percig pirítod a fokhagymát, majd hozzáadod a garnélát (vagy csirkecsíkokat), és 2–3 percig sütöd.',
+      'Mindent a serpenyő szélére tolsz, a közepére ráütöd a tojásokat, és amikor félig megszilárdult, összekavarod.',
+      'Hozzáadod a hideg rizst és a hagymát, a csomókat szétnyomkodod, és 3 percig pirítod.',
+      'Rálocsolod a szójaszószt és a cukrot, beleteszed a paradicsomot, és még 1 percig forgatod.',
+      'Lime-cikkekkel és uborkaszeletekkel tálalod. A lime-ot evés előtt facsard rá.'
+    ]
+  },
+  {
+    id: 'tom_yum', name: 'Tom yum garnélaleves', cuisine: 'thai', meal: ['ebed', 'vacsora'], time: 25, servings: 4,
+    desc: 'Csípős-savanyú, illatos thai leves garnélával, gombával és paradicsommal. Könnyű, de nagyon ízes.',
+    ing: [{ k: 'garnela', a: '30 dkg' }, { k: 'gomba', a: '20 dkg' }, { k: 'paradicsom', a: '2 db' }, { k: 'gyomber', a: '4 cm' }, { k: 'chilipaprika', a: '2 db' }, { k: 'citrom', a: '2 lime' }, { k: 'hagyma', a: '½ fej' }, { k: 'szojaszosz', a: '3 ek' }, { k: 'leveskocka', a: '1 liter alaplé', opt: true }, { k: 'kokusztej', a: '1 dl (krémesebb változathoz)', opt: true }, { k: 'zoldfuszer', a: 'koriander' }, { k: 'cukor', a: '1 tk' }],
+    steps: [
+      'Az alaplét (vagy 1 liter vizet egy leveskockával) felforralod a vékonyra szelt gyömbérrel és a kettévágott chilivel, és 5 percig főzöd, hogy átvegye az ízüket.',
+      'Hozzáadod a cikkekre vágott hagymát, a negyedelt gombát és a paradicsomot, és 5 percig főzöd.',
+      'Beleteszed a garnélát, és csak 2 percig főzöd, amíg rózsaszín lesz. Tovább ne, mert megkeményedik.',
+      'Lehúzod a tűzről, és szójaszósszal, cukorral és a lime levével ízesíted. Kóstold meg: határozottan savanyú és csípős legyen. Ha krémesebben szereted, most keverd bele a kókusztejet.',
+      'Korianderrel tálalod. A gyömbért és a chilit nem kell megenni.'
+    ]
+  },
+  {
+    id: 'sate_csirke', name: 'Csirke saté mogyorószósszal', cuisine: 'thai', meal: ['vacsora', 'ebed'], time: 40, servings: 3,
+    desc: 'Currys-kókuszos pácban sült csirkenyárs krémes, édes-sós mogyorószósszal és rizzsel.',
+    ing: [{ k: 'csirkemell', a: '50 dkg' }, { k: 'kokusztej', a: '3 dl' }, { k: 'magvak', a: 'földimogyoró 10 dkg (vagy mogyoróvaj 4 ek)' }, { k: 'szojaszosz', a: '3 ek' }, { k: 'fokhagyma', a: '2 gerezd' }, { k: 'citrom', a: '1 lime' }, { k: 'fuszerek', a: 'curry 2 tk' }, { k: 'cukor', a: '2 ek' }, { k: 'chilipaprika', a: 'csipet', opt: true }, { k: 'uborka', a: 'mellé', opt: true }, { k: 'rizs', a: '20 dkg' }, { k: 'olaj', a: '1 ek' }],
+    steps: [
+      'A csirkét hosszú, vékony csíkokra vágod. A pác: 1 dl kókusztej, 1 ek szójaszósz, 1 tk curry, 1 ek cukor, zúzott fokhagyma. Legalább 20 percig (vagy egy éjszakán át) pácolod.',
+      'Ha fa nyársat használsz, 20 percre vízbe áztatod, hogy ne égjen meg. A húscsíkokat hullámosan felfűzöd.',
+      'Mogyorószósz: a mogyorót finomra őrlöd (vagy mogyoróvajat használsz), egy kis lábasban összekevered a maradék kókusztejjel, 2 ek szójaszósszal, 1 tk curryvel, 1 ek cukorral és a chilivel, és kevergetve 3–4 percig főzöd, amíg sűrű és fényes. Lime-lével ízesíted.',
+      'Grillserpenyőben vagy serpenyőben kevés olajon a nyársakat oldalanként 3–4 percig sütöd, amíg szépen megpirulnak és átsülnek.',
+      'Rizzsel, uborkaszeletekkel és a mogyorószósszal tálalod.'
+    ]
+  },
+
+  // ---------- Kínai ----------
+  {
+    id: 'mapo_tofu', name: 'Mapo tofu', cuisine: 'kinai', meal: ['ebed', 'vacsora'], time: 25, servings: 3,
+    desc: 'Szecsuáni klasszikus: selymes tofu csípős, darált húsos, fokhagymás-gyömbéres szószban, rizzsel.',
+    ing: [{ k: 'tofu', a: '40 dkg (selyem- vagy natúr tofu)' }, { k: 'daralthus', a: '20 dkg' }, { k: 'chilipaprika', a: '2 db (vagy chilipehely)' }, { k: 'szojaszosz', a: '3 ek' }, { k: 'fokhagyma', a: '3 gerezd' }, { k: 'gyomber', a: '3 cm' }, { k: 'hagyma', a: 'újhagyma 2 szál' }, { k: 'liszt', a: '1 tk (keményítő helyett)' }, { k: 'fuszerek', a: 'szecsuáni bors vagy fekete bors' }, { k: 'cukor', a: '1 tk' }, { k: 'rizs', a: '25 dkg' }, { k: 'olaj', a: '3 ek' }],
+    steps: [
+      'Megfőzöd a rizst. A tofut 2 cm-es kockákra vágod, és sós, forró vízben 2 percig áztatod. Ettől kicsit szilárdabb lesz, és nem esik szét.',
+      'Az olajon erős lángon morzsásra és kicsit ropogósra pirítod a darált húst (5 perc).',
+      'Hozzáadod az apróra vágott chilit, fokhagymát és gyömbért, és 1 percig pirítod, amíg az olaj pirosas lesz.',
+      'Felöntöd 2 dl vízzel, hozzáadod a szójaszószt és a cukrot, és felforralod. Óvatosan belecsúsztatod a lecsöpögtetett tofut, és kevergetés helyett a serpenyő rázogatásával forgatod, 3–4 percig főzöd.',
+      'A lisztet 2 ek hideg vízzel elkevered, hozzáöntöd, és 1 perc alatt besűríted.',
+      'Megszórod borssal és felkarikázott újhagymával, és rizzsel tálalod.'
+    ]
+  },
+  {
+    id: 'paradicsomos_tojas', name: 'Paradicsomos tojás (fan qie chao dan)', cuisine: 'kinai', meal: ['ebed', 'vacsora', 'reggeli'], time: 15, servings: 2,
+    desc: 'Kína egyik leggyakoribb házi étele: puha tojás édes-savanykás paradicsomszaftban, rizzsel.',
+    ing: [{ k: 'tojas', a: '4 db' }, { k: 'paradicsom', a: '3 db (érett)' }, { k: 'hagyma', a: 'újhagyma 2 szál', opt: true }, { k: 'cukor', a: '1–2 tk' }, { k: 'szojaszosz', a: '1 ek', opt: true }, { k: 'rizs', a: '20 dkg' }, { k: 'olaj', a: '3 ek' }, { k: 'so', a: 'ízlés szerint' }],
+    steps: [
+      'Megfőzöd a rizst. A paradicsomot cikkekre vágod, a tojásokat egy csipet sóval felvered.',
+      'Egy serpenyőben 2 ek olajat erősen felforrósítasz, beleöntöd a tojást, és pár másodperc után nagy mozdulatokkal összetolod. Amikor még kicsit folyós, kiszeded egy tányérra.',
+      'A maradék olajon 3–4 percig sütöd a paradicsomot, amíg megpuhul és levet enged. Ha kell, adj hozzá 2–3 ek vizet.',
+      'Cukorral, sóval (és ha szereted, szójaszósszal) ízesíted: legyen édeskés-savanykás.',
+      'Visszateszed a tojást, és csak összeforgatod, hogy darabos maradjon. Újhagymával megszórva, rizzsel tálalod.'
+    ]
+  },
+  {
+    id: 'mezes_csirke', name: 'Mézes-szezámos csirke', cuisine: 'kinai', meal: ['ebed', 'vacsora'], time: 30, servings: 3,
+    desc: 'Ropogósra sütött csirkefalatok ragacsos mézes-fokhagymás szójaszószban, szezámmaggal.',
+    ing: [{ k: 'csirkemell', a: '50 dkg' }, { k: 'mez', a: '4 ek méz' }, { k: 'szojaszosz', a: '4 ek' }, { k: 'fokhagyma', a: '3 gerezd' }, { k: 'gyomber', a: '2 cm', opt: true }, { k: 'tojas', a: '1 db' }, { k: 'liszt', a: '6 ek (vagy keményítő)' }, { k: 'magvak', a: 'szezámmag 1 ek', opt: true }, { k: 'ecet', a: '1 ek' }, { k: 'rizs', a: '25 dkg' }, { k: 'brokkoli', a: 'mellé', opt: true }, { k: 'olaj', a: 'sütéshez' }],
+    steps: [
+      'Megfőzöd a rizst. A csirkét 2–3 cm-es kockákra vágod, beleforgatod a felvert tojásba, majd a lisztbe.',
+      'Egy serpenyőben ujjnyi olajat felforrósítasz, és a csirkét adagokban oldalanként 2–3 perc alatt aranybarnára és ropogósra sütöd. Papírtörlőre szeded.',
+      'A szószhoz összekevered a mézet, a szójaszószt, az ecetet, 3 ek vizet, a zúzott fokhagymát és a reszelt gyömbért.',
+      'Egy tiszta serpenyőben a szószt felforralod, és 2–3 percig főzöd, amíg sűrű, ragacsos lesz.',
+      'Beleforgatod a csirkét, megszórod szezámmaggal, és azonnal tálalod rizzsel (és párolt brokkolival).'
+    ]
+  },
+  {
+    id: 'parolt_hal_gyomber', name: 'Gyömbéres-újhagymás párolt hal', cuisine: 'kinai', meal: ['vacsora', 'ebed'], time: 25, servings: 2,
+    desc: 'Kantoni módon gőzölt halfilé, a tetejére forró olajjal leöntött gyömbér és újhagyma. Könnyű és illatos.',
+    ing: [{ k: 'hal', a: '2 szelet fehér húsú halfilé (40 dkg)' }, { k: 'gyomber', a: '4 cm' }, { k: 'hagyma', a: 'újhagyma 3 szál' }, { k: 'szojaszosz', a: '3 ek' }, { k: 'cukor', a: '1 tk' }, { k: 'olaj', a: '3 ek' }, { k: 'rizs', a: '20 dkg' }, { k: 'zoldfuszer', a: 'koriander', opt: true }, { k: 'so', a: 'csipet' }],
+    steps: [
+      'Megfőzöd a rizst. A gyömbért és az újhagymát nagyon vékony, hajszálvékony csíkokra vágod.',
+      'A halat enyhén megsózod, egy hőálló tányérra teszed, és a tetejére szórod a gyömbér felét.',
+      'Egy nagy lábasban kevés vizet forralsz, ráteszel egy szűrőt vagy rácsot, arra a tányért, lefeded, és 8–10 percig gőzölöd, amíg a hal könnyen szétválik. (Mikróban fóliával letakarva 4–5 perc is jó.)',
+      'A tányéron összegyűlt levet leöntöd, a halra szórod a maradék gyömbért és az újhagymát.',
+      'A szójaszószt a cukorral és 2 ek vízzel összemelegíted, és a hal köré öntöd.',
+      'Az olajat egy kis lábasban füstölésig hevíted, és óvatosan a hagymás-gyömbéres tetejére öntöd: sercegni fog, és ettől lesz illatos. Rizzsel tálalod.'
+    ]
+  },
+  {
+    id: 'kinai_uborkasalata', name: 'Fokhagymás kínai uborkasaláta', cuisine: 'kinai', meal: ['vacsora', 'ebed'], time: 15, servings: 3,
+    desc: 'Megtört, roppanós uborka fokhagymás-ecetes-szójás öntetben, egy kis csípősséggel. Gyors köret vagy előétel.',
+    ing: [{ k: 'uborka', a: '2 db kígyóuborka' }, { k: 'fokhagyma', a: '3 gerezd' }, { k: 'ecet', a: '2 ek' }, { k: 'szojaszosz', a: '2 ek' }, { k: 'cukor', a: '1 tk' }, { k: 'chilipaprika', a: 'csipet chilipehely', opt: true }, { k: 'magvak', a: 'szezámmag', opt: true }, { k: 'olaj', a: '1 ek' }, { k: 'so', a: '½ tk' }],
+    steps: [
+      'Az uborkát egy deszkán egy nagy kés lapjával vagy sodrófával megütögeted, amíg megreped, majd falatnyi darabokra vágod. A repedésekbe jobban beszívódik az öntet.',
+      'Megsózod, és 10 percig állni hagyod, majd a kiengedett levet leöntöd.',
+      'Az öntethez összekevered az apróra vágott fokhagymát, az ecetet, a szójaszószt, a cukrot, a chilit és az olajat.',
+      'Az uborkát összeforgatod az öntettel, és megszórod szezámmaggal. Hidegen, akár azonnal tálalhatod.'
+    ]
+  },
+
+  // ---------- Mediterrán ----------
+  {
+    id: 'tzatziki', name: 'Tzatziki pitával', cuisine: 'mediterran', meal: ['vacsora'], time: 15, servings: 4,
+    desc: 'Hűsítő görög joghurtos-uborkás-fokhagymás mártogatós. Grillhús mellé, kenyérre vagy zöldséghez.',
+    ing: [{ k: 'joghurt', a: '4 dl (görög)' }, { k: 'uborka', a: '1 db' }, { k: 'fokhagyma', a: '2 gerezd' }, { k: 'citrom', a: '½ db', opt: true }, { k: 'zoldfuszer', a: 'kapor vagy menta' }, { k: 'olaj', a: 'olívaolaj 2 ek' }, { k: 'kenyer', a: 'pita vagy pirítós', opt: true }, { k: 'so', a: 'ízlés szerint' }],
+    steps: [
+      'Az uborkát héjastul lereszeled, megsózod, és 10 percig állni hagyod.',
+      'A reszelt uborkát egy tiszta konyharuhában vagy a kezeddel alaposan kinyomkodod. Ez a legfontosabb lépés: különben vizes lesz a tzatziki.',
+      'A joghurtot összekevered az uborkával, a nagyon apróra vágott vagy zúzott fokhagymával, az olívaolajjal és a felaprított kaporral.',
+      'Sóval és egy kevés citromlével ízesíted, és ha teheted, 30 percre hűtőbe teszed, hogy összeérjenek az ízek.',
+      'Egy csepp olívaolajjal meglocsolva, pitával vagy pirítóssal tálalod.'
+    ]
+  },
+  {
+    id: 'souvlaki', name: 'Sertés souvlaki pitában', cuisine: 'mediterran', meal: ['vacsora', 'ebed'], time: 40, servings: 3,
+    desc: 'Citromos-oregánós pácban sült sertésnyárs pitában, paradicsommal, hagymával és tzatzikivel.',
+    ing: [{ k: 'sertes', a: '50 dkg (tarja vagy karaj)' }, { k: 'citrom', a: '1 db' }, { k: 'fokhagyma', a: '3 gerezd' }, { k: 'fuszerek', a: 'oregánó 2 tk' }, { k: 'tortilla', a: '3 pita vagy tortilla' }, { k: 'paradicsom', a: '2 db' }, { k: 'hagyma', a: '1 lilahagyma' }, { k: 'joghurt', a: '2 dl (tzatzikihez)' }, { k: 'uborka', a: '½ db (tzatzikihez)', opt: true }, { k: 'krumpli', a: 'hasábburgonya mellé', opt: true }, { k: 'olaj', a: 'olívaolaj 4 ek' }, { k: 'so', a: 'ízlés szerint' }],
+    steps: [
+      'A húst 3 cm-es kockákra vágod. A pác: olívaolaj, a citrom leve, zúzott fokhagyma, oregánó, só, bors. Legalább 30 percig pácolod (vagy reggeltől estig a hűtőben).',
+      'Közben gyors tzatzikit készítesz: a reszelt, kinyomkodott uborkát a joghurttal, egy kevés fokhagymával és sóval kevered.',
+      'A húst nyársakra fűzöd, és grillserpenyőben vagy forró serpenyőben, forgatva 8–10 percig sütöd, amíg minden oldala megpirul és átsül.',
+      'A pitákat száraz serpenyőben vagy a sütőben átmelegíted.',
+      'A pitára tzatzikit kensz, rá jön a hús, paradicsomszeletek és vékony lilahagyma. Ha görög módra szeretnéd, pár szál hasábburgonya is mehet bele. Feltekerve tálalod.'
+    ]
+  },
+  {
+    id: 'falafel', name: 'Falafel', cuisine: 'mediterran', meal: ['vacsora', 'ebed'], time: 40, servings: 4,
+    desc: 'Ropogós, fűszeres csicseriborsó-golyók, belül zöldek és puhák. Pitában salátával és joghurtos szósszal.',
+    ing: [{ k: 'csicseri', a: '2 konzerv (jól lecsöpögtetve)' }, { k: 'hagyma', a: '1 kis fej' }, { k: 'fokhagyma', a: '3 gerezd' }, { k: 'zoldfuszer', a: 'petrezselyem és koriander, 1-1 csokor' }, { k: 'liszt', a: '3–4 ek' }, { k: 'fuszerek', a: 'őrölt kömény 2 tk, koriandermag' }, { k: 'joghurt', a: 'szószhoz 2 dl', opt: true }, { k: 'tortilla', a: 'pita vagy tortilla', opt: true }, { k: 'paradicsom', a: 'mellé', opt: true }, { k: 'olaj', a: 'sütéshez' }, { k: 'so', a: '1 tk' }],
+    steps: [
+      'A csicseriborsót leszűröd, és papírtörlőn alaposan szárazra itatod. A nedves massza szétesik sütéskor.',
+      'Aprítógépben pulzálva összedarálod a csicserit, a hagymát, a fokhagymát, a zöldfűszereket, a köményt és a sót. Ne legyen pépes, inkább durva morzsás, ami összenyomva összeáll.',
+      'Belekevered a lisztet, és 20 percre hűtőbe teszed, hogy összeálljon.',
+      'Vizes kézzel diónyi golyókat formázol, és kicsit ellapítod őket.',
+      'Bő, forró olajban (180 °C, egy kenyérdarab azonnal sistereg) adagokban 3–4 perc alatt mélybarnára sütöd. Papírtörlőre szeded. Sütőben is mehet: kiolajozva 200 °C-on 20–25 perc, félidőben megfordítva.',
+      'Pitában salátával, paradicsommal és sós-fokhagymás joghurttal tálalod.'
+    ]
+  },
+  {
+    id: 'padlizsankrem', name: 'Sült padlizsánkrém (baba ganoush)', cuisine: 'mediterran', meal: ['vacsora'], time: 50, servings: 4,
+    desc: 'Füstös ízű krém egészben sült padlizsánból citrommal, fokhagymával és olívaolajjal.',
+    ing: [{ k: 'padlizsan', a: '2 db' }, { k: 'citrom', a: '1 db' }, { k: 'fokhagyma', a: '1 gerezd' }, { k: 'olaj', a: 'olívaolaj 3 ek' }, { k: 'joghurt', a: '2 ek', opt: true }, { k: 'magvak', a: 'tahini 2 ek vagy pirított szezám', opt: true }, { k: 'zoldfuszer', a: 'petrezselyem', opt: true }, { k: 'kenyer', a: 'mellé' }, { k: 'so', a: 'ízlés szerint' }],
+    steps: [
+      'A padlizsánokat villával néhány helyen megszurkálod. A legfüstösebb íz gázláng fölött forgatva (10–15 perc) lesz, amíg a héja teljesen megfeketedik és a belseje összeesik. Sütőben 220 °C-on 40 perc alatt is megsül.',
+      'Egy tálba teszed, letakarod, és 10 percig hagyod gőzölődni, így könnyebben elválik a héja.',
+      'Hosszában felvágod, és kanállal kikaparod a puha belsejét. A héját eldobod. A húsát egy szűrőben 5 percig csöpögteted.',
+      'Villával vagy késsel pépesre töröd, és összekevered a zúzott fokhagymával, a citrom levével, az olívaolajjal, a tahinival vagy joghurttal és sóval.',
+      'Tálba simítod, olívaolajjal meglocsolod, petrezselyemmel megszórod, és kenyérrel tálalod.'
+    ]
+  },
+  {
+    id: 'csicseri_ragu', name: 'Spenótos-paradicsomos csicseriborsó-ragu', cuisine: 'mediterran', meal: ['ebed', 'vacsora'], time: 30, servings: 3,
+    desc: 'Laktató húsmentes egytálétel: csicseriborsó fűszeres paradicsomban spenóttal és fetával.',
+    ing: [{ k: 'csicseri', a: '2 konzerv' }, { k: 'paradicsomszosz', a: '4 dl' }, { k: 'spenot', a: '20 dkg' }, { k: 'hagyma', a: '1 fej' }, { k: 'fokhagyma', a: '3 gerezd' }, { k: 'fuszerek', a: 'őrölt kömény, oregánó' }, { k: 'orolt_paprika', a: '1 tk' }, { k: 'feta', a: '10 dkg', opt: true }, { k: 'citrom', a: '½ db', opt: true }, { k: 'kenyer', a: 'mellé', opt: true }, { k: 'olaj', a: 'olívaolaj 3 ek' }, { k: 'so', a: 'ízlés szerint' }],
+    steps: [
+      'Az olívaolajon 5 percig párolod az apróra vágott hagymát, majd hozzáadod a fokhagymát, a köményt és a pirospaprikát, és fél percig pirítod.',
+      'Ráöntöd a paradicsomot, hozzáadod a leöblített csicserit és 1 dl vizet, megsózod, és 15 percig főzöd. Néhány csicserit nyomj szét a kanállal, ettől sűrűbb lesz.',
+      'Belekevered a spenótot, és addig főzöd, amíg összeesik (2–3 perc).',
+      'Egy kis citromlével ízesíted, és tálaláskor rámorzsolod a fetát. Kenyérrel vagy rizzsel tálalod.'
+    ]
+  },
+
+  // ---------- Olasz ----------
+  {
+    id: 'pizza_margherita', name: 'Házi pizza margherita', cuisine: 'olasz', meal: ['vacsora', 'ebed'], time: 120, servings: 3,
+    desc: 'Élesztős pizzatészta paradicsomszósszal, mozzarellával és bazsalikommal, a legforróbb sütőben sütve.',
+    ing: [{ k: 'liszt', a: '50 dkg' }, { k: 'eleszto', a: '7 g szárított (vagy 15 g friss)' }, { k: 'paradicsomszosz', a: '3 dl passata' }, { k: 'sajt', a: 'mozzarella 25 dkg' }, { k: 'zoldfuszer', a: 'friss bazsalikom' }, { k: 'olaj', a: 'olívaolaj 3 ek' }, { k: 'fuszerek', a: 'oregánó' }, { k: 'cukor', a: '1 tk' }, { k: 'so', a: '2 tk' }],
+    steps: [
+      'Tészta: 3 dl langyos vízben elkevered az élesztőt és a cukrot, 5 percig állni hagyod, amíg habos. A lisztet a sóval összekevered, hozzáöntöd az élesztős vizet és 1 ek olívaolajat, és 8–10 percig sima, rugalmas tésztává dagasztod.',
+      'Letakarva, meleg helyen 1 órát keleszted, amíg a duplájára nő.',
+      'Szósz: a passatát egy csipet sóval, oregánóval és 1 ek olívaolajjal összekevered. Nem kell megfőzni.',
+      'A sütőt a legmagasabb fokozatra (250 °C vagy több) melegíted, a tepsit is benne hagyod, hogy forró legyen.',
+      'A tésztát 3 részre osztod, és lisztezett felületen kézzel vékony korongokra nyújtod. Sütőpapírra teszed, vékonyan megkened szósszal, és rátépkeded a lecsöpögtetett mozzarellát.',
+      'A papírral együtt a forró tepsire csúsztatod, és 8–10 percig sütöd, amíg a széle megbarnul és a sajt bugyog. Friss bazsalikommal és egy csepp olívaolajjal tálalod.'
+    ]
+  },
+  {
+    id: 'pesto_teszta', name: 'Pesto alla genovese tésztával', cuisine: 'olasz', meal: ['ebed', 'vacsora'], time: 20, servings: 3,
+    desc: 'Friss bazsalikomos pesto fenyőmaggal (vagy dióval), parmezánnal és olívaolajjal, tésztára forgatva.',
+    ing: [{ k: 'teszta', a: '35 dkg (trofie, linguine vagy penne)' }, { k: 'zoldfuszer', a: '2 nagy csokor bazsalikom' }, { k: 'magvak', a: 'fenyőmag vagy dió 4 ek' }, { k: 'sajt', a: 'parmezán 6 dkg' }, { k: 'fokhagyma', a: '1 gerezd' }, { k: 'olaj', a: 'olívaolaj 1 dl' }, { k: 'krumpli', a: '1 db (liguriai módon)', opt: true }, { k: 'zoldbab', a: 'egy marék', opt: true }, { k: 'so', a: 'ízlés szerint' }],
+    steps: [
+      'A magvakat száraz serpenyőben, kevergetve 2–3 perc alatt halványan megpirítod, majd hagyod kihűlni.',
+      'A bazsalikomleveleket a fokhagymával, a magvakkal és egy csipet sóval aprítógépben vagy mozsárban pépesíted, közben apránként hozzáöntöd az olívaolajat. Végül belekevered a reszelt parmezánt.',
+      'Liguriai módon a tésztával egy edényben megfőzöd a kis kockákra vágott krumplit és a zöldbabot is.',
+      'A tésztát al dente kifőzöd, és leszűrés előtt egy bögre főzővizet félreteszel.',
+      'A pestót NEM melegíted: egy tálban 2–3 ek főzővízzel kicsit hígítod, és beleforgatod a forró tésztát. Ha túl sűrű, még egy kevés főzővizet adsz hozzá.',
+      'Extra parmezánnal tálalod. A maradék pesto olajjal lefedve pár napig eláll a hűtőben.'
+    ]
+  },
+  {
+    id: 'gnocchi', name: 'Házi gnocchi paradicsomszósszal', cuisine: 'olasz', meal: ['ebed', 'vacsora'], time: 70, servings: 4,
+    desc: 'Puha krumpligaluskák egyszerű paradicsomos-bazsalikomos szószban, parmezánnal.',
+    ing: [{ k: 'krumpli', a: '1 kg (lisztes)' }, { k: 'liszt', a: '25–30 dkg' }, { k: 'tojas', a: '1 db' }, { k: 'paradicsomszosz', a: '5 dl' }, { k: 'fokhagyma', a: '2 gerezd' }, { k: 'sajt', a: 'parmezán vagy mozzarella' }, { k: 'zoldfuszer', a: 'bazsalikom', opt: true }, { k: 'olaj', a: 'olívaolaj 3 ek' }, { k: 'so', a: 'ízlés szerint' }],
+    steps: [
+      'A krumplit héjában puhára főzöd (25–30 perc), majd még melegen meghámozod, és krumplinyomón átnyomod. Hagyod langyosra hűlni, hogy a gőz távozzon.',
+      'Hozzáadod a tojást, egy csipet sót és a liszt nagyobb részét, és épp csak annyira gyúrod össze, hogy puha, enyhén ragadós tészta legyen. Ha túl sokat gyúrod vagy túl sok lisztet teszel bele, rágós lesz.',
+      'A tésztát hüvelykujjnyi rudakká sodrod, és 2 cm-es darabokra vágod. Ha szeretnéd, villa hátán végiggörgeted őket, így bordázottak lesznek, és jobban megtartják a szószt.',
+      'Szósz: az olívaolajon fél percig pirítod a fokhagymát, ráöntöd a paradicsomot, sózod, és 10 percig főzöd.',
+      'A gnocchit bő, sós, lobogó vízbe szórod adagonként. Amikor feljönnek a víz tetejére, még 30 másodperc, és szűrőkanállal kiszeded.',
+      'Beleforgatod a szószba, és bazsalikommal és reszelt sajttal tálalod.'
+    ]
+  },
+  {
+    id: 'panzanella', name: 'Panzanella (toszkán kenyérsaláta)', cuisine: 'olasz', meal: ['ebed', 'vacsora'], time: 20, servings: 3,
+    desc: 'Nyári saláta szikkadt kenyérből, érett paradicsomból, uborkából, lilahagymából és bazsalikomból.',
+    ing: [{ k: 'kenyer', a: '4 vastag szelet (szikkadt)' }, { k: 'paradicsom', a: '5 db, nagyon érett' }, { k: 'uborka', a: '1 db' }, { k: 'hagyma', a: '½ lilahagyma' }, { k: 'zoldfuszer', a: 'bazsalikom' }, { k: 'ecet', a: '2 ek (vörösbor- vagy balzsamecet)' }, { k: 'olaj', a: 'olívaolaj 5 ek' }, { k: 'olivabogyo', a: 'egy marék', opt: true }, { k: 'sajt', a: 'mozzarella', opt: true }, { k: 'so', a: 'ízlés szerint' }],
+    steps: [
+      'A kenyeret nagy kockákra tépkeded, 2 ek olívaolajjal összeforgatod, és sütőben (200 °C, 8–10 perc) vagy serpenyőben kissé megpirítod.',
+      'A paradicsomot nagyobb darabokra vágod, megsózod, és egy tálban 10 percig állni hagyod, hogy levet engedjen.',
+      'A paradicsomléhez kevered az ecetet és a maradék olívaolajat, ez lesz az öntet.',
+      'Hozzáadod a kenyeret, a félkarikára vágott uborkát, a vékonyra szelt lilahagymát és a bazsalikomot, és összeforgatod.',
+      '15–20 percig állni hagyod, hogy a kenyér beszívja a paradicsomlevet, de még ne ázzon szét. Olívabogyóval és mozzarellával gazdagíthatod.'
+    ]
+  },
+  {
+    id: 'cacciatore', name: 'Pollo alla cacciatora (vadász csirke)', cuisine: 'olasz', meal: ['ebed', 'vacsora'], time: 60, servings: 4,
+    desc: 'Paradicsomos-paprikás, gombás, olívabogyós szaftban párolt csirkecomb. Rusztikus olasz egytálétel.',
+    ing: [{ k: 'csirkecomb', a: '4 db' }, { k: 'paradicsomszosz', a: '4 dl' }, { k: 'paprika', a: '1 db' }, { k: 'hagyma', a: '1 fej' }, { k: 'gomba', a: '20 dkg' }, { k: 'fokhagyma', a: '3 gerezd' }, { k: 'olivabogyo', a: 'egy marék', opt: true }, { k: 'fuszerek', a: 'rozmaring, oregánó, babérlevél' }, { k: 'liszt', a: '2 ek' }, { k: 'kenyer', a: 'mellé (vagy polenta, tészta)', opt: true }, { k: 'olaj', a: 'olívaolaj 3 ek' }, { k: 'so', a: 'ízlés szerint' }],
+    steps: [
+      'A csirkecombokat megsózod, és vékonyan lisztbe forgatod.',
+      'Egy nagy, fedős serpenyőben az olívaolajon a combokat bőrös felükkel lefelé 5–6 perc alatt aranybarnára sütöd, megfordítod, még 3 percig sütöd, majd kiszeded.',
+      'Ugyanabban a zsiradékban 5 percig párolod a hagymát, a paprikacsíkokat és a gombát, majd hozzáadod a fokhagymát és a fűszereket.',
+      'Ráöntöd a paradicsomot és 1 dl vizet, sózod, és visszateszed a combokat, bőrrel felfelé.',
+      'Fedő alatt, kis lángon 35–40 percig párolod, amíg a hús a csontról könnyen elválik. Az utolsó 5 percben beleteszed az olívabogyót.',
+      'Kenyérrel, polentával vagy tésztával tálalod, hogy a szaft se vesszen kárba.'
+    ]
+  },
+
+  // ---------- Spanyol ----------
+  {
+    id: 'chorizos_csicseri', name: 'Chorizós csicseriborsó-ragu', cuisine: 'spanyol', meal: ['ebed', 'vacsora'], time: 30, servings: 3,
+    desc: 'Füstös spanyol kolbászos csicseri paprikával és spenóttal. Egyszerű, laktató, egy lábasban kész.',
+    ing: [{ k: 'kolbasz', a: 'chorizo vagy csípős kolbász 15 dkg' }, { k: 'csicseri', a: '2 konzerv' }, { k: 'paprika', a: '1 db' }, { k: 'hagyma', a: '1 fej' }, { k: 'fokhagyma', a: '2 gerezd' }, { k: 'paradicsomszosz', a: '2 dl' }, { k: 'spenot', a: '10 dkg', opt: true }, { k: 'orolt_paprika', a: '1 tk (füstölt, ha van)' }, { k: 'kenyer', a: 'mellé', opt: true }, { k: 'olaj', a: 'olívaolaj 2 ek' }, { k: 'so', a: 'ízlés szerint' }],
+    steps: [
+      'A kolbászt karikákra vágod, és az olívaolajon 3 percig sütöd, amíg kiengedi a piros zsírját.',
+      'Hozzáadod az apróra vágott hagymát és a kockázott paprikát, és 5 percig párolod.',
+      'Belekevered a fokhagymát és a pirospaprikát, fél perc után ráöntöd a paradicsomot, a leöblített csicserit és 1 dl vizet.',
+      '15 percig főzöd, amíg kicsit besűrűsödik. A végén belekevered a spenótot, és összeesésig főzöd.',
+      'Sóval ízesíted (a kolbász miatt óvatosan), és kenyérrel tálalod.'
+    ]
+  },
+  {
+    id: 'pollo_ajillo', name: 'Pollo al ajillo (fokhagymás csirke)', cuisine: 'spanyol', meal: ['ebed', 'vacsora'], time: 40, servings: 4,
+    desc: 'Aranybarnára sült csirkedarabok egész fokhagymagerezdekkel, olívaolajban és egy kevés borecetes szaftban.',
+    ing: [{ k: 'csirkecomb', a: '1 kg (darabolva)' }, { k: 'fokhagyma', a: '1 egész fej' }, { k: 'olaj', a: 'olívaolaj 5 ek' }, { k: 'ecet', a: '1 ek (sherry- vagy borecet)' }, { k: 'leveskocka', a: '1,5 dl alaplé', opt: true }, { k: 'fuszerek', a: 'babérlevél, kakukkfű' }, { k: 'zoldfuszer', a: 'petrezselyem' }, { k: 'krumpli', a: 'sült krumpli mellé', opt: true }, { k: 'kenyer', a: 'mellé', opt: true }, { k: 'so', a: 'ízlés szerint' }],
+    steps: [
+      'A csirkedarabokat szárazra itatod, és bőven megsózod.',
+      'Egy széles serpenyőben az olívaolajon a csirkét közepes lángon, időnként megfordítva 15–20 perc alatt minden oldalán aranybarnára sütöd.',
+      'Hozzáadod a meghámozott, enyhén megnyomott egész fokhagymagerezdeket és a babérlevelet, és 5 percig sütöd, amíg a fokhagyma aranyszínű és puha.',
+      'Felöntöd az ecettel és az alaplével (vagy vízzel), fedő alatt még 10 percig párolod, amíg a hús átsül és a szaft kicsit besűrűsödik.',
+      'Petrezselyemmel megszórva, krumplival vagy kenyérrel tálalod. A puha fokhagymát kenyérre lehet kenni.'
+    ]
+  },
+  {
+    id: 'albondigas', name: 'Albóndigas (húsgombóc paradicsomszószban)', cuisine: 'spanyol', meal: ['ebed', 'vacsora'], time: 50, servings: 4,
+    desc: 'Fűszeres spanyol húsgolyók sűrű, paprikás paradicsomszószban. Tapasnak és főételnek is.',
+    ing: [{ k: 'daralthus', a: '50 dkg' }, { k: 'tojas', a: '1 db' }, { k: 'zsemlemorzsa', a: '4 ek' }, { k: 'hagyma', a: '1 fej' }, { k: 'fokhagyma', a: '3 gerezd' }, { k: 'paradicsomszosz', a: '5 dl' }, { k: 'orolt_paprika', a: '1 tk (füstölt, ha van)' }, { k: 'zoldfuszer', a: 'petrezselyem' }, { k: 'liszt', a: 'a forgatáshoz' }, { k: 'rizs', a: 'vagy kenyér mellé', opt: true }, { k: 'olaj', a: 'olívaolaj 4 ek' }, { k: 'so', a: 'ízlés szerint' }],
+    steps: [
+      'A darált húst összegyúrod a tojással, a morzsával, a hagyma felével (nagyon apróra vágva), 1 gerezd zúzott fokhagymával, a petrezselyem felével, sóval és borssal.',
+      'Vizes kézzel diónyi golyókat formázol, és vékonyan lisztbe forgatod őket.',
+      'Az olívaolajon a golyókat adagokban 5–6 perc alatt körbepirítod (belül még nem kell átsülniük), és kiszeded.',
+      'Ugyanabban az olajban 5 percig párolod a maradék hagymát és fokhagymát, megszórod pirospaprikával, és ráöntöd a paradicsomot és 1 dl vizet.',
+      'Belecsúsztatod a húsgolyókat, és fedő alatt, kis lángon 20 percig főzöd, amíg átfőnek és a szósz besűrűsödik.',
+      'Petrezselyemmel megszórva, kenyérrel vagy rizzsel tálalod.'
+    ]
+  },
+  {
+    id: 'pan_con_tomate', name: 'Pan con tomate (paradicsomos pirítós)', cuisine: 'spanyol', meal: ['reggeli', 'vacsora'], time: 10, servings: 2,
+    desc: 'Katalán reggeli: ropogós pirítós fokhagymával bedörzsölve, érett paradicsommal és olívaolajjal, sonkával.',
+    ing: [{ k: 'kenyer', a: '4 nagy szelet (bagett vagy cipó)' }, { k: 'paradicsom', a: '2 db, nagyon érett' }, { k: 'fokhagyma', a: '1 gerezd' }, { k: 'olaj', a: 'olívaolaj 3 ek' }, { k: 'sonka', a: 'serrano vagy más sonka', opt: true }, { k: 'sajt', a: 'manchego vagy más kemény sajt', opt: true }, { k: 'so', a: 'pehelysó' }],
+    steps: [
+      'A kenyérszeleteket kenyérpirítóban, grillserpenyőben vagy a sütőben ropogósra pirítod.',
+      'A még meleg kenyér felületét bedörzsölöd egy kettévágott fokhagymagerezddel. A ropogós felület reszelőként működik.',
+      'A paradicsomot félbevágod, és a vágott felével egy reszelő nagy lyukú oldalán lereszeled. A héja a kezedben marad.',
+      'A paradicsompépet bőven a kenyerekre kened, meglocsolod olívaolajjal, és megszórod sóval.',
+      'Magában, vagy egy szelet sonkával és sajttal tálalod.'
+    ]
+  },
+  {
+    id: 'crema_catalana', name: 'Crema catalana', cuisine: 'spanyol', meal: ['desszert'], time: 30, servings: 4,
+    desc: 'Citromos-fahéjas vaníliakrém ropogós, megégetett cukorréteggel. A crème brûlée spanyol rokona.',
+    ing: [{ k: 'tej', a: '5 dl' }, { k: 'tojas', a: '4 sárgája' }, { k: 'cukor', a: '10 dkg + 4 ek a tetejére' }, { k: 'citrom', a: '1 db (a héja)' }, { k: 'liszt', a: '2 ek (vagy keményítő)' }, { k: 'fuszerek', a: 'fahéjrúd vagy őrölt fahéj' }],
+    steps: [
+      'A tejet a citrom lehámozott héjával és a fahéjjal felforralod, lehúzod a tűzről, és 10 percig állni hagyod, hogy átvegye az illatukat. Utána a héjat és a fahéjat kiveszed.',
+      'Egy tálban a tojássárgákat a 10 dkg cukorral és a liszttel simára kevered.',
+      'Állandó keverés mellett, vékony sugárban hozzáöntöd a meleg tejet, majd az egészet visszaöntöd a lábasba.',
+      'Kis lángon, folyamatosan kevergetve főzöd, amíg besűrűsödik (5–6 perc), de nem forralod fel erősen, különben kicsapódik.',
+      'Lapos tálkákba öntöd, kihűtöd, majd legalább 2 órára hűtőbe teszed.',
+      'Tálalás előtt a tetejét egyenletesen megszórod cukorral, és konyhai gázlánggal (vagy a sütő grillje alatt 2–3 percig) karamellizálod. A cukorréteg kihűlve üvegszerűen ropog.'
+    ]
+  },
+
+  // ---------- Dél-amerikai ----------
+  {
+    id: 'arroz_con_pollo', name: 'Arroz con pollo (csirkés rizs)', cuisine: 'delamerikai', meal: ['ebed', 'vacsora'], time: 50, servings: 4,
+    desc: 'Latin-amerikai egytálétel: paprikás-paradicsomos rizs csirkével, borsóval és kukoricával.',
+    ing: [{ k: 'csirkecomb', a: '60 dkg filé' }, { k: 'rizs', a: '30 dkg' }, { k: 'paprika', a: '1 db' }, { k: 'hagyma', a: '1 fej' }, { k: 'fokhagyma', a: '3 gerezd' }, { k: 'paradicsomszosz', a: '2 dl' }, { k: 'borso', a: '10 dkg' }, { k: 'kukorica', a: '1 kis konzerv', opt: true }, { k: 'leveskocka', a: '6 dl alaplé' }, { k: 'fuszerek', a: 'őrölt kömény, oregánó, kurkuma' }, { k: 'zoldfuszer', a: 'koriander vagy petrezselyem', opt: true }, { k: 'citrom', a: '1 lime tálaláshoz', opt: true }, { k: 'olaj', a: '3 ek' }, { k: 'so', a: 'ízlés szerint' }],
+    steps: [
+      'A csirkét nagyobb falatokra vágod, sóval, köménnyel és oregánóval fűszerezed, és egy széles, fedős lábasban az olajon körbepirítod (6–8 perc). Kiszeded.',
+      'Ugyanott 5 percig párolod a hagymát és a kockázott paprikát, majd hozzáadod a fokhagymát.',
+      'Beleszórod a rizst és egy csipet kurkumát, és 1–2 percig átforgatod, amíg a rizs üveges lesz.',
+      'Felöntöd a paradicsommal és a forró alaplével, visszateszed a csirkét, megsózod, és egyszer elkevered.',
+      'Fedő alatt, kis lángon 18 percig főzöd, amíg a rizs felszívja a levet. Az utolsó 5 percben a tetejére szórod a borsót és a kukoricát, és visszateszed a fedőt.',
+      'Villával fellazítod, és zöldfűszerrel, lime-cikkekkel tálalod.'
+    ]
+  },
+  {
+    id: 'choripan', name: 'Choripán (argentin kolbászos szendvics)', cuisine: 'delamerikai', meal: ['vacsora', 'ebed'], time: 25, servings: 2,
+    desc: 'Grillezett kolbász ropogós kenyérben, bőven meglocsolva friss chimichurrival. Argentin utcai klasszikus.',
+    ing: [{ k: 'kolbasz', a: '2 szál (friss grillkolbász vagy chorizo)' }, { k: 'kenyer', a: '2 bagett vagy zsemle' }, { k: 'zoldfuszer', a: 'egy csokor petrezselyem' }, { k: 'fokhagyma', a: '2 gerezd' }, { k: 'ecet', a: '1 ek' }, { k: 'olaj', a: 'olívaolaj 5 ek' }, { k: 'chilipaprika', a: 'csipet chilipehely' }, { k: 'fuszerek', a: 'oregánó' }, { k: 'paradicsom', a: '1 db', opt: true }, { k: 'hagyma', a: '½ lilahagyma', opt: true }, { k: 'so', a: 'ízlés szerint' }],
+    steps: [
+      'Chimichurri: a petrezselymet és a fokhagymát nagyon apróra vágod, összekevered az ecettel, olívaolajjal, oregánóval, chilivel és sóval. Pár percig állni hagyod.',
+      'A kolbászokat hosszában félbevágod (de nem teljesen ketté), és szétnyitod, mint egy pillangót.',
+      'Grillserpenyőben vagy serpenyőben közepes lángon oldalanként 4–5 percig sütöd, amíg szépen megpirul és átsül.',
+      'Közben a kenyereket felvágod, és a vágott felükkel a serpenyőben vagy a grillen megpirítod.',
+      'A kenyérbe teszed a kolbászt, bőven rákanalazod a chimichurrit, és ha szeretnéd, paradicsom- és hagymaszeleteket is teszel bele.'
+    ]
+  },
+  {
+    id: 'huancaina', name: 'Papa a la huancaína', cuisine: 'delamerikai', meal: ['vacsora', 'ebed'], time: 30, servings: 4,
+    desc: 'Perui hideg krumplitál krémes, enyhén csípős sárga sajtszósszal, főtt tojással és olívabogyóval.',
+    ing: [{ k: 'krumpli', a: '1 kg (lehetőleg sárga húsú)' }, { k: 'feta', a: '15 dkg (vagy más friss sajt)' }, { k: 'tej', a: '1,5 dl' }, { k: 'chilipaprika', a: '1–2 db sárga vagy enyhe chili' }, { k: 'kenyer', a: '1 szelet vagy 3 db sós keksz' }, { k: 'tojas', a: '3 db' }, { k: 'olivabogyo', a: 'fekete olívabogyó', opt: true }, { k: 'salata', a: 'pár levél tálaláshoz', opt: true }, { k: 'fuszerek', a: 'kurkuma csipet (a színhez)' }, { k: 'olaj', a: '3 ek' }, { k: 'so', a: 'ízlés szerint' }],
+    steps: [
+      'A krumplit héjában sós vízben puhára főzöd, a tojásokat 10 perc alatt keményre főzöd. Mindkettőt kihűtöd és meghámozod.',
+      'A chiliből kiszeded a magot (ettől enyhébb), és egy kevés olajon 2 percig megpárolod.',
+      'Turmixgépben simára turmixolod a sajtot, a chilit, a tejet, a kenyeret, az olajat és egy csipet kurkumát. Sűrű, de folyós, sárga szószt kapsz. Ha kell, tejjel hígítod, sóval ízesíted.',
+      'A krumplit vastag karikákra vágod, és salátaleveleken egy tálra rendezed.',
+      'Bőven leöntöd a szósszal, és negyedelt tojással és olívabogyóval díszíted. Hidegen vagy szobahőmérsékleten tálalod.'
+    ]
+  },
+  {
+    id: 'pastel_choclo', name: 'Pastel de choclo (chilei kukoricás rakott hús)', cuisine: 'delamerikai', meal: ['ebed'], time: 75, servings: 6,
+    desc: 'Fűszeres darált húsos ragu kukoricakrém alatt, aranybarnára sütve. Chile nyári kedvence.',
+    ing: [{ k: 'daralthus', a: '50 dkg (marha)' }, { k: 'kukorica', a: '3 konzerv (vagy 70 dkg fagyasztott)' }, { k: 'hagyma', a: '2 fej' }, { k: 'tej', a: '2 dl' }, { k: 'vaj', a: '3 dkg' }, { k: 'tojas', a: '2 db' }, { k: 'olivabogyo', a: '10 db', opt: true }, { k: 'csirkemell', a: 'főtt csirke csíkok', opt: true }, { k: 'orolt_paprika', a: '1 tk' }, { k: 'fuszerek', a: 'őrölt kömény, oregánó' }, { k: 'cukor', a: '1 ek a tetejére' }, { k: 'olaj', a: '2 ek' }, { k: 'so', a: 'ízlés szerint' }],
+    steps: [
+      'Ragu: az olajon 8 percig párolod az apróra vágott hagymát, majd hozzáadod a darált húst, és morzsásra pirítod. Pirospaprikával, köménnyel, oregánóval és sóval fűszerezed, és 10 percig főzöd.',
+      'A tojásokat keményre főzöd, és cikkekre vágod.',
+      'Kukoricakrém: a lecsöpögtetett kukoricát a tejjel botmixerrel durvára pürésíted, majd a vajon, folyamatos keverés mellett 8–10 percig sűrűre főzöd. Megsózod.',
+      'A sütőt 200 °C-ra melegíted. Egy tűzálló tál aljára teríted a ragut, ráteszed a tojásokat, az olívabogyót (és a csirkét).',
+      'A tetejére simítod a kukoricakrémet, és vékonyan megszórod cukorral, ettől lesz karamellás, pirult a teteje.',
+      '30–35 percig sütöd, amíg a teteje aranybarna. 10 percig pihenteted, mielőtt szeleteled.'
+    ]
+  },
+  {
+    id: 'pabellon', name: 'Pabellón criollo (venezuelai tál)', cuisine: 'delamerikai', meal: ['ebed'], time: 60, servings: 4,
+    desc: 'Venezuela nemzeti étele: tépett marhahús paradicsomos szaftban, feketebab, rizs és sült banán egy tányéron.',
+    ing: [{ k: 'marha', a: '60 dkg (lapocka vagy szegy)' }, { k: 'bab', a: '1 konzerv feketebab' }, { k: 'rizs', a: '25 dkg' }, { k: 'banan', a: '2 db (lehetőleg nem túl érett)', opt: true }, { k: 'paradicsom', a: '2 db' }, { k: 'paprika', a: '1 db' }, { k: 'hagyma', a: '2 fej' }, { k: 'fokhagyma', a: '3 gerezd' }, { k: 'fuszerek', a: 'őrölt kömény, babérlevél' }, { k: 'cukor', a: '1 tk' }, { k: 'olaj', a: '4 ek' }, { k: 'so', a: 'ízlés szerint' }],
+    steps: [
+      'A húst egy fél hagymával, babérlevéllel és sóval annyi vízben, hogy ellepje, 1–1,5 órán át (kuktában 35 perc) puhára főzöd. Kihűtöd, és két villával vékony szálakra tépkeded. A főzőlé egy részét megtartod.',
+      'Egy serpenyőben 2 ek olajon 5 percig párolod a maradék hagymát, a paprikát és a fokhagymát, hozzáadod a kockázott paradicsomot és a köményt, és 5 percig főzöd.',
+      'Belekevered a tépett húst és egy kevés főzőlevet, és 10 percig főzöd, amíg szaftos, de nem leves.',
+      'Közben megfőzöd a rizst, a babot pedig a levével, egy kevés köménnyel, sóval és csipet cukorral 10 percig főzöd.',
+      'A banánt ferdén szeletekre vágod, és a maradék olajon oldalanként 2 perc alatt karamellásra sütöd.',
+      'Egy tányéron egymás mellé teszed a rizst, a babot, a húst és a sült banánt.'
+    ]
+  },
+
+  // ---------- Mexikói ----------
+  {
+    id: 'enchiladas', name: 'Csirkés enchiladas', cuisine: 'mexikoi', meal: ['ebed', 'vacsora'], time: 50, servings: 4,
+    desc: 'Csirkével töltött tortillák csípős paradicsomszószban, olvadt sajttal sütőben sütve.',
+    ing: [{ k: 'tortilla', a: '8 db' }, { k: 'csirkemell', a: '50 dkg' }, { k: 'paradicsomszosz', a: '5 dl' }, { k: 'hagyma', a: '1 fej' }, { k: 'fokhagyma', a: '2 gerezd' }, { k: 'chilipaprika', a: '1–2 db' }, { k: 'sajt', a: '20 dkg' }, { k: 'bab', a: '1 kis konzerv', opt: true }, { k: 'tejfol', a: 'tálaláshoz', opt: true }, { k: 'zoldfuszer', a: 'koriander', opt: true }, { k: 'fuszerek', a: 'őrölt kömény, oregánó' }, { k: 'orolt_paprika', a: '1 tk' }, { k: 'olaj', a: '2 ek' }, { k: 'so', a: 'ízlés szerint' }],
+    steps: [
+      'A csirkét sós vízben 15–20 percig főzöd, majd két villával szálakra tépkeded.',
+      'Szósz: az olajon 4 percig párolod a hagymát, a fokhagymát és a chilit, megszórod köménnyel, pirospaprikával és oregánóval, ráöntöd a paradicsomot, sózod, és 10 percig főzöd.',
+      'A tépett csirkét összekevered a szósz harmadával, a babbal és a sajt harmadával.',
+      'A sütőt 190 °C-ra melegíted. Egy tepsi aljára vékony réteg szószt kensz.',
+      'A tortillákat a töltelékkel szorosan feltekered, és egymás mellé, illesztéssel lefelé a tepsibe fekteted.',
+      'Leöntöd a maradék szósszal, megszórod a maradék sajttal, és 20 percig sütöd, amíg a sajt bugyog. Tejföllel és korianderrel tálalod.'
+    ]
+  },
+  {
+    id: 'fajitas', name: 'Csirkés fajitas', cuisine: 'mexikoi', meal: ['vacsora', 'ebed'], time: 30, servings: 3,
+    desc: 'Sercegő serpenyőben sült fűszeres csirkecsíkok színes paprikával és hagymával, tortillába tekerve.',
+    ing: [{ k: 'csirkemell', a: '50 dkg' }, { k: 'paprika', a: '2–3 db (színes)' }, { k: 'hagyma', a: '1 fej (lila)' }, { k: 'tortilla', a: '6 db' }, { k: 'citrom', a: '1 lime' }, { k: 'fokhagyma', a: '2 gerezd' }, { k: 'fuszerek', a: 'őrölt kömény, oregánó, chili' }, { k: 'orolt_paprika', a: '1 tk (füstölt, ha van)' }, { k: 'tejfol', a: '1 dl', opt: true }, { k: 'avokado', a: '1 db (vagy guacamole)', opt: true }, { k: 'sajt', a: 'reszelve', opt: true }, { k: 'olaj', a: '3 ek' }, { k: 'so', a: 'ízlés szerint' }],
+    steps: [
+      'A csirkét vékony csíkokra vágod, és összeforgatod a lime levének felével, a zúzott fokhagymával, a fűszerekkel, sóval és 1 ek olajjal. 15 percig pácolod.',
+      'A paprikát és a hagymát vékony csíkokra vágod.',
+      'Egy nagy serpenyőt (öntöttvas a legjobb) nagyon forróra hevítesz, 1 ek olajon a csirkét két adagban 4–5 perc alatt megpirítod, és kiszeded.',
+      'Ugyanott a maradék olajon erős lángon 4–5 percig sütöd a paprikát és a hagymát, hogy kicsit megpiruljanak, de roppanósak maradjanak.',
+      'Visszateszed a csirkét, ráfacsarod a maradék lime-ot, és még 1 percig forgatod.',
+      'A tortillákat átmelegíted, és a serpenyőből, sercegve tálalod tejföllel, avokádóval és sajttal. Mindenki maga tekeri fel.'
+    ]
+  },
+  {
+    id: 'elote_salata', name: 'Esquites (mexikói kukoricasaláta)', cuisine: 'mexikoi', meal: ['vacsora', 'ebed'], time: 15, servings: 3,
+    desc: 'Pirított kukorica krémes, lime-os, chilis öntettel és morzsolt sajttal. A mexikói utcai csemegekukorica tálban.',
+    ing: [{ k: 'kukorica', a: '2 konzerv (vagy 4 cső)' }, { k: 'mustar', a: 'majonéz 2 ek' }, { k: 'tejfol', a: '2 ek' }, { k: 'feta', a: '8 dkg (morzsolt sajtnak)' }, { k: 'citrom', a: '1 lime' }, { k: 'chilipaprika', a: '½ db vagy chilipor' }, { k: 'hagyma', a: '¼ lilahagyma', opt: true }, { k: 'zoldfuszer', a: 'koriander', opt: true }, { k: 'orolt_paprika', a: 'szóráshoz' }, { k: 'vaj', a: '1 ek' }, { k: 'so', a: 'ízlés szerint' }],
+    steps: [
+      'A kukoricát lecsöpögteted és papírtörlőn szárazra itatod (friss csőről késsel levágod a szemeket).',
+      'Egy serpenyőben a vajat erősen felforrósítod, és a kukoricát 5–6 percig sütöd, közben ritkán kevered, hogy néhány szem megbarnuljon és pattogjon.',
+      'Egy tálban összekevered a majonézt, a tejfölt, a lime levét, az apróra vágott chilit és egy csipet sót.',
+      'A langyos kukoricát beleforgatod az öntetbe, hozzáadod az apróra vágott lilahagymát és a koriandert.',
+      'Rámorzsolod a sajtot, és pirospaprikával vagy chiliporral megszórva tálalod.'
+    ]
+  },
+  {
+    id: 'tortilla_leves', name: 'Sopa de tortilla (tortillaleves)', cuisine: 'mexikoi', meal: ['ebed', 'vacsora'], time: 35, servings: 4,
+    desc: 'Fűszeres paradicsomos csirkeleves ropogós tortillacsíkokkal, avokádóval, sajttal és lime-mal.',
+    ing: [{ k: 'tortilla', a: '3 db' }, { k: 'paradicsomszosz', a: '4 dl' }, { k: 'csirkemell', a: '30 dkg' }, { k: 'hagyma', a: '1 fej' }, { k: 'fokhagyma', a: '2 gerezd' }, { k: 'chilipaprika', a: '1 db' }, { k: 'leveskocka', a: '1 liter alaplé' }, { k: 'avokado', a: '1 db', opt: true }, { k: 'sajt', a: 'reszelve', opt: true }, { k: 'tejfol', a: 'tálaláshoz', opt: true }, { k: 'citrom', a: '1 lime' }, { k: 'zoldfuszer', a: 'koriander', opt: true }, { k: 'fuszerek', a: 'őrölt kömény, oregánó' }, { k: 'olaj', a: '3 ek' }, { k: 'so', a: 'ízlés szerint' }],
+    steps: [
+      'A tortillákat vékony csíkokra vágod, és 2 ek olajon (vagy 200 °C-os sütőben) ropogósra sütöd. Megsózod és félreteszed.',
+      'Egy lábasban a maradék olajon 5 percig párolod a hagymát, a fokhagymát és a chilit, megszórod köménnyel és oregánóval.',
+      'Ráöntöd a paradicsomot és az alaplét, beleteszed az egész csirkemellet, és 15–20 percig főzöd, amíg átfő.',
+      'A csirkét kiveszed, villával szálakra tépkeded, és visszateszed. Ha simább levest szeretnél, előtte botmixerrel összeturmixolhatod a levet.',
+      'Sóval és lime-lével ízesíted.',
+      'Tálaláskor a tányérba merített leves tetejére teszed a ropogós tortillacsíkokat, az avokádókockákat, a sajtot, egy kanál tejfölt és a koriandert.'
+    ]
+  },
+  {
+    id: 'arroz_rojo', name: 'Arroz rojo (mexikói paradicsomos rizs)', cuisine: 'mexikoi', meal: ['ebed', 'vacsora'], time: 35, servings: 4,
+    desc: 'Pirított rizs paradicsomos alaplében főzve, répával és borsóval. Minden mexikói étel mellé passzol.',
+    ing: [{ k: 'rizs', a: '30 dkg' }, { k: 'paradicsomszosz', a: '2 dl' }, { k: 'hagyma', a: '½ fej' }, { k: 'fokhagyma', a: '2 gerezd' }, { k: 'repa', a: '1 db' }, { k: 'borso', a: '10 dkg' }, { k: 'leveskocka', a: '5 dl alaplé' }, { k: 'chilipaprika', a: '½ db', opt: true }, { k: 'zoldfuszer', a: 'koriander', opt: true }, { k: 'citrom', a: '1 lime', opt: true }, { k: 'olaj', a: '3 ek' }, { k: 'so', a: 'ízlés szerint' }],
+    steps: [
+      'A rizst alaposan átmosod, amíg a víz tiszta nem lesz, és hagyod lecsöpögni.',
+      'Az olajon közepes lángon, folyamatosan kevergetve 5–6 percig pirítod a rizst, amíg halvány aranyszínű és illatos lesz. Ettől marad szemenként omlós.',
+      'Hozzáadod az apróra vágott hagymát, fokhagymát és chilit, és 2 percig pirítod.',
+      'Ráöntöd a paradicsomot és a forró alaplét, beleteszed a kockázott répát, megsózod, és felforralod.',
+      'Lefeded, és a legkisebb lángon 15 percig főzöd. Ezután rászórod a borsót, visszateszed a fedőt, és lehúzva a tűzről még 10 percig pihenteted.',
+      'Villával fellazítod, és korianderrel, lime-cikkekkel tálalod.'
+    ]
   }
 ]);
 

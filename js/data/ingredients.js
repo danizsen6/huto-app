@@ -97,6 +97,8 @@ App.INGREDIENTS = [
   { key: 'csicseri', name: 'Csicseriborsó', cat: 'kamra', days: 365, aliases: ['csicseri', 'csicseriborso', 'csicseri borso'] },
   { key: 'kuszkusz', name: 'Kuszkusz / bulgur', cat: 'kamra', days: 365, aliases: ['kuszkusz', 'bulgur', 'quinoa'] },
   { key: 'magvak', name: 'Mogyoró / dió / mag', cat: 'kamra', days: 180, aliases: ['foldimogyoro', 'kesudio', 'kesu', 'dio', 'diobel', 'mandula', 'fenyomag', 'napraforgomag'] },
+  { key: 'tofu', name: 'Tofu', cat: 'egyeb', days: 14, aliases: ['tofu'] },
+  { key: 'eleszto', name: 'Élesztő', cat: 'egyeb', days: 14, aliases: ['eleszto', 'szaritott eleszto', 'friss eleszto'] },
   { key: 'tonhalkonzerv', name: 'Tonhalkonzerv', cat: 'kamra', days: 365, aliases: ['tonhalkonzerv', 'tonhal konzerv', 'tonhal sajat'] },
 
   // Fűszer, alap (alapértelmezésben "mindig van otthon")

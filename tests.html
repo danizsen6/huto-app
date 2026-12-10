@@ -37,7 +37,9 @@
   t('legalább 40 recept', App.RECIPES.length >= 40, App.RECIPES.length);
   // V3.1: konyhák
   const cuisineIds = new Set(App.CUISINES.map(c => c.id));
-  t('78 recept összesen', App.RECIPES.length === 78, App.RECIPES.length);
+  t('113 recept összesen', App.RECIPES.length === 113, App.RECIPES.length);
+  t('minden új konyhában legalább 10 recept', ['thai', 'kinai', 'mediterran', 'olasz', 'spanyol', 'delamerikai', 'mexikoi'].every(c => App.RECIPES.filter(r => r.cuisine === c).length >= 10));
+  t('egy receptben sincs ismétlődő lépés', App.RECIPES.every(r => new Set(r.steps).size === r.steps.length), App.RECIPES.filter(r => new Set(r.steps).size !== r.steps.length).map(r => r.id));
   t('minden receptnek van érvényes konyhája', App.RECIPES.every(r => cuisineIds.has(r.cuisine)), App.RECIPES.filter(r => !cuisineIds.has(r.cuisine)).map(r => r.id));
   t('minden receptnek van leírása', App.RECIPES.every(r => r.desc && r.desc.length > 20), App.RECIPES.filter(r => !r.desc).map(r => r.id));
   t('minden új konyhában legalább 5 recept', ['thai', 'kinai', 'mediterran', 'olasz', 'spanyol', 'delamerikai', 'mexikoi'].every(c => App.RECIPES.filter(r => r.cuisine === c).length >= 5));

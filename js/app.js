@@ -614,8 +614,13 @@
         (i.opt ? ' <span class="small muted">(elhagyható)</span>' : '') + (unsure ? ' <span class="badge soon">megvan még?</span>' : '') +
         '</span><span class="small muted">' + esc(i.a) + '</span></li>';
     }).join('');
+    // egy magyarázat receptenként csak egyszer jelenjen meg (az első lépésnél, ahol előkerül)
+    const shownTips = [];
     const steps = r.steps.map(function (txt) {
-      const tips = beginner ? App.COOKING_TIPS.filter(function (t) { return t.re.test(txt); }) : [];
+      const tips = beginner ? App.COOKING_TIPS.filter(function (t) {
+        if (shownTips.indexOf(t) !== -1 || !t.re.test(txt)) return false;
+        shownTips.push(t); return true;
+      }) : [];
       return '<li>' + esc(txt) + tips.map(function (t) { return '<div class="tip">💡 ' + esc(t.tip) + '</div>'; }).join('') + '</li>';
     }).join('');
     let statHtml = '';
@@ -884,7 +889,7 @@
       '<div class="row wrap"><button class="btn" id="st-export">Mentés fájlba</button>' +
       '<label class="btn">Visszatöltés fájlból<input type="file" id="st-import" accept="application/json" hidden></label>' +
       '<button class="btn danger" id="st-reset">Minden törlése</button></div></div>' +
-      '<p class="small muted" style="text-align:center">Hűtő app · V3.1 · ' + App.RECIPES.length + ' recept, ' + App.INGREDIENTS.length + ' alapanyag</p>';
+      '<p class="small muted" style="text-align:center">Hűtő app · V3.2 · ' + App.RECIPES.length + ' recept, ' + App.INGREDIENTS.length + ' alapanyag</p>';
 
     document.getElementById('st-profile').onclick = function () { onboarding(0); };
     view.querySelectorAll('[data-staple]').forEach(function (cb) {
