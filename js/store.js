@@ -28,7 +28,10 @@ window.App = window.App || {};
       plan: null,    // { createdAt, slots: [{ date, recipeId, servings, leftoverOf }] }
       planSettings: { days: 7, people: 2, budget: 0, leftovers: true, quick: false, goal: 'mind' },
       // V4.2: Fűszereim ({ id: true }); null = még nem nyitotta meg
-      spices: null
+      spices: null,
+      // V5.1: mit mutatott már a Ma oldal ({ id: { d: utolsó nap, n: hányszor } }) és a választott alkalom
+      seen: {},
+      todayPrefs: { filter: 'mind', occasion: 'csaladi' }
     };
   }
 
@@ -285,6 +288,16 @@ window.App = window.App || {};
       });
       return out;
     },
+
+    // V5.1: a Ma oldalon megmutatott étel naplózása (naponta egyszer számít)
+    markSeen: function (id) {
+      const d = isoDate(new Date());
+      const x = state.seen[id] || (state.seen[id] = { d: null, n: 0 });
+      if (x.d === d) return;
+      x.d = d; x.n = Math.min((x.n || 0) + 1, 50);
+      persist();
+    },
+    setTodayPrefs: function (p) { state.todayPrefs = Object.assign({}, state.todayPrefs, p); persist(); },
 
     setStaple: function (key, on) { state.staples[key] = !!on; persist(); },
     // Fűszereim: a bepipált fűszer a hozzá tartozó alapanyagot is „mindig van otthon”-ná teszi
