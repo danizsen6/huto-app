@@ -692,7 +692,9 @@
     const stat = S.recipeStats()[r.id];
     const beginner = st.profile.skill === 'kezdo';
     // adagszám: receptenként megjegyezzük, amíg az app nyitva van
-    const srv = ui.servings[r.id] || App.defaultServings(r, { forOthers: ui.forOthers, guests: ui.guests });
+    const srv0 = ui.servings[r.id] || App.defaultServings(r, { forOthers: ui.forOthers, guests: ui.guests });
+    // az adagállító és a hozzávalólista: −/+ nyomásra csak ez a blokk cserélődik (nem villan a recept)
+    function ingsBlock(srv) {
     const factor = srv / r.servings;
     const ings = r.ing.map(function (i) {
       const ok = !!have[i.k];
@@ -703,6 +705,23 @@
         (i.opt ? ' <span class="small muted">(elhagyható)</span>' : '') + (unsure ? ' <span class="badge soon">megvan még?</span>' : '') +
         '</span><span class="small muted">' + esc(App.scaleAmount(i.a, factor)) + '</span></li>';
     }).join('');
+    return '<div class="row srv" style="gap:8px;align-items:center;margin:4px 0 6px">' +
+      '<span class="grow"><b>Adag</b>' + (srv !== r.servings ? ' <span class="small muted">(az eredeti recept ' + r.servings + ' adagos)</span>' : '') + '</span>' +
+      '<button class="btn" id="srv-minus" aria-label="Kevesebb adag" style="padding:4px 14px"' + (srv <= 1 ? ' disabled' : '') + '>−</button>' +
+      '<b id="srv-n" style="min-width:52px;text-align:center">' + srv + ' fő</b>' +
+      '<button class="btn" id="srv-plus" aria-label="Több adag" style="padding:4px 14px"' + (srv >= 30 ? ' disabled' : '') + '>+</button></div>' +
+      (srv !== r.servings ? '<p class="small muted" style="margin:0 0 8px">A hozzávalókat ' + srv + ' főre számoltam át. A lépésekben szereplő mennyiségek az eredeti ' + r.servings + ' adagra vonatkoznak, a főzési idő nagyjából ugyanannyi.</p>' : '') +
+      '<ul class="ing-list">' + ings + '</ul>';
+    }
+    function bindServings(srv) {
+      function set(n) {
+        ui.servings[r.id] = n;
+        document.getElementById('rv-ings').innerHTML = ingsBlock(n);
+        bindServings(n);
+      }
+      document.getElementById('srv-minus').onclick = function () { set(Math.max(1, srv - 1)); };
+      document.getElementById('srv-plus').onclick = function () { set(Math.min(30, srv + 1)); };
+    }
     // egy magyarázat receptenként csak egyszer jelenjen meg (az első lépésnél, ahol előkerül)
     const shownTips = [];
     const steps = r.steps.map(function (txt) {
@@ -718,12 +737,6 @@
         (stat.daysAgo === 0 ? 'ma' : stat.daysAgo + ' napja') + (stat.lastRating ? ' · ' + RATINGS[stat.lastRating].icon + ' ' + RATINGS[stat.lastRating].text : '') + '</div>' +
         stat.notes.slice(-3).map(function (n) { return '<div class="small muted">„' + esc(n.note) + '” <span>(' + esc(n.date) + ')</span></div>'; }).join('') + '</div>';
     }
-    const scale = '<div class="row srv" style="gap:8px;align-items:center;margin:4px 0 6px">' +
-      '<span class="grow"><b>Adag</b>' + (srv !== r.servings ? ' <span class="small muted">(az eredeti recept ' + r.servings + ' adagos)</span>' : '') + '</span>' +
-      '<button class="btn" id="srv-minus" aria-label="Kevesebb adag" style="padding:4px 14px"' + (srv <= 1 ? ' disabled' : '') + '>−</button>' +
-      '<b id="srv-n" style="min-width:52px;text-align:center">' + srv + ' fő</b>' +
-      '<button class="btn" id="srv-plus" aria-label="Több adag" style="padding:4px 14px"' + (srv >= 30 ? ' disabled' : '') + '>+</button></div>' +
-      (srv !== r.servings ? '<p class="small muted" style="margin:0 0 8px">A hozzávalókat ' + srv + ' főre számoltam át. A lépésekben szereplő mennyiségek az eredeti ' + r.servings + ' adagra vonatkoznak, a főzési idő nagyjából ugyanannyi.</p>' : '');
     const cu = cuisineOf(r.cuisine);
     const needed = r.ing.filter(function (i) { return !i.opt; });
     const haveN = needed.filter(function (i) { return have[i.k]; }).length;
@@ -734,7 +747,7 @@
       '<div class="rv-have"><div class="bar"><i style="width:' + Math.round(haveN / Math.max(1, needed.length) * 100) + '%"></i></div><span class="small"><b>' + haveN + '/' + needed.length + '</b> alapanyag megvan</span></div>' +
       statHtml +
       (allow.warnings.length ? '<p class="small" style="color:var(--warn)">⚠️ ' + esc(allow.warnings.join(' · ')) + '</p>' : '') +
-      '<h3>Hozzávalók</h3>' + scale + '<ul class="ing-list">' + ings + '</ul>' +
+      '<h3>Hozzávalók</h3><div id="rv-ings">' + ingsBlock(srv0) + '</div>' +
       (s.missing.length ? '<p class="small">🛒 Vásárolni kell: <b>' + s.missing.map(ingName).map(esc).join(', ') + '</b></p>' : '') +
       '<h3>Elkészítés</h3><ol class="steps">' + steps + '</ol>' +
       (r.src ? '<p class="small"><a href="' + esc(r.src) + '" target="_blank" rel="noopener">❤️ Az eredeti recept anya blogján ↗</a></p>' : '') +
@@ -745,8 +758,7 @@
       '<div class="row" style="margin-top:8px"><button class="btn" id="rv-close">Bezár</button><span class="grow"></span>' +
       '<button class="btn primary" id="rv-cook">Ezt főzöm</button></div>', keepScroll);
     document.getElementById('rv-close').onclick = closeModal;
-    document.getElementById('srv-minus').onclick = function () { ui.servings[r.id] = Math.max(1, srv - 1); showRecipe(r.id, true); };
-    document.getElementById('srv-plus').onclick = function () { ui.servings[r.id] = Math.min(30, srv + 1); showRecipe(r.id, true); };
+    bindServings(srv0);
     document.getElementById('rv-wish').onclick = function () {
       if (S.isWished(r.id)) {
         S.get().wishlist.filter(function (w) { return w.recipeId === r.id; }).forEach(function (w) { S.removeWish(w.id); });
