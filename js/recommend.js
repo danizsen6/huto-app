@@ -64,6 +64,54 @@ window.App = window.App || {};
 
   App.isHard = function (recipe) { return (App.HARD_RECIPES || []).indexOf(recipe.id) !== -1; };
 
+  // ---------- Adagszám (V3.4) ----------
+  // Alapértelmezett adag: 2 fő; a Radnóti (nagy adagos) recepteknél a recept saját adagja;
+  // „Másnak főzök” módban a megadott létszám.
+  App.defaultServings = function (recipe, opts) {
+    opts = opts || {};
+    if (opts.forOthers && opts.guests) return opts.guests;
+    return recipe.cuisine === 'radnoti' ? recipe.servings : 2;
+  };
+
+  // Szöveges mennyiség átszámolása: '20 dkg' ×1,5 → '30 dkg', '½ fej' ×4 → '2 fej', '1–2 db' ×2 → '2–4 db'.
+  // Szám nélküli szöveg ('ízlés szerint', 'csipet') változatlan marad.
+  const FRAC = { '½': 0.5, '¼': 0.25, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3 };
+  const NUM = '(\\d+(?:[.,]\\d+)?|[½¼¾⅓⅔])';
+  const AMOUNT_RE = new RegExp(NUM + '(?:\\s*[–-]\\s*' + NUM + ')?(\\s*)([a-zA-Záéíóöőúüű°%]*)', 'g');
+  function toNum(t) { return FRAC[t] !== undefined ? FRAC[t] : parseFloat(t.replace(',', '.')); }
+  function fmtNum(v, unit) {
+    let x;
+    if (v < 1 && !/^(kg|l)$/.test(unit)) {
+      x = Math.max(0.25, Math.round(v * 4) / 4);
+      if (x < 1) return { 0.25: '¼', 0.5: '½', 0.75: '¾' }[x];
+    } else if (/^(kg|l)$/.test(unit) && v < 10) x = Math.round(v * 10) / 10;
+    else if (v >= 2 && /^(db|gerezd|szelet|doboz|üveg|csomag|egész|zsemle|babérlevél)$/.test(unit)) x = Math.round(v); // darabos: 3,5 gerezd → 4
+    else if (v < 10) x = Math.round(v * 2) / 2;
+    else if (v < 50 || !/^(dkg|g|ml)$/.test(unit)) x = Math.round(v);
+    else x = Math.round(v / 5) * 5;
+    return String(x).replace('.', ',');
+  }
+  // nagyobb mértékegységre váltás, ha olvashatóbb (200 dkg → 2 kg, 15 dl → 1,5 l)
+  function bigger(v, unit) {
+    if (unit === 'dkg' && v >= 100) return [v / 100, 'kg'];
+    if (unit === 'g' && v >= 1000) return [v / 1000, 'kg'];
+    if (unit === 'dl' && v >= 10) return [v / 10, 'l'];
+    if (unit === 'ml' && v >= 1000) return [v / 1000, 'l'];
+    if (unit === 'kg' && v < 1) return [v * 100, 'dkg'];
+    if (unit === 'l' && v < 1) return [v * 10, 'dl'];
+    return [v, unit];
+  }
+  App.scaleAmount = function (text, factor) {
+    if (!text || !factor || Math.abs(factor - 1) < 1e-9) return text;
+    return String(text).replace(AMOUNT_RE, function (m, a, b, sp, unit) {
+      if (unit === '%' || unit[0] === '°') return m; // százalék, hőfok: nem mennyiség
+      let lo = toNum(a) * factor, hi = b ? toNum(b) * factor : null;
+      let u = unit;
+      if (hi === null) { const c = bigger(lo, unit); lo = c[0]; u = c[1]; }
+      return fmtNum(lo, u) + (hi !== null ? '–' + fmtNum(hi, u) : '') + sp + u;
+    });
+  };
+
   // opts: { meal, maxMissing, maxTime, urgentFirst, profile, forOthers }
   App.recommend = function (have, daysLeftFn, opts) {
     opts = opts || {};

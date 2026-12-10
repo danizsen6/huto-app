@@ -17,6 +17,7 @@
     todayQuick: false,
     forOthers: false,
     guests: 4,
+    servings: {}, // receptenként választott adagszám (V3.4)
     todaySeed: 0,
     receipt: null // { store, text, lines }
   };
@@ -148,7 +149,7 @@
         return '<option value="' + n + '"' + (ui.guests === n ? ' selected' : '') + '>' + n + ' főre</option>';
       }).join('') + '</select>' : '') +
       '</div>';
-    if (ui.forOthers) html += '<p class="small muted" style="margin:-4px 0 12px">Másnak főzésnél nem számít, mit nem szeretsz, az allergiák viszont igen. Bevált, jól értékelt ételeket hozok előre.</p>';
+    if (ui.forOthers) html += '<p class="small muted" style="margin:-4px 0 12px">Másnak főzésnél nem számít, mit nem szeretsz, az allergiák viszont igen. Bevált, jól értékelt ételeket hozok előre, és a receptek ennyi főre nyílnak meg.</p>';
 
     if (!hasFridge) {
       view.innerHTML = html + '<div class="empty"><div class="big">🍽️</div><p>Ha tudom, mi van otthon, megmondom, mit egyél ma.</p>' +
@@ -214,8 +215,8 @@
 
   function bindToday() {
     const q = document.getElementById('t-quick'); if (q) q.onclick = function () { ui.todayQuick = !ui.todayQuick; render(); };
-    const o = document.getElementById('t-others'); if (o) o.onclick = function () { ui.forOthers = !ui.forOthers; render(); };
-    const g = document.getElementById('t-guests'); if (g) g.onchange = function () { ui.guests = parseInt(g.value, 10); };
+    const o = document.getElementById('t-others'); if (o) o.onclick = function () { ui.forOthers = !ui.forOthers; ui.servings = {}; render(); };
+    const g = document.getElementById('t-guests'); if (g) g.onchange = function () { ui.guests = parseInt(g.value, 10); ui.servings = {}; };
     const rr = document.getElementById('t-reroll'); if (rr) rr.onclick = function () { ui.todaySeed++; render(); };
     view.querySelectorAll('.recipe').forEach(function (c) { c.onclick = function () { showRecipe(c.getAttribute('data-id')); }; });
   }
@@ -668,6 +669,9 @@
     const allow = App.recipeAllowed(r, st.profile, { forOthers: ui.forOthers });
     const stat = S.recipeStats()[r.id];
     const beginner = st.profile.skill === 'kezdo';
+    // adagszám: receptenként megjegyezzük, amíg az app nyitva van
+    const srv = ui.servings[r.id] || App.defaultServings(r, { forOthers: ui.forOthers, guests: ui.guests });
+    const factor = srv / r.servings;
     const ings = r.ing.map(function (i) {
       const ok = !!have[i.k];
       const cls = ok ? 'ok' : (i.opt ? 'opt' : 'no');
@@ -675,7 +679,7 @@
       const unsure = it && S.certainty(it) === 'bizonytalan';
       return '<li><span class="' + cls + '">' + (ok ? '✓' : (i.opt ? '○' : '✗')) + '</span><span class="grow">' + esc(ingName(i.k)) +
         (i.opt ? ' <span class="small muted">(elhagyható)</span>' : '') + (unsure ? ' <span class="badge soon">megvan még?</span>' : '') +
-        '</span><span class="small muted">' + esc(i.a) + '</span></li>';
+        '</span><span class="small muted">' + esc(App.scaleAmount(i.a, factor)) + '</span></li>';
     }).join('');
     // egy magyarázat receptenként csak egyszer jelenjen meg (az első lépésnél, ahol előkerül)
     const shownTips = [];
@@ -692,8 +696,12 @@
         (stat.daysAgo === 0 ? 'ma' : stat.daysAgo + ' napja') + (stat.lastRating ? ' · ' + RATINGS[stat.lastRating].icon + ' ' + RATINGS[stat.lastRating].text : '') + '</div>' +
         stat.notes.slice(-3).map(function (n) { return '<div class="small muted">„' + esc(n.note) + '” <span>(' + esc(n.date) + ')</span></div>'; }).join('') + '</div>';
     }
-    const scale = ui.forOthers && ui.guests !== r.servings
-      ? '<p class="small" style="color:var(--accent)">👥 ' + ui.guests + ' főre: a mennyiségeket szorozd ' + (Math.round(ui.guests / r.servings * 10) / 10).toString().replace('.', ',') + '-del.</p>' : '';
+    const scale = '<div class="row srv" style="gap:8px;align-items:center;margin:4px 0 6px">' +
+      '<span class="grow"><b>Adag</b>' + (srv !== r.servings ? ' <span class="small muted">(az eredeti recept ' + r.servings + ' adagos)</span>' : '') + '</span>' +
+      '<button class="btn" id="srv-minus" aria-label="Kevesebb adag" style="padding:4px 14px"' + (srv <= 1 ? ' disabled' : '') + '>−</button>' +
+      '<b id="srv-n" style="min-width:52px;text-align:center">' + srv + ' fő</b>' +
+      '<button class="btn" id="srv-plus" aria-label="Több adag" style="padding:4px 14px"' + (srv >= 30 ? ' disabled' : '') + '>+</button></div>' +
+      (srv !== r.servings ? '<p class="small muted" style="margin:0 0 8px">A hozzávalókat ' + srv + ' főre számoltam át. A lépésekben szereplő mennyiségek az eredeti ' + r.servings + ' adagra vonatkoznak, a főzési idő nagyjából ugyanannyi.</p>' : '');
     const cu = cuisineOf(r.cuisine);
     const needed = r.ing.filter(function (i) { return !i.opt; });
     const haveN = needed.filter(function (i) { return have[i.k]; }).length;
@@ -701,9 +709,9 @@
       '<div class="meta small muted">' + metaHtml(r) + (App.isHard(r) ? '<span class="badge">haladó</span>' : '') + '</div></div></div>' +
       (r.desc ? '<p style="margin:0 0 10px">' + esc(r.desc) + '</p>' : '') +
       '<div class="rv-have"><div class="bar"><i style="width:' + Math.round(haveN / Math.max(1, needed.length) * 100) + '%"></i></div><span class="small"><b>' + haveN + '/' + needed.length + '</b> alapanyag megvan</span></div>' +
-      scale + statHtml +
+      statHtml +
       (allow.warnings.length ? '<p class="small" style="color:var(--warn)">⚠️ ' + esc(allow.warnings.join(' · ')) + '</p>' : '') +
-      '<h3>Hozzávalók</h3><ul class="ing-list">' + ings + '</ul>' +
+      '<h3>Hozzávalók</h3>' + scale + '<ul class="ing-list">' + ings + '</ul>' +
       (s.missing.length ? '<p class="small">🛒 Vásárolni kell: <b>' + s.missing.map(ingName).map(esc).join(', ') + '</b></p>' : '') +
       '<h3>Elkészítés</h3><ol class="steps">' + steps + '</ol>' +
       '<div class="rv-actions">' +
@@ -713,6 +721,8 @@
       '<div class="row" style="margin-top:8px"><button class="btn" id="rv-close">Bezár</button><span class="grow"></span>' +
       '<button class="btn primary" id="rv-cook">Ezt főzöm</button></div>', keepScroll);
     document.getElementById('rv-close').onclick = closeModal;
+    document.getElementById('srv-minus').onclick = function () { ui.servings[r.id] = Math.max(1, srv - 1); showRecipe(r.id, true); };
+    document.getElementById('srv-plus').onclick = function () { ui.servings[r.id] = Math.min(30, srv + 1); showRecipe(r.id, true); };
     document.getElementById('rv-wish').onclick = function () {
       if (S.isWished(r.id)) {
         S.get().wishlist.filter(function (w) { return w.recipeId === r.id; }).forEach(function (w) { S.removeWish(w.id); });
