@@ -365,3 +365,7 @@ dialog .chip { background: var(--surface-2); border-color: var(--line); }
 dialog .chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 dialog .card { background: var(--surface-2); }
 dialog .toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
+/* megnyitott recept: nagy fotó felül (ha van), ilyenkor a kis rajzolt tányér eltűnik */
+.rv-photo { display: block; width: calc(100% + 36px); margin: -18px -18px 14px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 28px 28px 0 0; background: var(--surface-2); }
+#modal-body.has-photo .rv-hero .plate { display: none; }
+#modal-body:focus { outline: none; }

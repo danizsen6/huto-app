@@ -43,11 +43,15 @@
       const dx = a === 1 ? -d[0] + 100 : d[0];
       return '<circle cx="' + dx + '" cy="' + d[1] + '" r="' + d[2] + '" fill="' + [t1, t2, t3, t1][i] + '"/>';
     }).join('');
-    // ha van fotó (img/recipes/<id>.jpg), az kerül a rajz fölé; ha nincs, a rajzolt tányér marad
+    // listákban mindig a rajzolt tányér; a fotó csak a megnyitott receptnél, nagyban látszik (recipePhoto)
     return '<span class="plate" style="width:' + size + 'px;height:' + size + 'px" aria-hidden="true">' +
       '<svg width="' + size + '" height="' + size + '" viewBox="0 0 100 100">' +
-      '<circle cx="50" cy="50" r="48" fill="#fff" opacity=".9"/><circle cx="50" cy="50" r="38" fill="' + base + '"/>' + dots + '</svg>' +
-      (r.id ? '<img src="img/recipes/' + r.id + '.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : '') + '</span>';
+      '<circle cx="50" cy="50" r="48" fill="#fff" opacity=".9"/><circle cx="50" cy="50" r="38" fill="' + base + '"/>' + dots + '</svg></span>';
+  }
+  function recipePhoto(r) {
+    // ha nincs fotó a receptnél, eltűnik, és marad a rajzolt tányér a fejlécben
+    return '<img class="rv-photo" src="img/recipes/' + r.id + '.jpg" alt="' + esc(r.name) + '" decoding="async"' +
+      ' onload="this.parentNode.classList.add(\'has-photo\')" onerror="this.remove()">';
   }
   const ICON = {
     edit: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
@@ -70,10 +74,17 @@
   }
 
   // A modal lépésről lépésre újra is nyílhat (pl. bevezető lépései): ilyenkor csak a tartalom cserélődik
-  function openModal(html) {
+  function openModal(html, keepScroll) {
+    const prev = modalBody.scrollTop;
+    modalBody.classList.remove('has-photo');
     modalBody.innerHTML = html;
     if (!modal.open) modal.showModal();
-    modal.scrollTop = 0; modalBody.scrollTop = 0;
+    // a dialógus magától az első gombra ugrana (ami a recept alján van): a tetejére fókuszálunk
+    modalBody.setAttribute('tabindex', '-1');
+    modalBody.focus({ preventScroll: true });
+    const top = keepScroll ? prev : 0;
+    modal.scrollTop = 0; modalBody.scrollTop = top;
+    requestAnimationFrame(function () { modalBody.scrollTop = top; });
   }
   function closeModal() { if (modal.open) modal.close(); }
   modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
@@ -649,7 +660,7 @@
 
 
   // ---------- Recept részletei ----------
-  function showRecipe(id) {
+  function showRecipe(id, keepScroll) {
     const st = S.get();
     const r = App.RECIPES.find(function (x) { return x.id === id; });
     const have = S.haveKeys();
@@ -686,7 +697,7 @@
     const cu = cuisineOf(r.cuisine);
     const needed = r.ing.filter(function (i) { return !i.opt; });
     const haveN = needed.filter(function (i) { return have[i.k]; }).length;
-    openModal('<div class="rv-hero">' + plate(r, 112) + '<div class="rv-head"><div class="kicker">' + cu.icon + ' ' + esc(cu.name) + '</div><h2>' + esc(r.name) + '</h2>' +
+    openModal(recipePhoto(r) + '<div class="rv-hero">' + plate(r, 112) + '<div class="rv-head"><div class="kicker">' + cu.icon + ' ' + esc(cu.name) + '</div><h2>' + esc(r.name) + '</h2>' +
       '<div class="meta small muted">' + metaHtml(r) + (App.isHard(r) ? '<span class="badge">haladó</span>' : '') + '</div></div></div>' +
       (r.desc ? '<p style="margin:0 0 10px">' + esc(r.desc) + '</p>' : '') +
       '<div class="rv-have"><div class="bar"><i style="width:' + Math.round(haveN / Math.max(1, needed.length) * 100) + '%"></i></div><span class="small"><b>' + haveN + '/' + needed.length + '</b> alapanyag megvan</span></div>' +
@@ -700,14 +711,14 @@
       (s.missing.length ? '<button class="btn" id="rv-list">🛒 Listára</button>' : '') +
       '<button class="btn" id="rv-ask">💬 Kérdezek</button></div>' +
       '<div class="row" style="margin-top:8px"><button class="btn" id="rv-close">Bezár</button><span class="grow"></span>' +
-      '<button class="btn primary" id="rv-cook">Ezt főzöm</button></div>');
+      '<button class="btn primary" id="rv-cook">Ezt főzöm</button></div>', keepScroll);
     document.getElementById('rv-close').onclick = closeModal;
     document.getElementById('rv-wish').onclick = function () {
       if (S.isWished(r.id)) {
         S.get().wishlist.filter(function (w) { return w.recipeId === r.id; }).forEach(function (w) { S.removeWish(w.id); });
         toast('Levéve a kívánságlistáról');
       } else { S.addWish({ recipeId: r.id }); toast('Kívánságlistára téve'); }
-      showRecipe(r.id);
+      showRecipe(r.id, true);
     };
     const lb = document.getElementById('rv-list');
     if (lb) lb.onclick = function () {
@@ -961,7 +972,7 @@
       '<div class="row wrap"><button class="btn" id="st-export">Mentés fájlba</button>' +
       '<label class="btn">Visszatöltés fájlból<input type="file" id="st-import" accept="application/json" hidden></label>' +
       '<button class="btn danger" id="st-reset">Minden törlése</button></div></div>' +
-      '<p class="small muted" style="text-align:center">Hűtő app · V3.2 · ' + App.RECIPES.length + ' recept, ' + App.INGREDIENTS.length + ' alapanyag</p>';
+      '<p class="small muted" style="text-align:center">Hűtő app · V3.3 · ' + App.RECIPES.length + ' recept, ' + App.INGREDIENTS.length + ' alapanyag</p>';
 
     document.getElementById('st-profile').onclick = function () { onboarding(0); };
     view.querySelectorAll('[data-staple]').forEach(function (cb) {
