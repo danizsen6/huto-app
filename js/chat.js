@@ -275,7 +275,7 @@ window.App = window.App || {};
     return {
       text: intro + '\n' + page.map(reasonLine).join('\n') + (more ? '\n(Írd, hogy „mást”, és mutatok még.)' : ''),
       recipes: page.map(function (x) { return x.recipe.id; }),
-      pool: list.map(function (x) { return x.recipe.id; }), shown: offset + page.length, poolIntro: intro
+      pool: list.map(function (x) { return x.recipe.id; }), shown: offset + page.length, poolIntro: intro, query: suggestionReply.query
     };
   }
 
@@ -416,7 +416,9 @@ window.App = window.App || {};
 
   App.chatReply = function (input, ctx) {
     ctx = ctx || {};
-    const raw = String(input || '').trim();
+    let raw = String(input || '').trim();
+    // V7.2: a gyors finomítás (pl. „Valami gyorsat”, „Vega”) az előző kérdést szűkíti (olasz → gyors olasz)
+    if (ctx.last && ctx.last.query && /^(valami )?(gyorsat|gyorsabbat|gyorsabb|olcsobbat|olcsobb|olcsot|vega|vegat|vegetarianus|husosat|husos)\??$/.test(N(raw))) raw = ctx.last.query + ' ' + raw;
     const t = N(raw);
     if (!t) return { text: 'Írj valamit, például: „ezt akarom főzni: lecsó”.' };
     if (!ctx.today) ctx.today = App.store ? App.store.isoDate(new Date()) : new Date().toISOString().slice(0, 10);
@@ -579,7 +581,9 @@ window.App = window.App || {};
         return { recipe: r, missing: s.missing, urgent: s.urgent, cost: App.recipeCost(r, 2, { prices: ctx.prices }) };
       });
       if (ctx.last.shown >= list.length) return { text: 'Több találatom nincs erre. Próbáld más szavakkal, vagy kevesebb feltétellel.' };
-      return suggestionReply(list, 'Még ezek jöhetnek szóba:', ctx.last.shown);
+      suggestionReply.query = ctx.last.query || null;
+      const more = suggestionReply(list, 'Még ezek jöhetnek szóba:', ctx.last.shown); suggestionReply.query = null;
+      return more;
     }
 
     // 10) fogások, "hogyan", "mi az a"
@@ -648,9 +652,11 @@ window.App = window.App || {};
       if (list.length) {
         let intro = groups.length || anyFilter(f) ? 'Ezeket ajánlom (' + desc + '):' : 'A hűtőd alapján ezeket ajánlom:';
         // ha a heti tervben van mai étel, azt is megemlítjük
-        const todaySlot = !groups.length && ctx.plan && ctx.plan.slots ? ctx.plan.slots.find(function (s) { return s.date === ctx.today && s.recipeId; }) : null;
+        const todaySlot = !groups.length && !anyFilter(f) && !ctx.planSaid && ctx.plan && ctx.plan.slots ? ctx.plan.slots.find(function (s) { return s.date === ctx.today && s.recipeId; }) : null;
         if (todaySlot && byId(todaySlot.recipeId)) intro = 'A heti tervedben ma ' + byId(todaySlot.recipeId).name + (todaySlot.leftoverOf ? ' (maradék)' : '') + ' van. Ha mást ennél:\n' + intro;
-        return suggestionReply(list, intro, 0);
+        suggestionReply.query = raw;
+        const out = suggestionReply(list, intro, 0); suggestionReply.query = null;
+        return out;
       }
       if (groups.length) return { text: 'Nincs olyan receptem, amiben ezek mind benne vannak (' + desc + '). Próbáld kevesebbel.' };
       return { text: 'Erre nem találtam receptet (' + desc + '). Próbáld kevesebb feltétellel.' };

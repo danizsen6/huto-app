@@ -357,7 +357,10 @@
         const on = (sess.timers || []).some(function (x) { return x.step === i && x.k === k && !x.done; });
         return '<button class="btn cm-tbtn' + (on ? ' on' : '') + '" data-ct="' + k + '">' + App.ico('timer', 17) + (on ? 'Fut: ' : 'Időzítő · ') + ctx.esc(fmtDur(t.sec)) + '</button>';
       }).join('');
+      // V7.2: a lépés műveletét mutató kis mozgó rajz (vágás, főzés, pirítás, sütés…)
+      const art = App.cookArt ? App.cookArt(r.steps[i], r) : null;
       return '<div class="cm-card' + (d > 0 ? ' in-r' : d < 0 ? ' in-l' : '') + '">' +
+        (art ? '<div class="cm-art" aria-hidden="true">' + art.svg + '<span class="ca-cap">' + art.name + '</span></div>' : '') +
         '<div class="cm-num">' + (i + 1) + '. lépés <span>/ ' + n + '</span></div>' +
         '<p class="cm-txt">' + a.html + '</p>' +
         (a.ings.length ? '<div class="cm-need"><div class="cm-lab">Kell hozzá</div><div class="cm-chips">' + a.ings.map(function (idx) { return ingChip(idx, have); }).join('') + '</div></div>' : '') +

@@ -62,6 +62,19 @@
     let step = 0;
     function progress(n) { bar.style.width = Math.round(n / STEPS * 100) + '%'; }
     function scroll() { log.scrollTop = log.scrollHeight; }
+    // V7.2: ha a válaszpanel (chipek, névmező) nő vagy a billentyűzet felnyílik, a beszélgetés alja látszódjon
+    if (window.ResizeObserver) new ResizeObserver(function () { scroll(); }).observe(log);
+    // iPhone: nyitott billentyűzetnél a párbeszéd a látható részre zsugorodik (különben üres sötét lap és lebegő mező látszik)
+    const vv = window.visualViewport;
+    function fitVV() {
+      if (!vv || !dlg.isConnected) return;
+      const kb = innerHeight - vv.height > 80;
+      dlg.classList.toggle('kbopen', kb);
+      dlg.style.height = kb ? vv.height + 'px' : '';
+      dlg.style.top = kb ? vv.offsetTop + 'px' : '';
+      if (kb) { window.scrollTo(0, 0); scroll(); }
+    }
+    if (vv) { vv.addEventListener('resize', fitVV); vv.addEventListener('scroll', fitVV); }
     function bot(html, cb) {
       const t = document.createElement('div'); t.className = 'onb-row'; t.innerHTML = '<span class="onb-av">' + App.ico('sparkle', 16) + '</span><div class="onb-msg typing"><i></i><i></i><i></i></div>';
       log.appendChild(t); scroll();
@@ -222,6 +235,7 @@
         S.setProfile({ name: draft.name, allergies: draft.allergies, dislikes: draft.dislikes, skill: draft.skill, people: draft.people, taste: taste, onboarded: true });
         if (S.setPlanSettings) S.setPlanSettings({ people: Math.min(6, draft.people || 2) });
       } else S.setProfile({ onboarded: true });
+      if (vv) { vv.removeEventListener('resize', fitVV); vv.removeEventListener('scroll', fitVV); }
       dlg.close(); dlg.remove();
       if (ctx.onDone) ctx.onDone();
       if (tour) setTimeout(function () { App.runTour(ctx); }, 250);
@@ -269,8 +283,9 @@
           const r = el.getBoundingClientRect(), pad = 6;
           hole.style.cssText = 'left:' + (r.left - pad) + 'px;top:' + (r.top - pad) + 'px;width:' + (r.width + pad * 2) + 'px;height:' + (r.height + pad * 2) + 'px';
           cut(r.left - pad, r.top - pad, r.width + pad * 2, r.height + pad * 2);
+          // V7.2: a buborék a kiemelt elem mellé kerül, de az oldal tetejét szabadon hagyja (látszódjon a valódi oldal)
           const below = r.top < innerHeight / 2;
-          tip.style.cssText = below ? 'top:' + (r.bottom + 14) + 'px' : 'bottom:' + (innerHeight - r.top + 14) + 'px';
+          tip.style.cssText = below ? 'top:' + (r.bottom + 12) + 'px' : 'bottom:' + (innerHeight - r.top + 12) + 'px';
         } else { hole.style.cssText = 'left:50%;top:50%;width:0;height:0'; tip.style.cssText = 'top:40%'; cut(0, 0, 0, 0); }
         tip.innerHTML = '<div class="tour-step small">' + (i + 1) + ' / ' + TOUR.length + '</div><b>' + esc(s.title) + '</b><p>' + esc(s.text) + '</p>' +
           '<div class="tour-dots">' + TOUR.map(function (_, k) { return '<i class="' + (k === i ? 'on' : '') + '"></i>'; }).join('') + '</div>' +

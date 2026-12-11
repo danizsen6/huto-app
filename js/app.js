@@ -1210,12 +1210,28 @@
   }
   // kivágás: a kiválasztott kontinens recept-országai köré, kb. 2,2 : 1 arányban
   const RMAP_A = 2.2;
+  // V7.2: a lenyitott térkép kitölti a képernyőt; kontinensnél és országnál a doboz arányához igazodva közelít rá
+  function rmapAspect() {
+    const el = document.getElementById('rmap-svg');
+    const w = el && el.clientWidth, h = el && el.clientHeight;
+    return w && h ? w / h : RMAP_A;
+  }
   function rmapBox() {
     const W = App.WORLD;
     if (!ui.rCont || !W.k[ui.rCont]) return [0, 6, 360, 360 / RMAP_A];
-    const b = W.k[ui.rCont].b;
-    let w = (b[2] - b[0]) * 1.18, h = (b[3] - b[1]) * 1.3;
-    if (w / h < RMAP_A) w = h * RMAP_A; else h = w / RMAP_A;
+    const A = rmapAspect();
+    const kb = W.k[ui.rCont].b;
+    let b = kb, padW = 1.12, padH = 1.12;
+    const c = ui.rCtry && W.c[ui.rCtry];
+    if (c && c.b) {
+      // ország: köré közelít, de a szomszédok is látszanak (legalább a kontinens ~40%-a)
+      const cw = Math.max(c.b[2] - c.b[0], 3), ch = Math.max(c.b[3] - c.b[1], 3);
+      const mw = Math.max(cw * 2.6, (kb[2] - kb[0]) * 0.4), mh = Math.max(ch * 2.6, (kb[3] - kb[1]) * 0.4);
+      const cx0 = (c.b[0] + c.b[2]) / 2, cy0 = (c.b[1] + c.b[3]) / 2;
+      b = [cx0 - mw / 2, cy0 - mh / 2, cx0 + mw / 2, cy0 + mh / 2]; padW = padH = 1;
+    }
+    let w = (b[2] - b[0]) * padW, h = (b[3] - b[1]) * padH;
+    if (w / h < A) w = h * A; else h = w / A;
     const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
     return [cx - w / 2, cy - h / 2, w, h];
   }
@@ -1249,8 +1265,9 @@
   function rmapChips(counts) {
     const W = App.WORLD;
     if (!ui.rCont) {
+      // V7.2: világnézetben nagy, könnyen eltalálható kontinens-csempék a térkép alatt
       return (App.CONTINENT_ORDER || Object.keys(W.k)).filter(function (k) { return W.k[k] && counts.cont[k]; }).map(function (k) {
-        return '<button class="chip" data-cont="' + k + '">' + ((App.CONTINENT_ICON || {})[k] || '') + ' ' + esc(W.k[k].n) + ' <span class="count">' + counts.cont[k] + '</span></button>';
+        return '<button class="rm-tile" data-cont="' + k + '"><span class="rm-ti">' + ((App.CONTINENT_ICON || {})[k] || '') + '</span><b>' + esc(W.k[k].n) + '</b><span class="count">' + counts.cont[k] + ' recept</span></button>';
       }).join('');
     }
     const codes = Object.keys(W.c).filter(function (c) { return W.c[c].k === ui.rCont && counts.ctry[c]; })
@@ -1268,11 +1285,18 @@
   function regionMapHtml(counts) {
     if (!App.WORLD || !App.WORLD.k || ui.recipeCuisine !== 'mind') return '';
     const open = ui.rMapOpen || ui.rCont || ui.rCtry;
-    const label = ui.rCtry ? ctryInfo(ui.rCtry).f + ' ' + esc(ctryInfo(ui.rCtry).n) : ui.rCont && App.WORLD.k[ui.rCont] ? esc(App.WORLD.k[ui.rCont].n) : 'az egész világ';
-    return '<details class="r-mapwrap" id="rmap-wrap"' + (open ? ' open' : '') + '><summary>' + App.ico('globe', 16) + '<span class="grow">Honnan? <b>' + label + '</b></span><span class="muted small">térkép</span></summary>' +
-      '<div class="card r-mapcard" id="rmap"><div class="r-maphead small" id="rmap-head">' + rmapTitle(counts) + '</div>' +
+    return '<details class="r-mapwrap" id="rmap-wrap"' + (open ? ' open' : '') + '><summary>' + App.ico('globe', 16) + '<span class="grow">Honnan? <b id="rmap-label">' + rmapLabel() + '</b></span><span class="muted small">térkép</span></summary>' +
+      '<div class="card r-mapcard ' + (ui.rCont ? 'rm-zoom' : 'rm-world') + '" id="rmap"><div class="r-maphead small" id="rmap-head">' + rmapTitle(counts) + '</div>' +
       '<div class="r-map"><svg id="rmap-svg" viewBox="' + rmapBox().map(function (v) { return v.toFixed(1); }).join(' ') + '" preserveAspectRatio="xMidYMid meet">' + rmapInner(counts) + '</svg></div>' +
-      '<div class="chips scroll r-mapchips" id="rmap-chips">' + rmapChips(counts) + '</div></div></details>';
+      '<div class="' + (ui.rCont ? 'chips scroll r-mapchips' : 'rm-tiles') + '" id="rmap-chips">' + rmapChips(counts) + '</div>' +
+      '<button class="btn primary block rm-cta" id="rmap-cta" type="button"' + (ui.rCont ? '' : ' hidden') + '>' + rmapCta(counts) + '</button></div></details>';
+  }
+  function rmapLabel() {
+    return ui.rCtry ? ctryInfo(ui.rCtry).f + ' ' + esc(ctryInfo(ui.rCtry).n) : ui.rCont && App.WORLD.k[ui.rCont] ? esc(App.WORLD.k[ui.rCont].n) : 'az egész világ';
+  }
+  function rmapCta(counts) {
+    const n = ui.rCtry ? counts.ctry[ui.rCtry] || 0 : ui.rCont ? counts.cont[ui.rCont] || 0 : counts.all;
+    return 'Mutasd a ' + n + ' receptet ' + App.ico('chevDown', 16);
   }
   let rmapAnim = null;
   function animateRmap(svg, to, dur) {
@@ -1293,24 +1317,66 @@
     ui.rCont = cont || null; ui.rCtry = ctry || null;
     const wrap = document.getElementById('rmap');
     if (!wrap || ui.recipeView !== 'osszes') { render(); return; }
-    const counts = regionCounts(baseRecipeList().map(function (x) { return x.s.recipe; }));
+    const counts = regionCounts(baseRecipeList(true).map(function (x) { return x.s.recipe; }));
     const svg = document.getElementById('rmap-svg');
-    const to = rmapBox();
-    svg.innerHTML = rmapInner(counts);
-    document.getElementById('rmap-chips').innerHTML = rmapChips(counts);
+    wrap.classList.toggle('rm-zoom', !!ui.rCont); wrap.classList.toggle('rm-world', !ui.rCont);
+    const chips = document.getElementById('rmap-chips');
+    chips.className = ui.rCont ? 'chips scroll r-mapchips' : 'rm-tiles';
+    chips.innerHTML = rmapChips(counts);
+    const on = chips.querySelector('.chip.on');
+    if (on) chips.scrollLeft = on.offsetLeft - chips.offsetLeft - (chips.clientWidth - on.offsetWidth) / 2;
     document.getElementById('rmap-head').innerHTML = rmapTitle(counts);
+    const cta = document.getElementById('rmap-cta'); cta.hidden = !ui.rCont; cta.innerHTML = rmapCta(counts);
+    const lab = document.getElementById('rmap-label'); if (lab) lab.innerHTML = rmapLabel();
+    const to = rmapBox(); // a doboz új méretével (világ → kontinens: magasabb lesz)
+    svg.innerHTML = rmapInner(counts);
     animateRmap(svg, to, 650);
     const res = document.getElementById('r-results');
     if (res) { res.innerHTML = allRecipesHtml(S.haveKeys(), S.get().items.filter(function (it) { return it.key; }).length); bindRecipes(res); }
+    const dr = view.querySelector('.dish-rail-wrap');
+    if (dr) { const tmp = document.createElement('div'); tmp.innerHTML = dishRailHtml(); dr.replaceWith(tmp.firstChild); view.querySelectorAll('[data-dish]').forEach(function (b) { b.onclick = function () { const id = b.getAttribute('data-dish'); ui.recipeDish = ui.recipeDish === id && id !== 'mind' ? 'mind' : id; const y = scrollY; render(); scrollTo(0, y); }; }); }
+  }
+  // a lenyitott térkép a képernyő tetejére gördül, és kitölti azt (feljebb görgetve ott a többi szűrő)
+  function rmapToTop() {
+    const w = document.getElementById('rmap-wrap'); if (!w) return;
+    const top = document.querySelector('.topbar');
+    window.scrollTo({ top: w.getBoundingClientRect().top + scrollY - (top ? top.offsetHeight : 0) - 6, behavior: 'smooth' });
+  }
+  // koppintás a térképen: ha nem pont egy országra esik, a legközelebbi receptes ország (apró országokat se kelljen vakon keresni)
+  function rmapNearest(e, svg) {
+    const W = App.WORLD; if (!ui.rCont || !svg.getScreenCTM) return null;
+    const m = svg.getScreenCTM(); if (!m) return null;
+    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const p = pt.matrixTransform(m.inverse());
+    const box = svg.getAttribute('viewBox').split(' ').map(Number);
+    let best = null, bd = Infinity;
+    svg.querySelectorAll('.rc[data-ctry]').forEach(function (el) {
+      const c = W.c[el.getAttribute('data-ctry')]; if (!c) return;
+      const d = Math.hypot(c.c[0] - p.x, c.c[1] - p.y);
+      if (d < bd) { bd = d; best = el.getAttribute('data-ctry'); }
+    });
+    return bd < box[2] * 0.14 ? best : null;
   }
   function bindRegionMap() {
     const wrap = document.getElementById('rmap'); if (!wrap) return;
+    const svg = document.getElementById('rmap-svg');
+    if (ui.rCont) svg.setAttribute('viewBox', rmapBox().map(function (v) { return v.toFixed(2); }).join(' '));
     wrap.onclick = function (e) {
+      if (e.target.closest('#rmap-cta')) {
+        const res = document.getElementById('r-results'), top = document.querySelector('.topbar');
+        if (res) window.scrollTo({ top: res.getBoundingClientRect().top + scrollY - (top ? top.offsetHeight : 0) - 8, behavior: 'smooth' });
+        return;
+      }
+      let code = null;
       const c = e.target.closest('[data-ctry]');
-      if (c) { const code = c.getAttribute('data-ctry'); setRegion(ctryInfo(code).k, ui.rCtry === code ? null : code); return; }
+      if (c) code = c.getAttribute('data-ctry');
+      else if (e.target.closest('#rmap-svg') && !e.target.closest('[data-cont]')) code = rmapNearest(e, svg);
+      if (code) { setRegion(ctryInfo(code).k, ui.rCtry === code ? null : code); return; }
       const k = e.target.closest('[data-cont]');
       if (k && !(k.classList && k.classList.contains('empty'))) setRegion(k.getAttribute('data-cont') || null, null);
     };
+    const mw = document.getElementById('rmap-wrap');
+    if (mw) mw.addEventListener('toggle', function () { if (mw.open) { if (ui.rCont) svg.setAttribute('viewBox', rmapBox().map(function (v) { return v.toFixed(2); }).join(' ')); setTimeout(rmapToTop, 30); } });
   }
   function anyaIntro() {
     const n = App.RECIPES.filter(function (r) { return r.cuisine === 'anya'; }).length;
@@ -1467,32 +1533,13 @@
     if (ui.recipeView === 'osszes') {
       const anya = ui.recipeCuisine === 'anya';
       view.innerHTML = seg + cuisineChips() + (anya ? anyaIntro() + anyaCatChips() : '') +
-        '<input type="search" class="search" id="r-search" enterkeyhint="search" placeholder="' + (anya ? 'Keresés anya receptjei között' : 'Keresés (pl. curry, tészta, csirke, görög)') + '" value="' + esc(ui.recipeSearch || '') + '" style="margin-bottom:8px">' +
         mealChips(anya, true) + dishRailHtml() +
         regionMapHtml(regionCounts(baseRecipeList(true).map(function (x) { return x.s.recipe; }))) +
         '<div id="r-results">' + allRecipesHtml(have, fridgeCount) + '</div>';
       bindRegionMap();
       view.querySelectorAll('[data-acat]').forEach(function (b) { b.onclick = function () { ui.anyaCat = b.getAttribute('data-acat'); render(); }; });
       bindRecipes();
-      // gépeléskor csak a találatok cserélődnek: a mező (és a telefon billentyűzete) a helyén marad
-      const sb = document.getElementById('r-search');
-      sb.oninput = function () {
-        ui.recipeSearch = sb.value;
-        clearTimeout(sb._t);
-        sb._t = setTimeout(function () {
-          const res = document.getElementById('r-results'); if (!res) return;
-          res.innerHTML = allRecipesHtml(S.haveKeys(), fridgeCount);
-          bindRecipes(res);
-          const mc = document.getElementById('rmap');
-          if (mc) {
-            const counts = regionCounts(baseRecipeList(true).map(function (x) { return x.s.recipe; }));
-            document.getElementById('rmap-svg').innerHTML = rmapInner(counts);
-            document.getElementById('rmap-chips').innerHTML = rmapChips(counts);
-            document.getElementById('rmap-head').innerHTML = rmapTitle(counts);
-          }
-        }, 120);
-      };
-      sb.onkeydown = function (e) { if (e.key === 'Enter') sb.blur(); };
+      // V7.2: a kereső egyelőre kikerült (Daniel kérése); a térkép és a szűrők maradnak
       return;
     }
     let html = seg + cuisineChips() + regionMapHtml(regionCounts(App.RECIPES.filter(function (r) { return ui.recipeCuisine === 'mind' || r.cuisine === ui.recipeCuisine; }))) + mealChips() +
@@ -2315,7 +2362,8 @@
       items: st.items, shopping: st.shopping, plan: st.plan, planSettings: st.planSettings, prices: st.prices,
       stats: S.recipeStats(), today: S.isoDate(new Date()),
       wished: st.wishlist.reduce(function (m, w) { if (w.recipeId) m[w.recipeId] = true; return m; }, {}),
-      last: lastBot && lastBot.pool ? { pool: lastBot.pool, shown: lastBot.shown || 0 } : null
+      last: lastBot && lastBot.pool ? { pool: lastBot.pool, shown: lastBot.shown || 0, query: lastBot.query || null } : null,
+      planSaid: st.chat.some(function (m) { return m.from === 'bot' && /heti tervedben ma/.test(m.text || ''); })
     };
   }
   const SPARK = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z" opacity=".7"/></svg>';
@@ -2339,7 +2387,7 @@
       if (a.type === 'setplan') { S.setPlanSettings(a.settings); S.setPlan(a.slots); }
     });
     const botMsg = { from: 'bot', text: reply.text, recipes: reply.recipes || [],
-      pool: reply.pool ? reply.pool.slice(0, 40) : undefined, shown: reply.shown,
+      pool: reply.pool ? reply.pool.slice(0, 40) : undefined, shown: reply.shown, query: reply.query || undefined,
       offer: (reply.actions || []).filter(function (a) { return a.type === 'offer-list'; })[0] || null,
       planLink: (reply.actions || []).some(function (a) { return a.type === 'setplan'; }) || undefined,
       quick: reply.quick || undefined, facts: reply.facts || undefined,
@@ -2407,6 +2455,16 @@
     return '<button class="mrc" data-open="' + id + '">' + plate(r, 52) + '<span class="mrc-name">' + esc(r.name) + '</span>' +
       '<span class="mrc-meta">' + fmtTime(r.time) + ' · ' + (s.missing.length ? s.missing.length + ' hiányzik' : 'minden megvan') + '</span></button>';
   }
+  // V7.2: javaslat sorként – tányér, név, idő, ár, mi hiányzik
+  function chatRecipeRow(id) {
+    const r = App.RECIPES.find(function (x) { return x.id === id; });
+    if (!r) return '';
+    const s = App.scoreRecipe(r, S.haveKeys(), S.daysLeft);
+    const miss = s.missing.length ? '<span class="mr-miss">Hiányzik: ' + esc(s.missing.map(ingName).join(', ').toLowerCase()) + '</span>' : '<span class="mr-ok">Minden itthon van</span>';
+    return '<button class="mr" data-open="' + id + '">' + plate(r, 46) + '<span class="mr-body"><b class="mr-name">' + esc(r.name) + '</b>' +
+      '<span class="mr-meta">' + fmtTime(r.time) + ' · ~' + App.fmtFt(App.roundFt(costPerServing(r))) + '/adag</span>' + miss + '</span>' +
+      '<span class="mr-go" aria-hidden="true">›</span></button>';
+  }
   function linkify(t) {
     return esc(t).replace(/\n/g, '<br>').replace(/(https?:\/\/[^\s<]+)/g, function (u) {
       let host = u; try { host = new URL(u.replace(/&amp;/g, '&')).hostname.replace(/^www\./, ''); } catch (e) {}
@@ -2431,10 +2489,14 @@
       const last = i === msgs.length - 1;
       const anim = last && ui.chatFresh ? ' in' : '';
       if (m.from === 'me') { html += '<div class="msg me' + anim + '">' + linkify(m.text) + '</div>'; return; }
-      html += '<div class="bot-row' + anim + '"><span class="avatar">' + SPARK + '</span><div class="bot-col"><div class="msg bot">' + linkify(m.text) + '</div>';
+      // V7.2: javaslatlistánál a buborékban csak a bevezető áll, a receptek alatta, kártyalistában (nem kétszer)
+      const asList = m.pool && m.recipes && m.recipes.length;
+      const txt = asList ? String(m.text).split('\n').filter(function (l) { return !/^• |^\(Írd, hogy/.test(l); }).join('\n') : m.text;
+      html += '<div class="bot-row' + anim + '"><span class="avatar">' + SPARK + '</span><div class="bot-col"><div class="msg bot">' + linkify(txt) + '</div>';
       if (m.facts && m.facts.length) html += '<div class="ch-facts">' + m.facts.map(function (f) { return '<div class="rv-fact">' + App.ico(f.icon, 18) + '<b>' + esc(f.val) + '</b><span>' + esc(f.lab) + '</span></div>'; }).join('') + '</div>';
       if (m.timer) html += timerHtml(m, i);
-      if (m.recipes && m.recipes.length) html += '<div class="mrc-row">' + m.recipes.map(chatRecipeCard).join('') + '</div>';
+      if (asList || (m.recipes && m.recipes.length && m.recipes.length <= 2)) html += '<div class="mrl">' + m.recipes.map(chatRecipeRow).join('') + '</div>';
+      else if (m.recipes && m.recipes.length) html += '<div class="mrc-row">' + m.recipes.map(chatRecipeCard).join('') + '</div>';
       const acts = [];
       if (m.offer && !m.offerDone) acts.push('<button class="chip on" data-offer="' + i + '">' + App.ico('cart', 15) + ' Hiányzók listára</button>');
       if (m.planLink) acts.push('<button class="chip on" data-goplan="1">' + App.ico('calendar', 15) + ' Heti terv megnyitása</button>');
@@ -2442,12 +2504,12 @@
       html += '</div></div>';
     });
     if (ui.chatTyping) html += '<div class="bot-row in"><span class="avatar">' + SPARK + '</span><div class="msg bot typing"><i></i><i></i><i></i></div></div>';
-    html += '</div>';
-    // gyors válaszok az utolsó javaslatlista után
+    // V7.2: gyors válaszok a beszélgetésben, az utolsó válasz alatt (nem a beviteli mezőnél)
     const lastBot = msgs.length && msgs[msgs.length - 1].from === 'bot' ? msgs[msgs.length - 1] : null;
-    const quick = lastBot && lastBot.quick ? lastBot.quick : lastBot && lastBot.recipes && lastBot.recipes.length ? ['Mást', 'Valami gyorsat', 'Olcsóbbat', 'Vega'] : (msgs.length ? ['Mit főzzek ma?', 'Mi jár le?'] : []);
+    const quick = lastBot && lastBot.quick ? lastBot.quick : lastBot && lastBot.pool && lastBot.recipes && lastBot.recipes.length ? ['Mást', 'Valami gyorsat', 'Olcsóbbat', 'Vega'] : (msgs.length ? ['Mit főzzek ma?', 'Mi jár le?'] : []);
+    if (quick.length && !ui.chatTyping) html += '<div class="ch-quick' + (ui.chatFresh ? ' in' : '') + '">' + quick.map(function (q) { return '<button type="button" class="chip" data-say="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>';
+    html += '</div>';
     html += '<form id="ch-form" class="chat-input">' +
-      (quick.length && !ui.chatTyping ? '<div class="quick">' + quick.map(function (q) { return '<button type="button" class="chip" data-say="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>' : '') +
       '<div class="ci-row"><input type="text" id="ch-text" placeholder="Kérdezz bármit…" autocomplete="off" enterkeyhint="send">' +
       '<button class="send" type="submit" aria-label="Küldés" disabled>' + SEND + '</button></div></form>';
     view.innerHTML = html;
@@ -2723,6 +2785,8 @@
   function render() {
     if (!TITLES[ui.tab]) ui.tab = 'ma';
     titleEl.textContent = TITLES[ui.tab];
+    // V7.2: aloldalakon (Mi van itthon?, Blokk, Fűszereim, Statisztika, Profil) vissza gomb a fejlécben
+    document.getElementById('go-back').hidden = !(ui.tab in TAB_PARENT);
     const active = ui.tab in TAB_PARENT ? TAB_PARENT[ui.tab] : ui.tab;
     document.querySelectorAll('.tabbar button').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === active); });
     document.body.classList.toggle('chat-mode', ui.tab === 'chat');
@@ -2749,6 +2813,7 @@
       else { try { history.pushState({ tab: tab }, ''); } catch (e) {} }
     }
     const changed = tab !== ui.tab;
+    if (changed && !(ui.tab in TAB_PARENT)) ui.prevTab = ui.tab;
     ui.tab = tab;
     try { localStorage.setItem('hutoapp.tab', tab); } catch (e) {}
     render();
@@ -2769,6 +2834,8 @@
   });
   document.querySelectorAll('.tabbar button').forEach(function (b) { b.onclick = function () { go(b.getAttribute('data-tab')); }; });
   document.getElementById('go-settings').onclick = function () { go('beallitasok'); };
+
+  document.getElementById('go-back').onclick = function () { go(TAB_PARENT[ui.tab] || ui.prevTab || 'ma'); };
 
   // V6: meghívó link (…/?join=KÓD) → Fiók oldal, kitöltött kóddal
   (function handleJoin() {

@@ -21,6 +21,7 @@
   <script src="js/budget.js"></script>
 <script src="js/chat.js"></script>
 <script src="js/icons.js"></script>
+<script src="js/cookart.js"></script>
 <script src="js/cook.js"></script>
 <script>
   const out = document.getElementById('out');
@@ -283,6 +284,18 @@
   t('főzés: az időtartamot nem számolja át', an.plain.indexOf('3 percig') !== -1, an.plain);
   const covered = (function () { let all = 0, hit = 0; App.RECIPES.forEach(function (r) { const seen = {}; r.steps.forEach(function (s, i) { App.cookAnalyse(r, i, 1).ings.forEach(function (x) { seen[x] = 1; }); }); all += r.ing.length; hit += Object.keys(seen).length; }); return hit / all; })();
   t('főzés: a hozzávalók legalább 85%-a megtalálható a lépésekben', covered >= 0.85, Math.round(covered * 100) + '%');
+  // V7.2: folyamat-rajzok a lépés szövegéből
+  [['A hagymát apróra vágjuk.', 'vag'], ['Süsd 180 fokon 25 percig.', 'suto'], ['Forrald fel a vizet, és főzd puhára.', 'labas'],
+    ['Pirítsd meg olajon a hagymát.', 'serpenyo'], ['Keverd simára a tojással.', 'tal'], ['Reszeld rá a sajtot.', 'reszel'],
+    ['Nyújtsd ki a tésztát.', 'nyujt'], ['Hagyd pihenni 10 percig.', 'pihen'], ['Tálald friss petrezselyemmel.', 'talal'],
+    ['Vagy tejföllel, vagy joghurttal.', 'labas']].forEach(function (x) {
+    t('főzés rajz: „' + x[0] + '” → ' + x[1], App.cookArtFor(x[0], { meal: ['ebed'], ing: [], name: 'gulyás' }) === x[1], App.cookArtFor(x[0], null));
+  });
+  t('főzés rajz: minden recept minden lépéséhez van rajz', App.RECIPES.every(function (r) { return r.steps.every(function (s) { return App.COOK_SCENES.indexOf(App.cookArtFor(s, r)) !== -1; }); }));
+  // V7.2: a gyors finomítás az előző kérdést szűkíti
+  const olasz = App.chatReply('Milyen olasz kaják vannak?', { have: {}, daysLeft: function () { return null; } });
+  const gyors = App.chatReply('Valami gyorsat', { have: {}, daysLeft: function () { return null; }, last: { pool: olasz.pool, shown: 4, query: olasz.query } });
+  t('chat: „Valami gyorsat” az olasz kérdést szűkíti', /olasz/.test(gyors.text) && /gyors/.test(gyors.text), gyors.text.split('\n')[0]);
   const sum = document.createElement('h2');
   sum.textContent = fail ? (fail + ' hiba, ' + pass + ' sikeres') : ('Minden teszt sikeres (' + pass + ')');
   sum.className = fail ? 'fail' : 'ok';

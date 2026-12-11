@@ -1158,3 +1158,165 @@ dialog.onb.deckmode .onb-ans { flex: 1; display: flex; flex-direction: column; j
 }
 .cm-chip { display: inline-block; line-height: 1.4; }
 .cm-chip b { white-space: nowrap; margin-right: 6px; }
+
+/* ===== V7.2 – lejjebb az alsó menü, kompakt Ma, vissza gomb, szebb chat, nagy térkép ===== */
+/* alsó menü: közelebb a képernyő aljához, kicsit alacsonyabb; a tartalom ennyivel több helyet kap */
+.tabbar { bottom: calc(6px + env(safe-area-inset-bottom) * .4); height: 62px; }
+.tabbar button { min-height: 48px; }
+body { padding-bottom: calc(80px + env(safe-area-inset-bottom) * .4); }
+.toast, dialog .toast { bottom: calc(80px + env(safe-area-inset-bottom) * .4); }
+/* vissza gomb a fejlécben (aloldalakon) */
+.topbar .tb-back { flex: none; width: 40px; height: 40px; margin-right: 2px; }
+.topbar .tb-back[hidden] { display: none; }
+.topbar .tb-back svg { width: 20px; height: 20px; }
+
+/* Ma: a tányér a térkép jobb alsó sarkára ül, így a kártya egy képernyőre fér */
+.plan-today { padding: 10px 14px; margin-bottom: 10px; }
+.plan-today .plate, .plan-today svg.dish { width: 38px !important; height: 38px !important; }
+.t-stage.with-map .t-map { height: 104px; }
+.t-stage.with-map .t-body { padding-top: 12px; }
+.t-stage.with-map .t-plate { position: absolute; right: 14px; top: -54px; margin: 0; width: 78px; height: 78px; z-index: 2;
+  border-radius: 50%; background: var(--surface-solid); box-shadow: 0 8px 20px rgba(0,0,0,.25); }
+.t-stage.with-map .t-plate .plate, .t-stage.with-map .t-plate svg { width: 78px !important; height: 78px !important; }
+.t-stage.with-map .t-where, .t-stage.no-map.with-map .t-where { text-align: left; margin: 0 92px 2px 0; }
+.t-stage.with-map .t-head { margin-top: 2px; }
+.t-title { margin: 6px 0 2px; }
+.t-greet, .greet { margin-bottom: 8px; }
+
+/* ---------- Kérdezz ---------- */
+.chat { padding-bottom: calc(84px + env(safe-area-inset-bottom) * .2); gap: 10px; }
+.chat-input { bottom: calc(76px + env(safe-area-inset-bottom) * .4); padding: 6px; border-radius: 30px; }
+body.kb .chat-input { bottom: 8px; }
+.ci-row input { min-height: 44px; border: 0; background: transparent; padding-left: 14px; }
+.ci-row input:focus { outline: none; box-shadow: none; }
+.send { width: 44px; height: 44px; }
+.bot-row { align-items: flex-start; max-width: 100%; }
+.bot-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: 1; }
+.avatar { width: 28px; height: 28px; margin: 2px 0 0; }
+.avatar svg { width: 14px; height: 14px; }
+.msg { font-size: 15px; line-height: 1.5; font-weight: 500; }
+.msg.bot { max-width: 92%; align-self: flex-start; padding: 10px 14px; border-radius: 6px 20px 20px 20px; background: var(--surface); box-shadow: none; }
+.msg.me { max-width: 80%; padding: 9px 14px; border-radius: 20px 20px 6px 20px; box-shadow: 0 4px 12px rgba(31,111,209,.22); }
+.msg.bot b { font-weight: 700; }
+/* javaslatok: egymás alatti sorok tányérral, idővel, árral és a hiányzókkal */
+.mrl { display: flex; flex-direction: column; gap: 6px; max-width: 100%; }
+.mr { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 12px 8px 8px; border-radius: 18px; text-align: left; cursor: pointer;
+  font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  transition: transform .12s ease; animation: cmFade .35s ease both; }
+.mr:nth-child(2) { animation-delay: .05s; } .mr:nth-child(3) { animation-delay: .1s; } .mr:nth-child(4) { animation-delay: .15s; }
+.mr:active { transform: scale(.98); }
+.mr .plate, .mr svg.dish { flex: none; }
+.mr-body { display: flex; flex-direction: column; min-width: 0; flex: 1; gap: 1px; }
+.mr-name { font-size: 14.5px; line-height: 1.3; font-weight: 700; }
+.mr-meta { font-size: 12.5px; color: var(--muted); }
+.mr-miss { font-size: 12.5px; color: var(--warn); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mr-ok { font-size: 12.5px; color: var(--accent); font-weight: 600; }
+.mr-go { flex: none; color: var(--muted); font-size: 20px; }
+/* gyors válaszok a beszélgetésben */
+.ch-quick { display: flex; flex-wrap: wrap; gap: 6px; padding-left: 36px; }
+.ch-quick .chip { font-size: 13px; padding: 6px 12px; margin: 0; border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); color: var(--accent); }
+.ch-quick.in { animation: cmFade .4s ease .15s both; }
+.chat-top { margin-bottom: 0; }
+
+/* ---------- Receptek: nagy térkép ---------- */
+.r-mapwrap[open] .r-mapcard { display: flex; flex-direction: column; padding: 10px 10px 12px;
+  height: calc(100vh - 220px - env(safe-area-inset-top) - env(safe-area-inset-bottom) * .4);
+  height: calc(100dvh - 220px - env(safe-area-inset-top) - env(safe-area-inset-bottom) * .4); min-height: 380px; }
+.r-mapcard .r-map { flex: none; height: auto; aspect-ratio: 2.2 / 1; }
+.r-mapcard.rm-zoom .r-map { flex: 1 1 auto; aspect-ratio: auto; min-height: 0; }
+.rm-tiles { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; align-content: start; }
+.rm-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 14px; border-radius: 18px; cursor: pointer; text-align: left;
+  font: inherit; color: var(--text); background: var(--surface-2, var(--surface)); border: 1px solid var(--border); transition: transform .12s ease, border-color .15s; }
+.rm-tile:active { transform: scale(.97); border-color: var(--accent); }
+.rm-tile .rm-ti { color: var(--accent); display: flex; }
+.rm-tile b { font-size: 15px; }
+.rm-tile .count { font-size: 12.5px; color: var(--muted); }
+.r-mapcard.rm-zoom .r-mapchips { flex: none; margin: 8px 0 0; }
+.rm-cta { flex: none; margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.rm-cta[hidden] { display: none; }
+.r-map .rflag { font-weight: 800; }
+
+/* ---------- Bemutatkozás (onboarding) és app-bemutató ---------- */
+.onb-log { padding: 12px 16px 12px; }
+.onb-msg { border: 0; background: var(--surface); }
+.onb-av { width: 28px; height: 28px; }
+.onb-ans { background: var(--surface-solid); border-top: 1px solid var(--border); border-radius: 24px 24px 0 0;
+  padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 30px rgba(0,0,0,.14); animation: onbIn .3s ease; }
+.onb-ans:empty { border: 0; box-shadow: none; }
+.onb-chips { gap: 7px; max-height: 34vh; }
+.onb-chips .chip { font-size: 14px; padding: 7px 13px; margin: 0; }
+.onb-name input { min-height: 46px; border-radius: 999px; padding: 0 16px; }
+.onb-name .btn { min-height: 46px; }
+dialog.onb.kbopen .onb-top { padding-top: 10px; }
+dialog.onb.kbopen .onb-ans { padding-bottom: 10px; border-radius: 20px 20px 0 0; }
+dialog.onb.deckmode .onb-ans { background: none; border: 0; box-shadow: none; animation: none; }
+/* app-bemutató: halvány sötétítés, hogy a valódi oldal látszódjon; kompakt buborék */
+.tour-dim path { fill: rgba(10, 24, 44, .22); }
+.tour-hole { outline: 2px solid var(--accent); outline-offset: 2px; box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 25%, transparent); animation: tourPulse 1.6s ease-in-out infinite; }
+@keyframes tourPulse { 50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 10%, transparent); } }
+.tour-tip { padding: 13px 15px 10px; border-radius: 20px; border: 1px solid var(--border); box-shadow: 0 12px 32px rgba(0,0,0,.28); }
+.tour-tip b { font-size: 16px; }
+.tour-tip p { margin: 4px 0 8px; font-size: 14px; line-height: 1.4; }
+.tour-tip .btn { min-height: 38px; padding: 7px 16px; }
+@media (prefers-reduced-motion: reduce) { .tour-hole { animation: none; } .onb-ans { animation: none; } }
+
+/* ---------- Főzés mód: mozgó folyamat-rajzok (js/cookart.js) ---------- */
+.cm-art { position: relative; margin: -4px -4px 10px; height: 132px; border-radius: 22px; overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 100%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%); animation: cmFade .4s ease both; }
+.cm-art svg.ca { display: block; width: 100%; height: 100%; }
+.cm-art .ca-cap { position: absolute; left: 12px; top: 10px; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent);
+  background: var(--surface-solid); padding: 3px 9px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+.ca * { transform-box: view-box; }
+.ca-knife { transform-origin: 184px 55px; animation: caChop .9s cubic-bezier(.5,0,.3,1) infinite; }
+@keyframes caChop { 0%, 100% { transform: translateY(-14px) rotate(-6deg); } 45% { transform: translateY(14px) rotate(0); } 55% { transform: translateY(14px) rotate(0); } }
+.ca-slice { animation: caSlice 1.8s ease-out infinite; opacity: 0; }
+@keyframes caSlice { 0% { opacity: 0; transform: translateX(-10px); } 20% { opacity: 1; } 70% { opacity: 1; transform: translateX(10px) rotate(8deg); } 100% { opacity: 0; transform: translateX(16px) rotate(12deg); } }
+.ca-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: caFlame .5s ease-in-out infinite alternate; }
+@keyframes caFlame { from { transform: scaleY(.75) scaleX(1.05); opacity: .8; } to { transform: scaleY(1.15) scaleX(.92); opacity: 1; } }
+.ca-stir { transform-origin: 100px 56px; animation: caStir 2.2s ease-in-out infinite; }
+@keyframes caStir { 0%, 100% { transform: translate(-16px, 0) rotate(-14deg); } 25% { transform: translate(0, 3px) rotate(0); } 50% { transform: translate(16px, 0) rotate(14deg); } 75% { transform: translate(0, -2px) rotate(0); } }
+.ca-bub { transform-box: fill-box; transform-origin: center; animation: caBub 1.6s ease-in infinite; opacity: 0; }
+@keyframes caBub { 0% { transform: scale(.2); opacity: 0; } 30% { opacity: 1; } 80% { transform: scale(1.2); opacity: .9; } 100% { transform: scale(1.5); opacity: 0; } }
+.ca-steam path, .ca-heat path, .ca-sizzle path { animation: caSteam 2.4s ease-out infinite; opacity: 0; }
+@keyframes caSteam { 0% { transform: translateY(6px); opacity: 0; } 30% { opacity: .85; } 100% { transform: translateY(-14px); opacity: 0; } }
+.ca-toss { transform-box: fill-box; transform-origin: center; animation: caToss 1.3s cubic-bezier(.3,.6,.4,1) infinite; }
+@keyframes caToss { 0%, 100% { transform: translateY(0) rotate(0); } 40% { transform: translateY(-22px) rotate(160deg); } 60% { transform: translateY(-16px) rotate(220deg); } }
+.ca-spat { transform-origin: 128px 24px; animation: caSpat 1.3s ease-in-out infinite; }
+@keyframes caSpat { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(14deg); } }
+.ca-glow { animation: caGlow 2.4s ease-in-out infinite; }
+@keyframes caGlow { 0%, 100% { opacity: .32; } 50% { opacity: .62; } }
+.ca-dial { transform-origin: 58px 25px; animation: caSpin 8s linear infinite; }
+@keyframes caSpin { to { transform: rotate(360deg); } }
+.ca-whisk { transform-origin: 104px 60px; animation: caWhisk 1s linear infinite; }
+@keyframes caWhisk { 0% { transform: translate(-12px, 0) rotate(-8deg); } 25% { transform: translate(0, 3px) rotate(0); } 50% { transform: translate(12px, 0) rotate(8deg); } 75% { transform: translate(0, -3px) rotate(0); } 100% { transform: translate(-12px, 0) rotate(-8deg); } }
+.ca-swirl { transform-origin: 100px 63px; animation: caSwirl 1.6s linear infinite; }
+@keyframes caSwirl { from { transform: scaleY(.5) rotate(0); } to { transform: scaleY(.5) rotate(360deg); } }
+.ca-roll { animation: caRoll 2.2s ease-in-out infinite; }
+@keyframes caRoll { 0%, 100% { transform: translateX(-22px); } 50% { transform: translateX(22px); } }
+.ca-dough { transform-origin: 100px 84px; animation: caDough 2.2s ease-in-out infinite; }
+@keyframes caDough { 0%, 100% { transform: scaleX(.92); } 50% { transform: scaleX(1.08); } }
+.ca-flour circle { animation: caSteam 2s ease-out infinite; opacity: 0; }
+.ca-cheese { animation: caGrate .8s ease-in-out infinite; }
+@keyframes caGrate { 0%, 100% { transform: translate(-4px, -14px); } 50% { transform: translate(-8px, 14px); } }
+.ca-shred { animation: caFall 1.4s ease-in infinite; opacity: 0; }
+@keyframes caFall { 0% { transform: translateY(-4px); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(26px) rotate(30deg); opacity: 0; } }
+.ca-rise { transform-origin: 80px 62px; animation: caRise 3s ease-in-out infinite; }
+@keyframes caRise { 0%, 100% { transform: scaleY(.85); } 50% { transform: scaleY(1.08); } }
+.ca-hand-m { transform-origin: 156px 44px; animation: caSpin 3s linear infinite; }
+.ca-hand-h { transform-origin: 156px 44px; animation: caSpin 36s linear infinite; }
+.ca-herb { animation: caHerb 1.8s ease-in infinite; opacity: 0; }
+@keyframes caHerb { 0% { transform: translateY(-6px) rotate(0); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(36px) rotate(120deg); opacity: 0; } }
+.ca-spark path { transform-box: fill-box; transform-origin: center; animation: caTwinkle 1.6s ease-in-out infinite; }
+.ca-spark path:nth-child(2) { animation-delay: .8s; }
+@keyframes caTwinkle { 0%, 100% { transform: scale(.4); opacity: .3; } 50% { transform: scale(1.1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ca *, .cm-art { animation: none !important; } .ca-slice, .ca-bub, .ca-shred, .ca-herb, .ca-steam path, .ca-heat path, .ca-sizzle path, .ca-flour circle { opacity: .8; } }
+
+/* főzés mód: rendezettebb lépéskártya */
+.cookmode .cm-card { justify-content: flex-start; }
+.cookmode .cm-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.cookmode .cm-chip { display: inline-flex; align-items: baseline; gap: 6px; }
+.cookmode .cm-chip b { margin-right: 0; }
+.cookmode .cm-card > .cm-art:first-child { margin-top: -4px; }
+.cm-art { background: linear-gradient(180deg, #F6F9FD 0%, #E4EDF7 100%); box-shadow: inset 0 0 0 1px rgba(14,37,64,.06); }
+@media (prefers-color-scheme: dark) { .cm-art { background: linear-gradient(180deg, #E9F0F8 0%, #D3E0EE 100%); box-shadow: 0 6px 18px rgba(0,0,0,.25); } }
+.cm-art .ca-cap { background: #fff; color: #1F6FD1; }
