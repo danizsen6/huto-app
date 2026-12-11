@@ -16,7 +16,7 @@ window.App = window.App || {};
     return {
       version: 2, items: [], staples: staples, aliases: {}, receipts: [],
       // V2
-      profile: { onboarded: false, dislikes: [], allergies: [], skill: 'kezdo' },
+      profile: { onboarded: false, dislikes: [], allergies: [], skill: 'kezdo', name: '', people: 2, toured: false, taste: { likes: [], dislikes: [], dish: {}, ctry: {} } },
       history: [],   // [{ id, recipeId, date, rating: 1|2|3, note, forOthers }]
       waste: [],     // [{ key, name, date }]
       // V3

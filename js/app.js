@@ -294,7 +294,8 @@
     const hasFridge = st.items.some(function (it) { return it.key; });
     const now = new Date();
     const hour = now.getHours();
-    const greet = hour < 10 ? 'Jó reggelt!' : hour < 18 ? 'Szép napot!' : 'Jó estét!';
+    const nm = S.get().profile.name;
+    const greet = (hour < 10 ? 'Jó reggelt' : hour < 18 ? 'Szép napot' : 'Jó estét') + (nm ? ', ' + esc(nm) : '') + '!';
     const dayStr = ['Vasárnap', 'Hétfő', 'Kedd', 'Szerda', 'Csütörtök', 'Péntek', 'Szombat'][now.getDay()] + ', ' +
       ['jan.', 'febr.', 'márc.', 'ápr.', 'máj.', 'jún.', 'júl.', 'aug.', 'szept.', 'okt.', 'nov.', 'dec.'][now.getMonth()] + ' ' + now.getDate() + '.';
     const prefs = st.todayPrefs || { filter: 'mind', occasion: 'csaladi' };
@@ -2593,6 +2594,22 @@
   modal.addEventListener('close', function () { setTimeout(function () { if (remotePending) remoteRefresh(); }, 50); });
 
   // ---------- Beállítások ----------
+  // V5.7: Teszteléshez – az onboarding és a bemutató újrapróbálása
+  function testCardHtml() {
+    const p = S.get().profile, t = p.taste || {};
+    return '<div class="card stack test-card"><h2>' + App.ico('gear', 18) + ' Teszteléshez</h2>' +
+      '<label class="check"><input type="checkbox" id="ts-onb"' + (p.onboarded ? '' : ' checked') + '>Új fiókként induljon <span class="small muted">(a következő megnyitáskor jön a bemutatkozás)</span></label>' +
+      '<div class="small muted">Ízlésprofil: ' + ((t.likes || []).length) + ' kedvelt, ' + ((t.dislikes || []).length) + ' nem kedvelt étel' + (p.name ? ' · név: ' + esc(p.name) : '') + '</div>' +
+      '<div class="row wrap"><button class="btn primary" id="ts-run">Bemutatkozás indítása most</button><button class="btn" id="ts-tour">App-bemutató</button>' +
+      '<button class="btn" id="ts-taste">Ízlésprofil törlése</button></div></div>';
+  }
+  function bindTestCard() {
+    const cb = document.getElementById('ts-onb'); if (!cb) return;
+    cb.onchange = function () { S.setProfile({ onboarded: !cb.checked, toured: !cb.checked }); toast(cb.checked ? 'A következő megnyitáskor új fiókként indul' : 'Kikapcsolva'); };
+    document.getElementById('ts-run').onclick = function () { startOnboarding(); };
+    document.getElementById('ts-tour').onclick = function () { if (App.runTour) App.runTour(onbCtx()); };
+    document.getElementById('ts-taste').onclick = function () { S.setProfile({ taste: { likes: [], dislikes: [], dish: {}, ctry: {} } }); toast('Ízlésprofil törölve'); render(); };
+  }
   function renderSettings() {
     const st = S.get();
     const p = st.profile;
@@ -2616,10 +2633,12 @@
       '<div class="row wrap"><button class="btn" id="st-export">Mentés fájlba</button>' +
       '<label class="btn">Visszatöltés fájlból<input type="file" id="st-import" accept="application/json" hidden></label>' +
       '<button class="btn danger" id="st-reset">Minden törlése</button></div></div>' +
+      testCardHtml() +
       '<p class="small muted" style="text-align:center">Hűtő app · V6 · ' + App.RECIPES.length + ' recept, ' + App.INGREDIENTS.length + ' alapanyag</p>';
 
     bindHousehold();
     document.getElementById('st-profile').onclick = function () { onboarding(0); };
+    bindTestCard();
     view.querySelectorAll('[data-staple]').forEach(function (cb) {
       cb.onchange = function () { S.setStaple(cb.getAttribute('data-staple'), cb.checked); };
     });
@@ -2642,7 +2661,7 @@
         Object.assign(ui, { receipt: null, chatRecipe: null, forOthers: false, todayQuick: false, urgentFirst: false, recipeView: 'osszes', recipeCuisine: 'mind', recipeSearch: '', rCont: null, rCtry: null });
         toast('Törölve');
         go('ma');
-        onboarding(0);
+        startOnboarding();
       }
     };
   }
@@ -2749,5 +2768,8 @@
 
   try { history.replaceState({ tab: ui.tab }, ''); } catch (e) {}
   render();
-  if (!S.get().profile.onboarded) onboarding(0);
+  // V5.7: első indításkor chates bemutatkozás + ízlés-húzogatás + átugorható app-bemutató
+  function onbCtx() { return { S: S, plate: plate, esc: esc, go: go, render: render, toast: toast, onDone: function () { render(); } }; }
+  function startOnboarding() { if (App.runOnboarding) App.runOnboarding(onbCtx()); else onboarding(0); }
+  if (!S.get().profile.onboarded) startOnboarding();
 })();
