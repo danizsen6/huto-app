@@ -17,7 +17,7 @@ window.App = window.App || {};
       version: 2, items: [], staples: staples, aliases: {}, receipts: [],
       // V2
       profile: { onboarded: false, dislikes: [], allergies: [], skill: 'kezdo', name: '', people: 2, toured: false, taste: { likes: [], dislikes: [], dish: {}, ctry: {} } },
-      history: [],   // [{ id, recipeId, date, rating: 1|2|3, note, forOthers }]
+      history: [],   // [{ id, recipeId, date, rating: 1|2|3, stars: 1–5 (V7.3), note, forOthers }]
       waste: [],     // [{ key, name, date }]
       // V3
       shopping: [],  // [{ id, name, key, done, recipeId }]
@@ -332,16 +332,21 @@ window.App = window.App || {};
       const out = {};
       state.history.forEach(function (h) {
         if (!h.recipeId) return; // V6: saját, receptnélküli naplóbejegyzés
-        const s = out[h.recipeId] || (out[h.recipeId] = { count: 0, last: null, ratings: [], notes: [] });
+        const s = out[h.recipeId] || (out[h.recipeId] = { count: 0, last: null, ratings: [], stars: [], notes: [] });
         s.count++;
         if (!s.last || h.date > s.last) s.last = h.date;
         if (h.rating) s.ratings.push(h.rating);
+        // V7.3: 1–5 csillag; a régi, háromfokú értékelést átszámoljuk (1 → 1, 2 → 3, 3 → 5)
+        const st5 = h.stars || (h.rating ? [0, 1, 3, 5][h.rating] : 0); if (st5) s.stars.push(st5);
         if (h.note) s.notes.push({ date: h.date, note: h.note });
       });
       Object.keys(out).forEach(function (k) {
         const r = out[k].ratings;
         out[k].avg = r.length ? r.reduce(function (a, b) { return a + b; }, 0) / r.length : null;
         out[k].lastRating = r.length ? r[r.length - 1] : null;
+        const sv = out[k].stars;
+        out[k].lastStars = sv.length ? sv[sv.length - 1] : null;
+        out[k].avgStars = sv.length ? Math.round(sv.reduce(function (a, b) { return a + b; }, 0) / sv.length * 10) / 10 : null;
         out[k].daysAgo = Math.round((today() - new Date(out[k].last + 'T00:00:00')) / DAY);
       });
       return out;

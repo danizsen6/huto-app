@@ -106,8 +106,10 @@ window.App = window.App || {};
     const skip = {}; (opts.skip || []).forEach(function (id) { skip[id] = true; const r = App.RECIPES.find(function (q) { return q.id === id; }); if (r) skip['n:' + nameKey(r)] = true; });
     const size = opts.size || 6;
 
+    let wide = false; // V7.3: egy konyhára szűrve, ha kevés a jelölt, a hiányzók száma nem számít
     function base(strict) {
       return App.RECIPES
+        .filter(function (r) { return !opts.country || App.recipeCountry(r) === opts.country; }) // V7.3: a pörgetett konyha
         .filter(function (r) { return !r.noSuggest && !App.isSide(r) && !skip[r.id] && !skip['n:' + nameKey(r)]; })
         .filter(function (r) { return r.meal.indexOf('ebed') !== -1 || r.meal.indexOf('vacsora') !== -1; })
         .filter(function (r) { return App.isBigMeal(r); }) // V7.1: a Ma oldalon csak rendes főétkezés
@@ -117,16 +119,17 @@ window.App = window.App || {};
         .filter(function (r) { return !opts.forOthers || !opts.occasion || (strict ? occasionScore(r, opts.occasion) >= 1 : App.occasionOk(r, opts.occasion)); })
         .filter(function (r) { return !opts.profile || App.recipeAllowed(r, opts.profile, opts).ok; })
         .map(function (r) { return App.scoreRecipe(r, have, daysLeftFn); })
-        .filter(function (s) { return strict ? (s.fridgeUsed > 0 && s.missing.length <= 1) : s.missing.length <= (creative ? 5 : 3); })
-        .filter(function (s) { const st = stats[s.recipe.id]; return !st || st.daysAgo > 3; });
+        .filter(function (s) { return wide || (strict ? (s.fridgeUsed > 0 && s.missing.length <= 1) : s.missing.length <= (creative ? 5 : 3)); })
+        .filter(function (s) { const st = stats[s.recipe.id]; return wide || !st || st.daysAgo > 3; });
     }
     // V5.6: alapból kreatív – nem csak abból, ami itthon van; a „Legkevesebb hiányzik” szűrő adja a régi, hűtőközeli sorrendet
     const creative = filter !== 'itthon' && !opts.forOthers;
     let pool = creative ? base(false) : base(true), relaxed = false;
     if (!creative && pool.length < (opts.forOthers ? 5 : 3)) { pool = pool.concat(base(false).filter(function (s) { return pool.indexOf(s) === -1 && !pool.some(function (p) { return p.recipe.id === s.recipe.id; }); })); relaxed = true; }
+    if (opts.country && pool.length < 4) { wide = true; const more = base(false).filter(function (s) { return !pool.some(function (p) { return p.recipe.id === s.recipe.id; }); }); if (more.length) { pool = pool.concat(more); relaxed = true; } }
 
     // pontszám: kevés hiány, hűtőürítés, sürgős tételek, alkalom; levonás, ha mostanában már láttad
-    const seedStr = today + ':' + (opts.round || 0) + ':' + filter + ':' + (opts.occasion || '');
+    const seedStr = today + ':' + (opts.round || 0) + ':' + filter + ':' + (opts.occasion || '') + ':' + (opts.country || '');
     pool.forEach(function (s) {
       const r = s.recipe, st = stats[r.id], sn = seen[r.id];
       let sc = creative
@@ -163,6 +166,20 @@ window.App = window.App || {};
     pool.forEach(function (s) { if (!used[s.recipe.id] && (countryN[App.recipeCountry(s.recipe)] || 0) < 2) push(s, 'more'); });
     pool.forEach(function (s) { push(s, 'more'); });
     return { list: out, relaxed: relaxed, total: pool.length };
+  };
+
+  // V7.3: a konyha-pörgető országai – ahol legalább `min` (5) rendes főétel van; minden receptfrissítéssel magától bővül
+  App.wheelCountries = function (min) {
+    min = min || 5;
+    const n = {};
+    App.RECIPES.forEach(function (r) {
+      if (r.noSuggest || App.isSide(r) || !App.isBigMeal(r) || (r.meal.indexOf('ebed') === -1 && r.meal.indexOf('vacsora') === -1)) return;
+      const c = App.recipeCountry(r); n[c] = (n[c] || 0) + 1;
+    });
+    const SHORT = { US: 'USA', KR: 'Korea', GB: 'Anglia', ZA: 'Dél-Afrika', AE: 'Emírségek', CZ: 'Csehország' };
+    return Object.keys(n).filter(function (c) { return n[c] >= min && App.WORLD && App.WORLD.c[c]; })
+      .map(function (c) { const w = App.WORLD.c[c]; return { code: c, n: SHORT[c] || w.n, f: w.f, count: n[c] }; })
+      .sort(function (a, b) { return a.n.localeCompare(b.n, 'hu'); });
   };
 
   // V6: végtelen húzás – a következő étel véletlenszerűen a legjobb jelöltek közül, ismétlés nélkül

@@ -4,7 +4,7 @@
 //  - Lépésenként: a lépésben említett hozzávalók mennyisége az adagra átszámolva, a szövegben lévő
 //    mennyiségek is átszámolva, az időtartamokból egy koppintással induló időzítő
 //  - Több párhuzamos időzítő, a kijelző lezárása / az ablak bezárása után is pontos (záró időpontot tárolunk)
-//  - Kéz nélkül: felolvasás (speechSynthesis) és hangvezérlés (SpeechRecognition: „tovább”, „vissza”…)
+//  - V7.3: a felolvasás és a hangvezérlés kikerült (iPhone-on lefagyasztotta az appot); helyette „Részletes” kapcsoló
 //  - Ébren tartott kijelző, folytatás ott, ahol abbahagytad, lépéslista, betűméret
 // Belépési pont: App.cookMode(recept, ctx). A ctx-et az app.js adja (esc, ingName, toast, have, onFinish…).
 (function () {
@@ -15,7 +15,7 @@
   let ctxLast = null;              // az utolsó ctx (a lebegő időzítőből újranyitáshoz)
   let open = null;                 // a nyitott főzés mód vezérlője (draw, tick)
   let ticker = null;
-  let pref = loadPref();           // { fs, read }
+  let pref = loadPref();           // { fs, detail }
 
   function load() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && Date.now() - (s.at || 0) < MAXAGE) return s; } catch (e) { /* */ } return null; }
   function save() { try { if (sess) { sess.at = Date.now(); localStorage.setItem(KEY, JSON.stringify(sess)); } else localStorage.removeItem(KEY); } catch (e) { /* */ } }
@@ -200,7 +200,6 @@
     const r = recipeOf(sess && sess.id);
     const msg = (t.step >= 0 ? (t.step + 1) + '. lépés: ' : '') + t.label;
     if (ctxLast && !open) ctxLast.toast('Lejárt az időzítő · ' + msg);
-    if (pref.read || (open && open.voiceOn())) say('Lejárt az időzítő. ' + t.label);
     if (document.hidden && 'Notification' in window && Notification.permission === 'granted' && navigator.serviceWorker) {
       navigator.serviceWorker.ready.then(function (reg) {
         reg.showNotification('Lejárt az időzítő', { body: (r ? r.name + ' · ' : '') + msg, tag: 'cook-' + t.id, renotify: true, vibrate: [400, 150, 400], icon: 'icons/icon-192.png' });
@@ -230,25 +229,6 @@
   }
   function escTxt(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
-  // ---------- Felolvasás ----------
-  let huVoice = null;
-  function pickVoice() {
-    if (!('speechSynthesis' in window)) return;
-    const vs = speechSynthesis.getVoices();
-    huVoice = vs.find(function (v) { return /^hu/i.test(v.lang); }) || null;
-  }
-  if ('speechSynthesis' in window) { pickVoice(); try { speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (e) { speechSynthesis.onvoiceschanged = pickVoice; } }
-  function say(text) {
-    if (!('speechSynthesis' in window)) return;
-    try {
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text.replace(/–/g, '-').replace(/°C/g, ' fok'));
-      u.lang = 'hu-HU'; if (huVoice) u.voice = huVoice; u.rate = 0.98;
-      speechSynthesis.speak(u);
-    } catch (e) { /* */ }
-  }
-  function hush() { try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) { /* */ } }
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 
   // ---------- A főzés mód ----------
   App.cookMode = function (r, ctx) {
@@ -261,7 +241,7 @@
       sess = { id: r.id, step: 0, srv: ctx.servings || r.servings, prep: true, checked: [], timers: prevRun ? sess.timers.filter(function (t) { return !t.done; }) : [] };
       save();
     }
-    let lock = null, listening = false, rec = null, drawer = false;
+    let lock = null, drawer = false;
     const ov = document.createElement('dialog');
     ov.className = 'cookmode'; ov.setAttribute('aria-label', r.name + ' – főzés mód');
     document.body.appendChild(ov);
@@ -274,7 +254,6 @@
     function requestLock() { try { if (navigator.wakeLock && !lock) navigator.wakeLock.request('screen').then(function (l) { lock = l; l.addEventListener('release', function () { lock = null; }); }).catch(function () {}); } catch (e) { /* nem támogatott */ } }
     function onVis() { if (!document.hidden) { requestLock(); tick(); } }
     function close(silent) {
-      stopListen(); hush();
       try { if (lock) lock.release(); } catch (e) { /* */ }
       document.removeEventListener('visibilitychange', onVis); document.removeEventListener('keydown', key);
       const tt = document.getElementById('toast'); if (tt && ov.contains(tt)) document.body.appendChild(tt); // a közös értesítősáv ne vesszen el az ablakkal
@@ -284,7 +263,6 @@
     }
     function finish() {
       const srv = sess.srv;
-      hush(); stopListen();
       sess = null; save();
       close(true);
       if (ticker) { clearInterval(ticker); ticker = null; }
@@ -334,13 +312,14 @@
       return '<div class="cm-card cm-prep">' +
         '<div class="cm-num">Előkészítés</div>' +
         '<h2 class="cm-h">Készítsd ki, ami kell</h2>' +
-        '<div class="cm-srv"><span class="grow">Adag' + (sess.srv !== r.servings ? ' <small>(az eredeti ' + r.servings + ' adagos)</small>' : '') + '</span>' +
-        '<button class="btn" data-cm="srv-" aria-label="Kevesebb adag"' + (sess.srv <= 1 ? ' disabled' : '') + '>−</button><b>' + sess.srv + ' fő</b>' +
+        // V7.3: az adagállító sora mindig ugyanakkora (nincs „eredeti N adagos” megjegyzés)
+        '<div class="cm-srv"><span class="grow">Adag</span>' +
+        '<button class="btn" data-cm="srv-" aria-label="Kevesebb adag"' + (sess.srv <= 1 ? ' disabled' : '') + '>−</button><b class="cm-srv-n">' + sess.srv + ' fő</b>' +
         '<button class="btn" data-cm="srv+" aria-label="Több adag"' + (sess.srv >= 30 ? ' disabled' : '') + '>+</button></div>' +
         '<ul class="cm-mise">' + r.ing.map(function (i, idx) {
           const on = checked.indexOf(idx) !== -1, ok = have[i.k];
           return '<li><label><input type="checkbox" data-chk="' + idx + '"' + (on ? ' checked' : '') + '><span class="grow">' + ctx.esc(names[idx]) +
-            (i.opt ? ' <small>elhagyható</small>' : '') + (!ok && !i.opt ? ' <small class="cm-miss">nincs itthon</small>' : '') + '</span><b>' + ctx.esc(App.scaleAmount(i.a, factor())) + '</b></label></li>';
+            (i.opt ? ' <small>elhagyható</small>' : '') + (!ok && !i.opt ? ' <small class="cm-miss">nincs itthon</small>' : '') + '</span><b data-amt="' + idx + '">' + ctx.esc(App.scaleAmount(i.a, factor())) + '</b></label></li>';
         }).join('') + '</ul>' +
         '<div class="cm-meta">' + App.ico('clock', 15) + ' kb. ' + ctx.esc(ctx.fmtTime ? ctx.fmtTime(r.time) : r.time + ' perc') + ' · ' + n + ' lépés' + (allTimes ? ' · ' + allTimes + ' időzítő' : '') +
         (missing ? ' · <span class="cm-miss">' + missing + ' hozzávaló hiányzik</span>' : '') + '</div>' +
@@ -353,19 +332,22 @@
       const have = ctx.have();
       const tips = (ctx.tips || []).filter(function (t) { return t.re.test(r.steps[i]); });
       const nextTxt = i < n - 1 ? r.steps[i + 1] : '';
-      const tm = a.times.map(function (t, k) {
-        const on = (sess.timers || []).some(function (x) { return x.step === i && x.k === k && !x.done; });
-        return '<button class="btn cm-tbtn' + (on ? ' on' : '') + '" data-ct="' + k + '">' + App.ico('timer', 17) + (on ? 'Fut: ' : 'Időzítő · ') + ctx.esc(fmtDur(t.sec)) + '</button>';
-      }).join('');
+      const tm = a.times.map(function (t, k) { return tbtnHtml(i, k, t); }).join('');
       // V7.2: a lépés műveletét mutató kis mozgó rajz (vágás, főzés, pirítás, sütés…)
       const art = App.cookArt ? App.cookArt(r.steps[i], r) : null;
+      // V7.3: „Részletes” mód – a lépésben előforduló fogások kezdőknek is érthető magyarázata
+      const det = detailOn() && App.cookDetails ? App.cookDetails(r.steps[i], r) : [];
       return '<div class="cm-card' + (d > 0 ? ' in-r' : d < 0 ? ' in-l' : '') + '">' +
         (art ? '<div class="cm-art" aria-hidden="true">' + art.svg + '<span class="ca-cap">' + art.name + '</span></div>' : '') +
         '<div class="cm-num">' + (i + 1) + '. lépés <span>/ ' + n + '</span></div>' +
         '<p class="cm-txt">' + a.html + '</p>' +
-        (a.ings.length ? '<div class="cm-need"><div class="cm-lab">Kell hozzá</div><div class="cm-chips">' + a.ings.map(function (idx) { return ingChip(idx, have); }).join('') + '</div></div>' : '') +
+        // V7.3: az időzítő közvetlenül a szöveg alatt, nagy gombként (eddig a hozzávalók alá csúszott)
         (tm ? '<div class="cm-tbtns">' + tm + '</div>' : '') +
-        tips.map(function (t) { return '<div class="tip">' + App.ico('bulb', 14) + ' ' + ctx.esc(t.tip) + '</div>'; }).join('') +
+        (det.length ? '<div class="cm-detail-box"><div class="cm-lab">' + App.ico('bulb', 14) + ' Részletesen</div>' + det.map(function (x) {
+          return '<p>' + (x.t ? '<b>' + ctx.esc(x.t) + ':</b> ' : '') + ctx.esc(x.x) + '</p>';
+        }).join('') + '</div>' : '') +
+        (a.ings.length ? '<div class="cm-need"><div class="cm-lab">Kell hozzá</div><div class="cm-chips">' + a.ings.map(function (idx) { return ingChip(idx, have); }).join('') + '</div></div>' : '') +
+        (det.length ? '' : tips.map(function (t) { return '<div class="tip">' + App.ico('bulb', 14) + ' ' + ctx.esc(t.tip) + '</div>'; }).join('')) +
         (i === n - 1 && r.tip ? '<div class="tip">' + App.ico('bulb', 14) + ' <b>Tipp:</b> ' + ctx.esc(r.tip) + '</div>' : '') +
         '</div>' +
         (nextTxt ? '<button class="cm-next" data-cm="next"><span>Utána</span>' + ctx.esc(nextTxt) + '</button>' : '');
@@ -379,31 +361,29 @@
           return '<li class="' + st + '"><button data-goto="' + k + '"><i>' + (st === 'past' ? App.ico('check', 14) : k + 1) + '</i><span>' + ctx.esc(s) + (hasT ? ' ' + App.ico('timer', 14) : '') + '</span></button></li>';
         }).join('') + '</ol></div>';
     }
+    function tbtnHtml(i, k, t) {
+      const on = (sess.timers || []).some(function (x) { return x.step === i && x.k === k && !x.done; });
+      return '<button class="btn cm-tbtn' + (on ? ' on' : '') + '" data-ct="' + k + '">' + App.ico('timer', 18) + '<span>' + (on ? 'Fut az időzítő' : 'Időzítő indítása') + '</span><b>' + ctx.esc(fmtDur(t.sec)) + '</b></button>';
+    }
+    function detailOn() { return pref.detail === undefined ? !!ctx.beginner : !!pref.detail; }
+    function fsIdx() { return pref.fs === undefined || pref.fs === null ? 1 : pref.fs; }
     function draw(d) {
-      const fs = pref.fs || 1;
-      ov.style.setProperty('--cm-fs', [0.86, 1, 1.18][fs] || 1);
+      // V7.3: három betűméret (a 0-s méret eddig az 1-esre esett vissza, ezért csak kettő látszott)
+      const fs = fsIdx();
+      ov.style.setProperty('--cm-fs', [0.86, 1, 1.2][fs] || 1);
       const prog = sess.prep ? 0 : sess.step + 1;
       ov.innerHTML = '<div class="cm-top"><button class="btn icon-btn" data-cm="x" aria-label="Bezár">' + App.ico('x', 20) + '</button>' +
         '<button class="cm-title grow" data-cm="drawer" aria-label="Lépések listája"><b>' + ctx.esc(r.name) + '</b><small>' + (sess.prep ? 'Előkészítés' : prog + ' / ' + n + ' lépés') + ' ' + App.ico('chevDown', 12) + '</small></button>' +
-        '<button class="btn icon-btn" data-cm="fs" aria-label="Betűméret">' + App.ico('textSize', 20) + '</button>' +
-        ('speechSynthesis' in window ? '<button class="btn icon-btn' + (pref.read ? ' on' : '') + '" data-cm="read" aria-pressed="' + !!pref.read + '" aria-label="Felolvasás">' + App.ico('speaker', 20) + '</button>' : '') +
-        (SR ? '<button class="btn icon-btn' + (listening ? ' on live' : '') + '" data-cm="mic" aria-pressed="' + listening + '" aria-label="Hangvezérlés">' + App.ico('mic', 20) + '</button>' : '') +
+        '<button class="btn icon-btn cm-fs" data-cm="fs" aria-label="Betűméret: ' + ['kicsi', 'közepes', 'nagy'][fs] + '">' + App.ico('textSize', 20) + '<i class="cm-fs-dots" aria-hidden="true">' + [0, 1, 2].map(function (k) { return '<b' + (k <= fs ? ' class="on"' : '') + '></b>'; }).join('') + '</i></button>' +
+        '<button class="cm-detail' + (detailOn() ? ' on' : '') + '" data-cm="detail" role="switch" aria-checked="' + detailOn() + '">' + App.ico('bulb', 16) + 'Részletes</button>' +
         '</div>' +
         '<div class="cm-dots"><i class="' + (sess.prep ? 'cur' : 'past') + '"></i>' + r.steps.map(function (_, k) { return '<i class="' + (sess.prep ? '' : k < sess.step ? 'past' : k === sess.step ? 'cur' : '') + '"></i>'; }).join('') + '</div>' +
-        (listening ? '<div class="cm-hint">' + App.ico('mic', 14) + ' Mondd: „tovább”, „vissza”, „ismételd”, „időzítő”</div>' : '') +
         '<div class="cm-tslot">' + timersHtml() + '</div>' +
         (sess.prep ? prepHtml() : stepHtml(d)) +
         '<div class="cm-nav"><button class="btn" data-cm="prev"' + (sess.prep ? ' disabled' : '') + '>' + (sess.step === 0 && !sess.prep ? 'Előkészítés' : 'Előző') + '</button>' +
         (sess.prep ? '<button class="btn primary grow" data-cm="next">Kezdjük</button>' :
           sess.step < n - 1 ? '<button class="btn primary grow" data-cm="next">Következő</button>' : '<button class="btn primary grow" data-cm="done">' + App.ico('check', 18) + ' Kész, jó étvágyat</button>') + '</div>' +
         (drawer ? drawerHtml() : '');
-      if (pref.read && d !== 0 && !sess.prep) readStep();
-      else if (pref.read && d !== 0 && sess.prep) say('Előkészítés. Készítsd ki a hozzávalókat.');
-    }
-    function readStep() {
-      if (sess.prep) { say('Előkészítés. ' + r.ing.map(function (i, idx) { return names[idx] + ', ' + App.scaleAmount(i.a, factor()); }).join('. ')); return; }
-      const a = analyse(r, sess.step, factor(), ctx, names);
-      say((sess.step + 1) + '. lépés. ' + a.plain);
     }
     function tickView() {
       const slot = ov.querySelector('.cm-tslot');
@@ -417,9 +397,8 @@
         // a lépés időzítőgombjai is frissüljenek (Fut / Időzítő)
         ov.querySelectorAll('.cm-tbtn').forEach(function (b) {
           const k = +b.getAttribute('data-ct');
-          const on = (sess.timers || []).some(function (x) { return x.step === sess.step && x.k === k && !x.done; });
           const t = findTimes(r.steps[sess.step])[k];
-          b.classList.toggle('on', on); if (t) b.innerHTML = App.ico('timer', 17) + (on ? 'Fut: ' : 'Időzítő · ') + ctx.esc(fmtDur(t.sec));
+          if (t) b.outerHTML = tbtnHtml(sess.step, k, t);
         });
         return;
       }
@@ -430,33 +409,6 @@
       });
     }
 
-    // --- hangvezérlés ---
-    function startListen() {
-      if (!SR) return;
-      try {
-        rec = new SR(); rec.lang = 'hu-HU'; rec.continuous = true; rec.interimResults = false;
-        rec.onresult = function (e) {
-          const res = e.results[e.results.length - 1]; if (!res || !res.isFinal) return;
-          if ('speechSynthesis' in window && speechSynthesis.speaking) { /* a saját felolvasását ne vegye parancsnak, kivéve a „csend”-et */ if (!/csend|elég|állj/.test(res[0].transcript.toLowerCase())) return; }
-          command(res[0].transcript);
-        };
-        rec.onerror = function (e) { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { listening = false; ctx.toast('A mikrofonhoz nincs engedély'); draw(0); } };
-        rec.onend = function () { if (listening && open) { try { rec.start(); } catch (e) { /* */ } } };
-        rec.start(); listening = true;
-      } catch (e) { listening = false; ctx.toast('A hangvezérlés ezen a telefonon nem érhető el'); }
-    }
-    function stopListen() { listening = false; try { if (rec) { rec.onend = null; rec.abort(); } } catch (e) { /* */ } rec = null; }
-    function command(raw) {
-      const t = fold(raw);
-      if (/kovetkez|tovabb|mehet|kesz vagyok|next/.test(t)) go(1);
-      else if (/vissza|elozo/.test(t)) go(-1);
-      else if (/ismeteld|meg egyszer|megegyszer|ujra|olvasd/.test(t)) readStep();
-      else if (/idozit|inditsd|stopper/.test(t)) { if (!sess.prep) { const a = findTimes(r.steps[sess.step]); if (a.length) startStepTimer(0); else ctx.toast('Ebben a lépésben nincs időtartam'); } }
-      else if (/csend|eleg|allj/.test(t)) hush();
-      else if (/hozzavalo/.test(t)) { sess.prep = true; save(); draw(-1); }
-      else return;
-      ov.classList.add('heard'); setTimeout(function () { ov.classList.remove('heard'); }, 500);
-    }
     function startStepTimer(k) {
       const i = sess.step;
       const t = findTimes(r.steps[i])[k]; if (!t) return;
@@ -491,13 +443,18 @@
       else if (a === 'done') finish();
       else if (a === 'log') finish();
       else if (a === 'drawer') { drawer = !drawer; draw(0); const c = ov.querySelector('.cm-list .cur'); if (c) c.scrollIntoView({ block: 'center' }); }
-      else if (a === 'fs') { pref.fs = ((pref.fs === undefined ? 1 : pref.fs) + 1) % 3; savePref(); draw(0); }
-      else if (a === 'read') { pref.read = !pref.read; savePref(); if (pref.read) readStep(); else hush(); draw(0); }
-      else if (a === 'mic') { if (listening) stopListen(); else { startListen(); if (listening) ctx.toast('Hallgatlak. Mondd: „tovább” vagy „vissza”'); } draw(0); }
+      else if (a === 'fs') { pref.fs = (fsIdx() + 1) % 3; savePref(); draw(0); ctx.toast('Betűméret: ' + ['kicsi', 'közepes', 'nagy'][pref.fs]); }
+      else if (a === 'detail') { pref.detail = !detailOn(); savePref(); draw(0); ctx.toast(pref.detail ? 'Részletes leírás bekapcsolva' : 'Részletes leírás kikapcsolva'); }
       else if (a === 'srv-' || a === 'srv+') {
         sess.srv = Math.max(1, Math.min(30, sess.srv + (a === 'srv+' ? 1 : -1))); save();
         if (ctx.setServings) ctx.setServings(sess.srv);
-        draw(0);
+        // V7.3: csak a számok cserélődnek, a lista nem rajzolódik újra (nem ugrál, nem villan)
+        const box = ov.querySelector('.cm-prep');
+        if (box) {
+          box.querySelector('.cm-srv-n').textContent = sess.srv + ' fő';
+          box.querySelector('[data-cm="srv-"]').disabled = sess.srv <= 1; box.querySelector('[data-cm="srv+"]').disabled = sess.srv >= 30;
+          box.querySelectorAll('[data-amt]').forEach(function (el) { el.textContent = App.scaleAmount(r.ing[+el.getAttribute('data-amt')].a, factor()); });
+        } else draw(0);
       }
     });
     ov.addEventListener('change', function (e) {
@@ -512,10 +469,9 @@
     ov.addEventListener('pointerdown', function (e) { if (drawer || e.target.closest('.cm-timers, .cm-mise, button, input, label')) { sx = null; return; } sx = e.clientX; sy = e.clientY; });
     ov.addEventListener('pointerup', function (e) { if (sx === null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.3) go(dx < 0 ? 1 : -1); });
 
-    open = { close: close, tick: tickView, voiceOn: function () { return listening; } };
+    open = { close: close, tick: tickView };
     draw(0);
     ensureTicker();
-    if (pref.read) readStep();
   };
 
   // Futó főzés: az app indulásakor a lebegő időzítő visszajön (ha az app.js átadta a ctx-et)

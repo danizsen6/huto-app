@@ -414,6 +414,49 @@ window.App = window.App || {};
     return 'egy pohár fröccs vagy citromos víz; ha vendégek jönnek, egy száraz rozé szinte mindenhez jó.';
   }
 
+  // V7.3: a recept chat gombjára: honnan származik az étel, és miért jó most neked
+  // ctx: { have, daysLeft, profile, prices, stats }
+  App.recipeIntro = function (r, ctx) {
+    ctx = ctx || {};
+    const code = App.recipeCountry ? App.recipeCountry(r) : 'HU';
+    const ctry = App.WORLD && App.WORLD.c[code] ? App.WORLD.c[code].n : '';
+    const cu = (App.CUISINES || []).find(function (c) { return c.id === r.cuisine; });
+    const dt = App.dishType ? App.dishType(r) : null;
+    // 1) eredet
+    let origin;
+    if (r.cuisine === 'anya') origin = 'Ez anya receptje, a családi gyűjteményből.' + (r.anya ? ' Ő így ajánlja: „' + r.anya + '”' : '');
+    else if (r.cuisine === 'radnoti') origin = 'Ez a Radnóti-gyűjtemény nagy adagos receptje, közös főzéshez vagy egész hétre.';
+    else if (r.about) origin = r.about;
+    else origin = 'Ez egy ' + (cu && !/hazai/.test(cu.id) ? lc(cu.name) : 'hazai') + ' ' + (dt && dt.id === 'leves' ? 'leves' : dt && dt.id === 'edes' ? 'édesség' : 'étel') + (ctry && code !== 'HU' && cu && !cu.country ? ' (' + ctry + ')' : '') + '.';
+    // 2) miért jó (a hűtőd, az idő, az ár, a fehérje és a korábbi értékelésed alapján)
+    const why = [];
+    const s = ctx.have ? App.scoreRecipe(r, ctx.have, ctx.daysLeft) : null;
+    if (s) {
+      if (s.urgent.length) why.push('felhasználja, ami hamarosan lejár: ' + lc(names(s.urgent.map(function (u) { return u.key; })).join(', ')));
+      if (!s.missing.length) why.push('minden hozzávalója itthon van');
+      else if (s.missing.length <= 2) why.push('csak ' + lc(names(s.missing).join(' és ')) + ' kell hozzá');
+    }
+    if (r.time <= 30) why.push('gyors, kb. ' + r.time + ' perc');
+    const cost = App.recipeCost ? App.recipeCost(r, r.servings, { prices: ctx.prices }).perServing : 0;
+    if (cost && cost <= 700) why.push('olcsó, adagonként ~' + ft(cost));
+    const prot = App.recipeProtein ? Math.round(App.recipeProtein(r)) : 0;
+    if (prot >= 25) why.push('fehérjedús, ~' + prot + ' g adagonként');
+    if (ctx.profile && ctx.profile.skill === 'kezdo' && App.isHard && !App.isHard(r)) why.push('kezdőként is könnyen sikerül');
+    const st = ctx.stats && ctx.stats[r.id];
+    if (st && st.lastStars >= 4) why.push('legutóbb ' + st.lastStars + ' csillagra értékelted');
+    let text = origin + (r.desc && !r.about ? '\n' + r.desc : '');
+    if (why.length) text += '\nMiért jó most: ' + why.slice(0, 4).join(', ') + '.';
+    if (st) text += '\n' + st.count + '× főzted már' + (st.notes.length ? ', legutóbb ezt jegyezted fel: „' + st.notes[st.notes.length - 1].note + '”' : '') + '.';
+    text += '\nKérdezz bátran róla: miből mennyi kell, mivel helyettesítheted, mit igyál mellé.';
+    const facts = [{ icon: 'clock', val: r.time + ' perc', lab: 'idő' }];
+    if (cost) facts.push({ icon: 'coins', val: '~' + ft(cost).replace(/\s*Ft$/, ''), lab: 'Ft / adag' });
+    if (prot) facts.push({ icon: 'dumbbell', val: prot + ' g', lab: 'fehérje / adag' });
+    const quick = [];
+    if (s && s.missing.length) quick.push('Mivel helyettesíthetem?');
+    quick.push('Mit igyak mellé?', 'Mennyibe kerül?', 'Mi kell hozzá?');
+    return { text: text, facts: facts, quick: quick };
+  };
+
   App.chatReply = function (input, ctx) {
     ctx = ctx || {};
     let raw = String(input || '').trim();
