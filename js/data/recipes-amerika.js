@@ -325,7 +325,249 @@ App.RECIPES = (App.RECIPES || []).concat([
       'A tortillákat a piros zsírba mártod, forró serpenyőbe teszed, az egyik felére sajtot és húst szórsz, félbehajtod, és mindkét oldalukat ropogósra sütöd.',
       'Apróra vágott hagymával, korianderrel és lime-mal, mellé egy bögre forró consomé-val tálalod, amibe mártogatva eszitek.'
     ]
+  },
+
+  // ================= DÉL-AMERIKA (bővítés) =================
+  // Argentína
+  {
+    id: 'ar_milanesa_napolitana', name: 'Milanesa a la napolitana (sonkás-sajtos rántott hús paradicsommal)', cuisine: 'delamerikai', country: 'AR', meal: ['ebed', 'vacsora'], time: 45, servings: 4,
+    desc: 'Vékonyra klopfolt, panírozott marha- vagy csirkeszelet, a tetején paradicsomszósz, sonka és olvasztott sajt, sült krumplival.',
+    about: 'Az olasz bevándorlók hozták Argentínába a milánói bécsi szelet ősét. A „napolitana” változat Buenos Airesben, a Napoli nevű étteremben született az 1940-es években, amikor egy túlsütött szeletet sonkával és sajttal mentettek meg.',
+    tip: 'A panírba keverj egy kevés reszelt parmezánt és apróra vágott petrezselymet, ahogy Argentínában is szokás.',
+    ing: [{ k: 'marha', a: '4 vékony szelet (felsál) vagy csirkemell' }, { k: 'tojas', a: '2 db' }, { k: 'zsemlemorzsa', a: '15 dkg' }, { k: 'liszt', a: '5 dkg' },
+      { k: 'paradicsomszosz', a: '2 dl passata' }, { k: 'sonka', a: '4 szelet' }, { k: 'sajt', a: '20 dkg mozzarella' }, { k: 'fokhagyma', a: '1 gerezd' },
+      { k: 'zoldfuszer', a: 'petrezselyem' }, { k: 'krumpli', a: '80 dkg (köretnek)' }, { k: 'olaj', a: 'a sütéshez' }, { k: 'fuszerek', a: '1 tk oregánó' }, { k: 'so', a: 'ízlés szerint' }, { k: 'bors', a: 'ízlés szerint' }],
+    steps: [
+      'A húst fólia között fél centi vékonyra klopfolod, sózod, borsozod.',
+      'A tojást felvered a zúzott fokhagymával és az apróra vágott petrezselyemmel. A szeleteket lisztbe, tojásba, majd morzsába forgatod.',
+      'A krumplit hasábokra vágod, és sütőben vagy olajban megsütöd.',
+      'A szeleteket bő, forró olajban mindkét oldalukon aranybarnára sütöd, papírtörlőre szeded.',
+      'Tepsibe teszed őket, mindegyikre kensz 2–3 evőkanál oregánós passatát, rá egy szelet sonkát és mozzarellát.',
+      '220 fokos sütőben 6–8 percig sütöd, amíg a sajt megolvad és foltokban megpirul. Sült krumplival tálalod.'
+    ]
+  },
+  {
+    id: 'ar_carbonada', name: 'Carbonada criolla (marharagu sütőtökkel és kukoricával)', cuisine: 'delamerikai', country: 'AR', meal: ['ebed', 'vacsora'], time: 90, servings: 6,
+    desc: 'Lassan főtt marharagu sütőtökkel, krumplival, édesburgonyával és kukoricával, egy marék szárított barackkal, ami édeskés mélységet ad neki.',
+    about: 'Argentína nemzeti ünnepein, május 25-én és július 9-én hagyományosan locro vagy carbonada kerül az asztalra. A hús és gyümölcs párosítása a spanyol gyarmati konyha öröksége; a legünnepibb változatot magában a sütőtökben tálalják.',
+    tip: 'A sütőtököt csak a főzés utolsó 20 percében tedd bele, így nem fő szét, a lé mégis besűrűsödik tőle.',
+    ing: [{ k: 'marha', a: '80 dkg lapocka vagy lábszár' }, { k: 'hagyma', a: '2 fej' }, { k: 'paprika', a: '1 piros' }, { k: 'paradicsom', a: '3 db vagy 4 dl passata' },
+      { k: 'tok', a: '50 dkg sütőtök' }, { k: 'krumpli', a: '40 dkg' }, { k: 'batata', a: '1 db (30 dkg)' }, { k: 'kukorica', a: '2 cső vagy 1 doboz' },
+      { k: 'fokhagyma', a: '2 gerezd' }, { k: 'leveskocka', a: '1 l marhaalaplé' }, { k: 'fuszerek', a: '6–8 szárított sárgabarack, 1 tk oregánó, 1 babérlevél' },
+      { k: 'olaj', a: '3 ek' }, { k: 'so', a: 'ízlés szerint' }, { k: 'bors', a: 'ízlés szerint' }],
+    steps: [
+      'A húst 2 centis kockákra vágod, sózod, borsozod, és nagy lábasban az olajon adagonként körbepirítod. Kiszeded.',
+      'A zsiradékon megfonnyasztod az apróra vágott hagymát és paprikát, majd a fokhagymát. Hozzáadod a paradicsomot, és 5 percig főzöd.',
+      'Visszateszed a húst, felöntöd az alaplével, beleteszed a babérlevelet és az oregánót. Fedő alatt kis lángon 50 percig főzöd.',
+      'Hozzáadod a kockára vágott krumplit és édesburgonyát, a karikára vágott kukoricát és a felvágott barackot. 15 percig főzöd.',
+      'Beleteszed a kockára vágott sütőtököt, és még 20 percig főzöd, amíg minden puha és a lé sűrű.',
+      'Megkóstolod, és friss petrezselyemmel tálalod.'
+    ]
+  },
+  {
+    id: 'ar_alfajores', name: 'Alfajores de maicena (dulce de leche-s keksz)', cuisine: 'delamerikai', country: 'AR', meal: ['desszert'], time: 60, servings: 16,
+    desc: 'Omlós, kukoricakeményítős vajas kekszek, közöttük vastag réteg karamellás dulce de leche, a szélükön kókuszreszelék.',
+    about: 'Az alfajor arab eredetű édesség, a mórok vitték Andalúziába, onnan érkezett Dél-Amerikába. Argentína a világ legnagyobb alfajor-fogyasztója; a kukoricakeményítős, kókuszos változat minden argentin nagymama receptkönyvében benne van.',
+    tip: 'A dulce de leche-t te is elkészítheted: egy bontatlan doboz cukrozott sűrített tejet vízzel ellepve 2,5–3 órán át főzöl (mindig fedje víz!), és teljesen kihűtöd, mielőtt kinyitod.',
+    ing: [{ k: 'vaj', a: '10 dkg, puha' }, { k: 'cukor', a: '8 dkg porcukor' }, { k: 'tojas', a: '3 sárgája' }, { k: 'liszt', a: '10 dkg' },
+      { k: 'fuszerek', a: '15 dkg kukoricakeményítő (étkezési keményítő), 1 tk sütőpor, 1 csomag vaníliás cukor' }, { k: 'citrom', a: '1 reszelt héja' },
+      { k: 'suritett_tej', a: '1 doboz (dulce de leche-nek főzve) vagy kész dulce de leche' }, { k: 'magvak', a: '5 dkg kókuszreszelék' }],
+    steps: [
+      'A puha vajat a porcukorral habosra kevered, majd egyenként hozzáadod a tojássárgákat, a vaníliás cukrot és a citromhéjat.',
+      'A lisztet, a keményítőt és a sütőport összekevered, és a vajas krémhez adod. Gyors mozdulatokkal tésztává gyúrod, fóliába csomagolod, és 30 percre hűtőbe teszed.',
+      'Lisztezett felületen fél centi vastagra nyújtod, és 5 centis köröket szaggatsz.',
+      '170 fokos sütőben 10–12 percig sütöd: a keksz maradjon világos, csak az alja kapjon színt. Teljesen kihűtöd, mert melegen törik.',
+      'A kekszek felének aljára vastagon dulce de leche-t kensz, és rányomod a párjukat.',
+      'A kilátszó krémes szélüket kókuszreszelékbe forgatod.'
+    ]
+  },
+  // Chile
+  {
+    id: 'cl_cazuela', name: 'Cazuela de ave (chilei csirkeleves sütőtökkel és kukoricával)', cuisine: 'delamerikai', country: 'CL', meal: ['ebed', 'vacsora'], time: 70, servings: 4,
+    desc: 'Laktató, tiszta csirkeleves: minden tányérba jut egy darab csirke, egy szelet sütőtök, egy krumpli és egy darab kukoricacső.',
+    about: 'A cazuela a chilei családi konyha alapja, a spanyol ragu és a mapuche őslakos ételek találkozásából született. Chilében úgy eszik, hogy a darabokat késsel-villával, a levét kanállal fogyasztják.',
+    tip: 'Rizs helyett tehetsz bele egy marék cérnametéltet is; a végén egy felvert tojást csorgatva bele még gazdagabb lesz.',
+    ing: [{ k: 'csirkecomb', a: '4 alsó vagy egész comb' }, { k: 'krumpli', a: '4 közepes' }, { k: 'tok', a: '4 vastag szelet sütőtök' }, { k: 'kukorica', a: '2 cső, megfelezve' },
+      { k: 'repa', a: '1 db' }, { k: 'hagyma', a: '1 fej' }, { k: 'paprika', a: '½ piros' }, { k: 'fokhagyma', a: '2 gerezd' }, { k: 'rizs', a: '4 ek' },
+      { k: 'zoldbab', a: 'egy marék', opt: true }, { k: 'zoldfuszer', a: 'koriander vagy petrezselyem' }, { k: 'fuszerek', a: '1 tk oregánó, ½ tk kömény' }, { k: 'olaj', a: '2 ek' }, { k: 'so', a: 'ízlés szerint' }],
+    steps: [
+      'A combokat sózod, és egy nagy fazékban az olajon körbepirítod.',
+      'Hozzáadod az apróra vágott hagymát, paprikát, a csíkokra vágott répát és a fokhagymát, megszórod a köménnyel és az oregánóval, és 3 percig pirítod.',
+      'Felöntöd 2 liter vízzel, felforralod, lehabozod, és kis lángon 25 percig főzöd.',
+      'Beleteszed a hámozott egész krumplikat, a sütőtökszeleteket és a kukoricát, és 10 percig főzöd.',
+      'Hozzáadod a rizst és a zöldbabot, és még 15 percig főzöd, amíg minden puha.',
+      'Mély tányérokba szeded úgy, hogy mindenkinek jusson egy-egy darab mindenből, és bőven megszórod friss korianderrel.'
+    ]
+  },
+  {
+    id: 'cl_porotos_granados', name: 'Porotos granados (chilei bab-sütőtök-kukorica ragu)', cuisine: 'delamerikai', country: 'CL', meal: ['ebed', 'vacsora'], time: 50, servings: 4,
+    desc: 'Krémes nyári egytál fehér babból, sütőtökből és kukoricából, bazsalikommal és paprikás hagymaalappal. Vegán, mégis nagyon laktató.',
+    about: 'A chilei nyár, a január és február étele, amikor a friss bab, a kukorica és a tök egyszerre érik. Ez a hármas az amerikai őslakosok „három nővér” kertje, amit a spanyolok hagymával és paprikával egészítettek ki.',
+    tip: 'A tök egy részét főzd szét: ettől lesz krémes a ragu. A friss bazsalikomot csak a végén keverd bele.',
+    ing: [{ k: 'bab', a: '2 doboz fehér bab (vagy 30 dkg főtt)' }, { k: 'tok', a: '40 dkg sütőtök' }, { k: 'kukorica', a: '1 doboz vagy 2 cső' }, { k: 'hagyma', a: '1 fej' },
+      { k: 'fokhagyma', a: '2 gerezd' }, { k: 'orolt_paprika', a: '1 ek' }, { k: 'zoldfuszer', a: 'egy csokor friss bazsalikom' }, { k: 'leveskocka', a: '6 dl zöldségalaplé' },
+      { k: 'olaj', a: '3 ek' }, { k: 'fuszerek', a: '½ tk oregánó, ½ tk kömény' }, { k: 'so', a: 'ízlés szerint' }, { k: 'bors', a: 'ízlés szerint' }],
+    steps: [
+      'A hagymát apróra vágod, és az olajon üvegesre párolod. Hozzáadod a fokhagymát, a köményt és az oregánót, majd lehúzod a tűzről, és belekevered a pirospaprikát.',
+      'Hozzáadod a kockára vágott sütőtököt és az alaplevet, és 10 percig főzöd.',
+      'Beleteszed a lecsepegtetett babot, és még 10 percig főzöd, időnként megkeverve. A tök egy része szétfő, és besűríti.',
+      'Hozzáadod a kukoricát, és 5 percig főzöd.',
+      'Sózod, borsozod, és a végén belekevered a felaprított bazsalikomot. Chilében paradicsomos-hagymás salátát (ensalada chilena) esznek mellé.'
+    ]
+  },
+  {
+    id: 'cl_sopaipillas', name: 'Sopaipillas (chilei sütőtökös lepény)', cuisine: 'delamerikai', country: 'CL', meal: ['reggeli', 'desszert'], time: 45, servings: 6,
+    desc: 'Puha, sütőtökös kelt lepénykék olajban sütve, pebre salsával sósan, vagy fahéjas szirupban édesen.',
+    about: 'Chilében télen, esős napokon minden utcasarkon sütik. Sósan az erős, korianderes pebre salsával eszik, édesen pedig chancaca (nádcukor) szirupban áztatva, ekkor a neve „sopaipillas pasadas”.',
+    tip: 'A tésztát villával szurkáld meg sütés előtt, így nem fúvódik fel túlságosan és egyenletesen átsül.',
+    ing: [{ k: 'tok', a: '30 dkg sütőtök, megfőzve és pürésítve' }, { k: 'liszt', a: '45 dkg' }, { k: 'vaj', a: '5 dkg, olvasztott' }, { k: 'fuszerek', a: '1 tk sütőpor' },
+      { k: 'so', a: '1 tk' }, { k: 'olaj', a: 'a sütéshez' }, { k: 'paradicsom', a: '2 db (pebre salsához)' }, { k: 'hagyma', a: '½ fej' }, { k: 'zoldfuszer', a: 'koriander' },
+      { k: 'chilipaprika', a: '1 db' }, { k: 'citrom', a: '½ db', opt: true }],
+    steps: [
+      'A lisztet a sütőporral és a sóval összekevered. Hozzáadod a kihűlt sütőtökpürét és az olvasztott vajat, és puha, rugalmas tésztát gyúrsz. Ha ragad, egy kevés liszt, ha száraz, egy kevés langyos víz.',
+      'Letakarva 15 percig pihenteted.',
+      'Fél centi vastagra nyújtod, 8–10 centis köröket szaggatsz, és mindegyiket villával megszurkálod.',
+      'Bő, forró olajban mindkét oldalukat aranybarnára sütöd, papírtörlőre szeded.',
+      'A pebre salsához a paradicsomot, a hagymát, a chilit és a koriandert nagyon apróra vágod, sóval, egy kevés olajjal és citromlével összekevered.',
+      'Melegen tálalod a pebrével. Édesen: barna cukorból, vízből és fahéjból sűrű szirupot főzöl, és a lepényeket egy percre beleforgatod.'
+    ]
+  },
+  // Kolumbia
+  {
+    id: 'co_ajiaco', name: 'Ajiaco (bogotái csirkés-krumplis leves)', cuisine: 'delamerikai', country: 'CO', meal: ['ebed', 'vacsora'], time: 75, servings: 6,
+    desc: 'Sűrű, krémes csirkeleves háromféle krumpliból és kukoricacsövekből, tejföllel, kapribogyóval és avokádóval tálalva.',
+    about: 'Bogotá jellegzetes étele: a hűvös, 2600 méter magasan fekvő fővárosban vasárnapi ebéd. A hagyományos változathoz háromféle andoki krumpli és a guasca nevű fűszernövény kell; a krumplifajták közül az egyik szétfő, ez sűríti be a levest.',
+    tip: 'Guasca helyett egy kevés szárított oregánó és kakukkfű jó pótlék. Használj lisztes és sárga húsú krumplit vegyesen, hogy legyen ami szétfő és ami egészben marad.',
+    ing: [{ k: 'csirkemell', a: '2 db (vagy 4 comb)' }, { k: 'krumpli', a: '1,2 kg vegyesen (lisztes és sárga húsú)' }, { k: 'kukorica', a: '3 cső, harmadolva' }, { k: 'hagyma', a: '1 fej + 2 szál újhagyma' },
+      { k: 'fokhagyma', a: '3 gerezd' }, { k: 'leveskocka', a: '2 l csirkealaplé' }, { k: 'tejszin', a: '2 dl tejföl vagy főzőtejszín' }, { k: 'avokado', a: '2 db' },
+      { k: 'zoldfuszer', a: 'koriander' }, { k: 'fuszerek', a: '2 ek kapribogyó, 1 tk szárított oregánó, ½ tk kakukkfű' }, { k: 'so', a: 'ízlés szerint' }, { k: 'bors', a: 'ízlés szerint' }],
+    steps: [
+      'Az alaplét felforralod a csirkével, a félbevágott hagymával, a fokhagymával és az újhagymával, és kis lángon 25 percig főzöd. A csirkét kiveszed, és széttépkeded.',
+      'A lisztes krumplit vékony szeletekre, a sárga húsút nagyobb kockákra vágod, és a lébe teszed a kukoricával együtt.',
+      'Belekevered az oregánót és a kakukkfüvet, és kb. 30 percig főzöd. A vékony szeletek szétfőnek, a levest egy fakanállal kissé össze is törheted, hogy krémes legyen.',
+      'Visszateszed a csirkét, sózod, borsozod, és még 5 percig főzöd.',
+      'Tányérokba szeded, mindenkinek jut egy darab kukorica. Tejfölt, kapribogyót, avokádószeleteket és koriandert tálalsz mellé, mindenki ízlés szerint teszi bele.'
+    ]
+  },
+  {
+    id: 'co_arepas', name: 'Arepas con hogao (kolumbiai kukoricalepény paradicsomos hagymamártással)', cuisine: 'delamerikai', country: 'CO', meal: ['reggeli', 'vacsora'], time: 35, servings: 4,
+    desc: 'Kívül ropogós, belül puha sajtos kukoricalepények, a tetejükön hogao, a kolumbiai konyha paradicsomos-újhagymás alapmártása.',
+    about: 'Az arepát már a spanyolok előtt is sütötték az Andokban és a karibi partvidéken. Kolumbiában és Venezuelában a mindennapi kenyér szerepét tölti be; a hogao pedig szinte minden kolumbiai étel mellé kerül.',
+    tip: 'Masarepa (előfőzött kukoricaliszt, pl. P.A.N.) kell hozzá, a sima kukoricaliszt vagy polenta nem áll össze. Latin-amerikai és ázsiai boltokban, illetve online kapható.',
+    ing: [{ k: 'masarepa', a: '25 dkg' }, { k: 'sajt', a: '10 dkg reszelt (mozzarella vagy trappista)' }, { k: 'vaj', a: '2 dkg' }, { k: 'paradicsom', a: '4 db' },
+      { k: 'ujhagyma', a: '1 csokor' }, { k: 'hagyma', a: '½ fej' }, { k: 'fokhagyma', a: '1 gerezd' }, { k: 'fuszerek', a: '½ tk kömény' }, { k: 'olaj', a: '3 ek' }, { k: 'so', a: '1 tk' }],
+    steps: [
+      'A masarepát a sóval összekevered, felöntöd 3,5 dl langyos vízzel, és puha tésztává gyúrod. Belegyúrod a sajtot és a vajat, majd 5 percig pihenteted.',
+      'A hogaóhoz az újhagymát és a hagymát felaprítod, és 2 ek olajon 5 percig párolod. Hozzáadod a fokhagymát, a köményt és a lereszelt vagy apróra vágott paradicsomot, és 10–15 percig sűrűre főzöd. Sózod.',
+      'A tésztából 8 golyót formázol, és 1 centi vastag korongokká lapítod.',
+      'Egy enyhén olajozott serpenyőben közepes lángon oldalanként 5–6 percig sütöd, amíg kérget kapnak. Megkopogtatva üregesen kell szólniuk.',
+      'Melegen, a hogaóval a tetejükön tálalod. Tojásrántotta vagy avokádó is illik hozzá.'
+    ]
+  },
+  {
+    id: 'co_sudado_pollo', name: 'Sudado de pollo (kolumbiai párolt csirke krumplival)', cuisine: 'delamerikai', country: 'CO', meal: ['ebed', 'vacsora'], time: 60, servings: 4,
+    desc: 'Paradicsomos-hagymás lében, fedő alatt párolt csirke krumplival, sáfrányos-köményes illattal, fehér rizzsel tálalva.',
+    about: 'A „sudado” szó szerint „izzasztott”-at jelent: a hús a saját gőzében, kevés folyadékban párolódik. Kolumbiában a hétköznapi családi ebéd egyik leggyakoribb étele.',
+    tip: 'Kolumbiában achiote (annatto) adja a színét; ha nincs, egy csipet kurkuma és egy kevés pirospaprika is szép narancssárgára festi.',
+    ing: [{ k: 'csirkecomb', a: '1 kg felső és alsó comb' }, { k: 'krumpli', a: '60 dkg' }, { k: 'paradicsom', a: '4 db' }, { k: 'hagyma', a: '1 fej' }, { k: 'ujhagyma', a: '3 szál' },
+      { k: 'paprika', a: '1 piros' }, { k: 'fokhagyma', a: '3 gerezd' }, { k: 'rizs', a: '30 dkg (köretnek)' }, { k: 'zoldfuszer', a: 'koriander' },
+      { k: 'fuszerek', a: '1 tk kömény, ½ tk kurkuma vagy achiote, 1 babérlevél' }, { k: 'olaj', a: '2 ek' }, { k: 'so', a: 'ízlés szerint' }, { k: 'bors', a: 'ízlés szerint' }],
+    steps: [
+      'A csirkét sózod, borsozod, megszórod a köménnyel és a kurkumával, és 15 percig állni hagyod.',
+      'Egy széles lábasban az olajon megfonnyasztod a felaprított hagymát, újhagymát és paprikát, majd a fokhagymát.',
+      'Hozzáadod a kockára vágott paradicsomot, és 5 percig főzöd, amíg szószos lesz.',
+      'Beleteszed a csirkét és a babérlevelet, ráöntesz 2 dl vizet, és lefedve, kis lángon 15 percig párolod.',
+      'Hozzáadod a nagy darabokra vágott krumplit, és még 20–25 percig párolod fedő alatt, amíg a krumpli puha és a szósz besűrűsödik.',
+      'Friss korianderrel, fehér rizzsel tálalod; avokádószelet is illik mellé.'
+    ]
+  },
+  // Venezuela
+  {
+    id: 've_reina_pepiada', name: 'Arepa reina pepiada (avokádós csirkesalátával töltött arepa)', cuisine: 'delamerikai', country: 'VE', meal: ['ebed', 'vacsora'], time: 45, servings: 4,
+    desc: 'Ropogós kukoricalepény, kettévágva és megtömve krémes, avokádós-majonézes tépett csirkesalátával.',
+    about: 'Caracasban 1955-ben nevezték el a venezuelai Miss World győztes, Susana Duijm tiszteletére: a „reina pepiada” jelentése „csinos királynő”. Ma a legnépszerűbb arepatöltelék.',
+    tip: 'Az arepák akkor jók, ha megkopogtatva üregesen szólnak: ekkor könnyű felvágni és megtölteni őket.',
+    ing: [{ k: 'masarepa', a: '25 dkg' }, { k: 'csirkemell', a: '50 dkg' }, { k: 'avokado', a: '2 érett' }, { k: 'citrom', a: '1 lime' }, { k: 'hagyma', a: '½ lilahagyma' },
+      { k: 'fokhagyma', a: '1 gerezd' }, { k: 'mustar', a: '3 ek majonéz' }, { k: 'zoldfuszer', a: 'koriander' }, { k: 'olaj', a: '1 ek' }, { k: 'so', a: 'ízlés szerint' }, { k: 'bors', a: 'ízlés szerint' }],
+    steps: [
+      'A csirkét sós vízben a fokhagymával 20 percig főzöd, kihűtöd, és vékonyra tépkeded.',
+      'Az avokádót villával összetöröd a lime levével, belekevered a majonézt, a nagyon apróra vágott lilahagymát és a koriandert. Sózod, borsozod, és belekevered a csirkét.',
+      'A masarepát 1 tk sóval összekevered, 3,5 dl langyos vízzel puha tésztává gyúrod, és 5 percig pihenteted.',
+      '8 golyót formázol, és 1,5 centi vastag korongokká lapítod.',
+      'Enyhén olajozott serpenyőben közepes lángon oldalanként 6–7 percig sütöd, majd 200 fokos sütőben még 10 percig, hogy belül is átsüljenek.',
+      'Az arepákat oldalról felvágod, mint egy pitát, és bőven megtöltöd a csirkés-avokádós salátával.'
+    ]
+  },
+  // Uruguay
+  {
+    id: 'uy_chivito', name: 'Chivito (uruguayi steakes szendvics)', cuisine: 'delamerikai', country: 'UY', meal: ['ebed', 'vacsora'], time: 30, servings: 4,
+    desc: 'Puha zsemlébe rétegzett vékony marhaszelet, sonka, olvasztott sajt, bacon, tükörtojás, saláta, paradicsom és majonéz.',
+    about: 'Uruguay nemzeti szendvicse. A legenda szerint 1946-ban Punta del Este egyik éttermében egy argentin vendég gidahúst (chivito) kért; nem volt, így marhaszeletet kapott mindenféle feltéttel, és a név rajta maradt.',
+    tip: 'A marhát nagyon vékonyra klopfold és csak percekig süsd erős lángon, különben kemény lesz.',
+    ing: [{ k: 'marha', a: '4 vékony szelet hátszín vagy felsál' }, { k: 'kenyer', a: '4 nagy, puha zsemle' }, { k: 'sonka', a: '4 szelet' }, { k: 'sajt', a: '4 szelet mozzarella vagy trappista' },
+      { k: 'szalonna', a: '8 szelet bacon' }, { k: 'tojas', a: '4 db' }, { k: 'salata', a: '4 levél' }, { k: 'paradicsom', a: '1 db' }, { k: 'mustar', a: '4 ek majonéz' },
+      { k: 'olivabogyo', a: 'néhány zöld olivabogyó', opt: true }, { k: 'olaj', a: '1 ek' }, { k: 'so', a: 'ízlés szerint' }, { k: 'bors', a: 'ízlés szerint' }],
+    steps: [
+      'A marhaszeleteket fólia között fél centi alá klopfolod, sózod, borsozod.',
+      'A bacont egy serpenyőben ropogósra sütöd, kiszeded. A zsírján megsütöd a tükörtojásokat, a sárgájuk maradjon folyós.',
+      'Egy nagyon forró serpenyőben az olajon a húsokat oldalanként 1 percig sütöd. A második oldalra rögtön ráteszed a sonkát és a sajtot, és fedővel letakarva megolvasztod.',
+      'A zsemléket kettévágod és megpirítod, mindkét felüket majonézzel kened.',
+      'Rétegezed: saláta, paradicsom, sajtos-sonkás hús, bacon, tükörtojás, olivabogyó, a zsemle teteje. Uruguayban sült krumpli és orosz hússaláta jár mellé.'
+    ]
+  },
+  // Ecuador
+  {
+    id: 'ec_locro_papa', name: 'Locro de papa (ecuadori sajtos krumplikrémleves)', cuisine: 'delamerikai', country: 'EC', meal: ['ebed', 'vacsora'], time: 45, servings: 4,
+    desc: 'Selymes, sárga krumplileves olvadó sajtdarabkákkal, avokádóval tálalva. Egyszerű, olcsó, és nagyon megnyugtató.',
+    about: 'Az Andok hegyvidékének egyik legrégebbi étele, az inkák krumplikultúrájából ered. Quitóban szinte minden menü levese, általában avokádó és pirított kukoricaszem kerül mellé.',
+    tip: 'A krumpli egy részét a lábasban törd össze, a többit hagyd darabosan: így lesz egyszerre krémes és tartalmas.',
+    ing: [{ k: 'krumpli', a: '1 kg' }, { k: 'hagyma', a: '1 fej' }, { k: 'fokhagyma', a: '2 gerezd' }, { k: 'tej', a: '3 dl' }, { k: 'sajt', a: '15 dkg (feta és mozzarella keverve, vagy friss sajt)' },
+      { k: 'avokado', a: '1 db' }, { k: 'vaj', a: '3 dkg' }, { k: 'zoldfuszer', a: 'koriander vagy újhagyma' }, { k: 'fuszerek', a: '1 tk kömény, ½ tk kurkuma vagy achiote' },
+      { k: 'so', a: 'ízlés szerint' }, { k: 'bors', a: 'ízlés szerint' }],
+    steps: [
+      'A hagymát apróra vágod, és a vajon üvegesre párolod. Hozzáadod a fokhagymát, a köményt és a kurkumát, és fél percig pirítod.',
+      'Beleteszed a kockára vágott krumplit, felöntöd 1 liter vízzel, sózod, és 20–25 percig főzöd, amíg nagyon puha.',
+      'A krumpli kb. felét egy krumplinyomóval a lábasban összetöröd.',
+      'Hozzáöntöd a tejet, és összeforralod.',
+      'Lehúzod a tűzről, és belekevered a felkockázott sajtot, ami félig megolvad.',
+      'Avokádószeletekkel és friss zölddel tálalod.'
+    ]
+  },
+  // Bolívia
+  {
+    id: 'bo_sopa_mani', name: 'Sopa de maní (bolíviai földimogyoró-leves)', cuisine: 'delamerikai', country: 'BO', meal: ['ebed', 'vacsora'], time: 60, servings: 4,
+    desc: 'Krémes, földimogyorós marhahúsleves zöldségekkel és tésztával, a tetején ropogós sült krumpli és friss petrezselyem.',
+    about: 'Cochabamba városának híres levese, Bolíviában ünnepeken és vasárnap kerül az asztalra. A földimogyoró Dél-Amerikából származik, az Andokban már ezer évekkel ezelőtt termesztették.',
+    tip: 'A hagyományos változat nyers mogyoróból készül; cukrozatlan, natúr mogyoróvajjal sokkal gyorsabb, és ugyanolyan krémes.',
+    ing: [{ k: 'marha', a: '50 dkg leveshús (pl. lábszár)' }, { k: 'mogyorovaj', a: '15 dkg natúr, cukrozatlan' }, { k: 'krumpli', a: '50 dkg' }, { k: 'repa', a: '1 db' },
+      { k: 'hagyma', a: '1 fej' }, { k: 'fokhagyma', a: '2 gerezd' }, { k: 'borso', a: '10 dkg' }, { k: 'teszta', a: '5 dkg rövid tészta (pl. csiga)' },
+      { k: 'zoldfuszer', a: 'petrezselyem' }, { k: 'fuszerek', a: '1 tk kömény, 1 tk oregánó' }, { k: 'olaj', a: 'a sütéshez' }, { k: 'so', a: 'ízlés szerint' }, { k: 'bors', a: 'ízlés szerint' }],
+    steps: [
+      'A húst 2 liter hideg vízben felteszed, felforralod, lehabozod, és kis lángon 40 percig főzöd. Kiveszed, felkockázod.',
+      'A hagymát apróra vágod, és 2 ek olajon megpárolod a fokhagymával, a köménnyel és az oregánóval.',
+      'A mogyoróvajat egy kevés forró lével csomómentesre kevered, és a hagymával együtt a levesbe teszed. Visszateszed a húst.',
+      'Hozzáadod a kockára vágott répát és a krumpli felét kockázva, és 10 percig főzöd. Beleteszed a borsót és a tésztát, és még 10 percig főzöd. Sózod, borsozod.',
+      'A krumpli másik felét vékony hasábokra vágod, és olajban ropogósra sütöd.',
+      'A levest a sült krumplival és bőven petrezselyemmel a tetején tálalod.'
+    ]
+  },
+  // Paraguay
+  {
+    id: 'py_sopa_paraguaya', name: 'Sopa paraguaya (sajtos-hagymás kukoricakenyér)', cuisine: 'delamerikai', country: 'PY', meal: ['reggeli', 'ebed', 'vacsora'], time: 60, servings: 8,
+    desc: 'A neve ellenére nem leves: tömör, nedves, hagymás-sajtos kukoricalepény sütőben sütve. Grillezett hús mellé vagy magában is jó.',
+    about: 'Paraguay nemzeti étele. A legenda szerint Carlos Antonio López elnök szakácsa túl sok kukoricalisztet tett a levesbe, és megsütötte a sűrű masszát; az elnöknek ízlett, és „paraguayi leves” néven maradt fenn.',
+    tip: 'A hagymát lassan, puhára párold, ne pirítsd: az édes hagyma adja a sopa jellegzetes ízét.',
+    ing: [{ k: 'kukoricadara', a: '30 dkg finom kukoricaliszt vagy polenta' }, { k: 'hagyma', a: '2 nagy fej' }, { k: 'sajt', a: '30 dkg (feta és trappista keverve)' }, { k: 'tojas', a: '4 db' },
+      { k: 'tej', a: '4 dl' }, { k: 'joghurt', a: '1 dl', opt: true }, { k: 'kukorica', a: '1 doboz', opt: true }, { k: 'vaj', a: '10 dkg' }, { k: 'fuszerek', a: '1 tk sütőpor' }, { k: 'so', a: '1 tk' }],
+    steps: [
+      'A hagymát vékonyra szeleteled, és a vaj felén kis lángon 10 percig puhára párolod, majd kihűtöd.',
+      'A tojásokat a maradék olvasztott vajjal, a tejjel és a joghurttal összekevered.',
+      'Hozzáadod a kukoricalisztet, a sütőport és a sót, majd a morzsolt-reszelt sajtot, a hagymát és a lecsepegtetett kukoricát. Közepesen sűrű masszát kapsz.',
+      '10 percig pihenteted, hogy a liszt megszívja magát.',
+      'Kivajazott, kb. 20×30 cm-es tepsibe öntöd, és 190 fokos sütőben 40–45 percig sütöd, amíg a teteje aranybarna, és a közepébe szúrt tű tisztán jön ki.',
+      'Langyosan, kockákra vágva tálalod.'
+    ]
   }
 ]);
 
-App.HARD_RECIPES = (App.HARD_RECIPES || []).concat(['us_pulled_pork', 'us_fried_chicken', 'pe_causa', 'mx_cochinita', 'mx_birria', 'br_pao_queijo']);
+App.HARD_RECIPES = (App.HARD_RECIPES || []).concat(['us_pulled_pork', 'us_fried_chicken', 'pe_causa', 'mx_cochinita', 'mx_birria', 'br_pao_queijo', 've_reina_pepiada']);

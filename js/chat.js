@@ -157,7 +157,8 @@ window.App = window.App || {};
   ];
   const DISH_WORDS = [
     [/ (leves|levest|levesek|levesre)/, 'leves'], [/ (fozelek|fozeleket)/, 'fozelek'], [/ (teszta|tesztat|spagetti|pasta|makaroni)/, 'teszta'],
-    [/ (salata|salatat|konnyu)/, 'salata'], [/ (porkolt|paprikas|ragu|egytal|egytalat)/, 'egytal'], [/ (rizs|rizses|rizottó|rizotto)/, 'rizs']
+    [/ (salata|salatat|konnyu)/, 'salata'], [/ (porkolt|paprikas|ragu|egytal|egytalat)/, 'egytal'], [/ (rizs|rizses|rizottó|rizotto|curry|wok)/, 'rizs'],
+    [/ (tepsis|tepsiben|rakott|sutoben)/, 'tepsi'], [/ (taco|tacot|wrap|burrito|tortilla|kezbol)/, 'wrap'], [/ (burger|hamburger|szendvics|szendvicset)/, 'burger'], [/ (pizza|pizzat|lepeny)/, 'pizza']
   ];
   const DISH_NAME = { leves: /leves|kha|tom yum|gazpacho|minestrone|chlodnik/, fozelek: /fozelek/, teszta: /teszta|spagetti|penne|lasagne|makaroni|tagliatelle|carbonara|bolognai|csusza|pad thai|gnocchi|tortellini|noodle|pasta/,
     salata: /salata|tabbouleh|caprese/, egytal: /porkolt|paprikas|gulyas|ragu|chili|curry|lecso|tokany|rakott|egytal|stifado|tagine/, rizs: /rizs|rizotto|paella|risotto/ };
@@ -190,6 +191,7 @@ window.App = window.App || {};
     f.budget = parseNumberFt(raw);
     f.people = parsePeople(t);
     if (/ (vega|vegetarian|hus nelkul|husmentes|nem eszem hust|hustalan|vegan)/.test(T)) f.vega = true;
+    if (/ (feherjedus|sok feherje|feherjes|proteines|protein|edzes utan|izomepites)/.test(T)) f.protein = true;
     CUISINE_WORDS.forEach(function (c) { if (c[0].test(T) && !f.cuisine) f.cuisine = c[1]; });
     DISH_WORDS.forEach(function (d) { if (d[0].test(T) && !f.dish) f.dish = d[1]; });
     if (/ (reggeli|reggelire|reggel)/.test(T)) f.meal = 'reggeli';
@@ -202,14 +204,15 @@ window.App = window.App || {};
     ex.forEach(function (p) { App.findIngredientGroups(p.replace(/\s+nelkul$/, '')).forEach(function (g) { f.exclude = f.exclude.concat(g); }); });
     return f;
   }
-  function anyFilter(f) { return f.quick || f.cheap || f.budget || f.vega || f.cuisine || f.dish || f.meal || f.exclude.length; }
+  function anyFilter(f) { return f.protein || f.quick || f.cheap || f.budget || f.vega || f.cuisine || f.dish || f.meal || f.exclude.length; }
   function describeFilters(f, keys) {
     const parts = [];
     if (keys && keys.length) parts.push(lc(names(keys).join(', ')));
-    if (f.dish && !(f.dish === 'teszta' && keys && keys.indexOf('teszta') !== -1)) parts.push({ leves: 'leves', fozelek: 'főzelék', teszta: 'tészta', salata: 'saláta', egytal: 'egytál', rizs: 'rizses' }[f.dish]);
+    if (f.dish && !(f.dish === 'teszta' && keys && keys.indexOf('teszta') !== -1)) parts.push({ leves: 'leves', fozelek: 'főzelék', teszta: 'tészta', salata: 'saláta', egytal: 'egytál', rizs: 'rizses' , tepsi: 'tepsis', wrap: 'taco, wrap', burger: 'burger, szendvics', pizza: 'pizza' }[f.dish]);
     if (f.cuisine) parts.push(lc(((App.CUISINES || []).find(function (c) { return c.id === f.cuisine; }) || { name: f.cuisine }).name));
     if (f.meal) parts.push({ reggeli: 'reggeli', ebed: 'ebéd', vacsora: 'vacsora', desszert: 'édesség' }[f.meal]);
     if (f.vega) parts.push('hús nélkül');
+    if (f.protein) parts.push('fehérjedús');
     if (f.quick) parts.push('gyors');
     if (f.cheap) parts.push('olcsó');
     if (f.budget) parts.push(ft(f.budget) + '-ból' + (f.people ? ', ' + f.people + ' főre' : ''));
@@ -231,12 +234,13 @@ window.App = window.App || {};
       if (f.exclude.length && r.ing.some(function (i) { return !i.opt && f.exclude.indexOf(i.k) !== -1; })) return false;
       if (f.vega && r.ing.some(function (i) { return !i.opt && MEAT.indexOf(i.k) !== -1; })) return false;
       if (f.quick && r.time > 30) return false;
+      if (f.protein && App.recipeProtein && App.recipeProtein(r) < 28) return false;
       if (f.cuisine && r.cuisine !== f.cuisine) {
         // országos konyhánál az adott ország minden receptje (pl. görög: a régi „mediterrán” görög ételek is)
         const cc = (App.CUISINE_COUNTRY || {})[f.cuisine];
         if (!cc || f.cuisine === 'anya' || f.cuisine === 'radnoti' || !App.recipeCountry || App.recipeCountry(r) !== cc) return false;
       }
-      if (f.dish && !DISH_NAME[f.dish].test(N(r.name)) && !(f.dish === 'egytal' && r.acat === 'egytal') && !(f.dish === 'leves' && r.acat === 'leves') && !(f.dish === 'fozelek' && r.acat === 'fozelek')) return false;
+      if (f.dish && !(App.dishType && App.dishType(r).id === f.dish) && !(DISH_NAME[f.dish] && DISH_NAME[f.dish].test(N(r.name))) && !(f.dish === 'egytal' && r.acat === 'egytal') && !(f.dish === 'leves' && r.acat === 'leves') && !(f.dish === 'fozelek' && r.acat === 'fozelek')) return false;
       if (f.meal && r.meal.indexOf(f.meal) === -1) return false;
       if (!f.meal && !groups.length && !f.dish && r.meal.indexOf('ebed') === -1 && r.meal.indexOf('vacsora') === -1) return false; // alapból főétel
       if (!groups.length && !f.dish && (App.NOT_MAIN || []).indexOf(r.id) !== -1) return false; // köret magában nem vacsora
@@ -281,13 +285,13 @@ window.App = window.App || {};
     if (!items.length) return { text: 'A hűtőd most üres az app szerint. Olvass be egy blokkot, vagy vedd fel kézzel, ami otthon van (Hűtő fül).' };
     const cats = {};
     items.forEach(function (it) { (cats[it.cat] = cats[it.cat] || []).push(it.name + (it.unit && it.unit !== 'db' && App.fmtAmount ? ' (' + App.fmtAmount(it.qty, it.unit) + ')' : it.qty > 1 ? ' (' + it.qty + ')' : '')); });
-    const lines = (App.CATEGORIES || []).filter(function (c) { return cats[c.id]; }).map(function (c) { return c.icon + ' ' + cats[c.id].join(', '); });
+    const lines = (App.CATEGORIES || []).filter(function (c) { return cats[c.id]; }).map(function (c) { return c.name + ': ' + cats[c.id].join(', '); });
     return { text: items.length + ' tétel van a hűtőben:\n' + lines.join('\n') + '\nÍrd, hogy „mit főzzek”, és ezekből ajánlok.' };
   }
   function expiringReply(ctx) {
     const items = (ctx.items || []).filter(function (it) { const d = ctx.daysLeft ? ctx.daysLeft(it) : null; return it.key && d !== null && d <= 3; })
       .sort(function (a, b) { return ctx.daysLeft(a) - ctx.daysLeft(b); });
-    if (!items.length) return { text: 'Most semmi nem jár le a következő 3 napban. 👍' };
+    if (!items.length) return { text: 'Most semmi nem jár le a következő 3 napban.' };
     const text = 'Hamarosan lejár:\n' + items.map(function (it) {
       const d = ctx.daysLeft(it);
       return '• ' + it.name + ' – ' + (d < 0 ? 'már lejárt, nézd meg, jó-e még' : d === 0 ? 'ma' : d === 1 ? 'holnap' : d + ' nap múlva');
@@ -378,6 +382,38 @@ window.App = window.App || {};
 
   // ctx: { have, daysLeft, profile, recipeId (ha főzés közben kérdez), items, shopping, plan, planSettings, prices, stats, wished, today, last }
   //   last: az előző javaslatlista { pool: [id], shown, intro } a „mást” kéréshez
+  function fmtDur(sec) {
+    if (sec >= 3600) { const h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60); return h + ' óra' + (m ? ' ' + m + ' perc' : ''); }
+    if (sec >= 60) { const m = Math.floor(sec / 60), s2 = sec % 60; return m + ' perc' + (s2 ? ' ' + s2 + ' mp' : ''); }
+    return sec + ' másodperc';
+  }
+  App.fmtDur = fmtDur;
+  // bögre és evőkanál grammban (közelítő)
+  const CONV = [
+    { k: ['liszt', 'teljeskiorlesu_liszt'], cup: 140, ek: 9 }, { k: ['cukor'], cup: 200, ek: 13 }, { k: ['porcukor'], cup: 130, ek: 8 },
+    { k: ['rizs'], cup: 200, ek: 13 }, { k: ['zabpehely'], cup: 90, ek: 6 }, { k: ['dara', 'griz'], cup: 170, ek: 11 }, { k: ['kakao'], cup: 100, ek: 7 },
+    { k: ['tej', 'tejszin', 'viz'], cup: 250, ek: 15 }, { k: ['olaj', 'olivaolaj'], cup: 220, ek: 14 }, { k: ['vaj'], cup: 225, ek: 14 },
+    { k: ['tejfol', 'joghurt', 'gorog_joghurt'], cup: 240, ek: 15 }, { k: ['mez'], cup: 340, ek: 21 }, { k: ['so'], cup: 290, ek: 18 },
+    { k: ['lencse', 'csicseriborso'], cup: 190, ek: 12 }, { k: ['reszelt_sajt', 'sajt', 'parmezan'], cup: 100, ek: 6 }
+  ];
+  // ital és köret ajánlás ételtípus és ország szerint
+  function pairing(r) {
+    const d = App.dishType ? App.dishType(r).id : '';
+    const c = App.recipeCountry ? App.recipeCountry(r) : 'HU';
+    const n = N(r.name);
+    if (c === 'JP' || c === 'KR' || c === 'CN' || c === 'VN' || c === 'TH') return 'hideg zöld tea, gyömbéres limonádé vagy egy könnyű lager. Bornál száraz rizling vagy gewürztraminer.';
+    if (c === 'IN') return 'mangó lassi vagy hideg citromos víz; ha bor, akkor illatos, kicsit édeskés fehér (pl. Irsai Olivér).';
+    if (c === 'MX' || c === 'PE' || c === 'BR' || c === 'US') return 'limés szódás víz, jeges tea vagy egy hideg világos sör.';
+    if (d === 'hal' || /lazac|hal|garnela|rak/.test(n)) return 'száraz fehérbor (olaszrizling, sauvignon blanc) vagy citromos ásványvíz.';
+    if (d === 'leves') return 'nem kell mellé ital, de egy szelet friss kenyér vagy pirítós sokat dob rajta.';
+    if (d === 'edes') return 'egy kávé vagy tej, ünnepibb alkalomra desszertbor (pl. tokaji szamorodni).';
+    if (/porkolt|paprikas|gulyas|marha|kolbasz|csulok|oldalas|steak/.test(n)) return 'testes vörösbor (kékfrankos, egri bikavér) vagy sör; alkoholmentesen meggylé.';
+    if (d === 'pizza' || d === 'teszta' || c === 'IT') return 'könnyű vörös (pl. kadarka vagy chianti) vagy szénsavas víz citrommal.';
+    if (d === 'salata' || d === 'fozelek') return 'frissítő fröccs vagy citromos-mentás víz.';
+    if (d === 'hus' || /csirke|pulyka|sertes/.test(n)) return 'rozé vagy könnyű vörös (pinot noir), alkoholmentesen almalé szódával.';
+    return 'egy pohár fröccs vagy citromos víz; ha vendégek jönnek, egy száraz rozé szinte mindenhez jó.';
+  }
+
   App.chatReply = function (input, ctx) {
     ctx = ctx || {};
     const raw = String(input || '').trim();
@@ -403,10 +439,10 @@ window.App = window.App || {};
 
     // 2) köszönés, köszönet (rövid üzenet)
     if (words.length <= 4 && /^(szia|sziasztok|hello|hallo|helo|hali|hey|hi|csa|cso|jo napot|jo reggelt|jo estet|udv|szevasz|szervusz)\b/.test(t)) {
-      return { text: 'Szia! 👋 Miben segíthetek? Kérdezhetsz arról, mit főzz, mi van a hűtőben, mi jár le, vagy írd, hogy „tervezd meg a hetet”.' };
+      return { text: 'Szia! Miben segíthetek? Kérdezhetsz arról, mit főzz, mi van a hűtőben, mi jár le, vagy írd, hogy „tervezd meg a hetet”.' };
     }
     if (words.length <= 5 && /^(koszi|koszonom|kosz|koszke|koszonet|thx|thanks|kosz szepen|nagyon koszonom|szuper|kiraly|tok jo|ok|oke|rendben)\b/.test(t)) {
-      return { text: 'Szívesen! Jó főzést! 🍳' };
+      return { text: 'Szívesen! Jó főzést!' };
     }
 
     // 3) bevásárlólista: olvasás, majd felírás
@@ -479,9 +515,61 @@ window.App = window.App || {};
       return fridgeReply(ctx);
     }
 
-    // 8) kalória, tápérték: még nincs
-    if (/(kaloria|kcal|feherje|tapertek|szenhidrat|zsir tartalom|makro)/.test(t)) {
-      return { text: 'Tápértéket (kalória, fehérje) még nem számolok, ez egy későbbi verzióban jön. Addig a „könnyű”, „saláta” vagy „hús nélkül” szavakkal tudok szűrni.' };
+    // 8) V5.5: időzítő ("tegyél fel 10 perces időzítőt", "szólj 5 perc múlva")
+    const tm = t.match(/(\d+(?:[.,]\d+)?)\s*(perc|p\b|perces|mp|masodperc|ora|oras)/);
+    if (/(idozito|timer|szolj|jelezz|ebressz|figyelmeztess|tegyel fel|inditsd|stopper)/.test(t) && (tm || /fel ora|negyed ora/.test(t))) {
+      let sec = 0;
+      if (tm) { const v = parseFloat(tm[1].replace(',', '.')); sec = /^(mp|masodperc)/.test(tm[2]) ? v : /^ora/.test(tm[2]) ? v * 3600 : v * 60; }
+      else sec = /fel ora/.test(t) ? 1800 : 900;
+      sec = Math.max(5, Math.min(6 * 3600, Math.round(sec)));
+      const label = current ? current.name : (/(tojas)/.test(t) ? 'Tojás' : /(teszta)/.test(t) ? 'Tészta' : /(rizs)/.test(t) ? 'Rizs' : 'Időzítő');
+      return { text: 'Elindítottam: ' + fmtDur(sec) + '. Szólok, ha lejár (ha az app nyitva van).', timer: { sec: sec, label: label } };
+    }
+
+    // 9a) V5.5: mértékegységek ("hány gramm egy bögre liszt", "1 ek olaj hány ml")
+    if (/(hany|mennyi) (gramm|g|ml|dkg|deci|dl|kanal|ek|tk|bogre)|(bogre|evokanal|ek|teaskanal|tk|csipet|dl|deci|csesze|pohar) .*(hany|mennyi|az mennyi)|mennyi az a|atvaltas|atvaltani|hany gramm/.test(t)) {
+      const ing = App.findIngredients(raw)[0];
+      const row = CONV.find(function (c) { return ing && c.k.indexOf(ing) !== -1; });
+      const lines = ['1 evőkanál (ek) ≈ 15 ml, 1 teáskanál (tk) ≈ 5 ml', '1 bögre ≈ 2,5 dl (250 ml), 1 csésze ≈ 2,4 dl', '1 dl = 100 ml, 1 dkg = 10 g, 1 csipet ≈ 0,5 g'];
+      if (row) lines.unshift(names([ing])[0] + ': 1 bögre ≈ ' + row.cup + ' g, 1 ek ≈ ' + row.ek + ' g');
+      return { text: lines.join('\n') + (row ? '' : '\nHa megírod, miről van szó (pl. „1 bögre liszt”), grammban is megmondom.') };
+    }
+
+    // 9b) V5.5: tápérték – fehérje és becsült kalória egy receptre
+    if (/(kaloria|kcal|feherje|tapertek|szenhidrat|makro|hizlal|egeszseges)/.test(t) && !/(feherjedus|sok feherje|feherjes etel|valami feherjes)/.test(t)) {
+      const r0 = App.findRecipe(raw) || current;
+      if (r0 && App.recipeProtein) {
+        const p = Math.round(App.recipeProtein(r0));
+        const hs = App.healthScore ? App.healthScore(r0) : null;
+        return {
+          text: r0.name + ': kb. ' + p + ' g fehérje adagonként' + (hs !== null ? ', ' + (hs >= 2 ? 'könnyű, zöldségben gazdag' : hs >= 1 ? 'kiegyensúlyozott' : 'kiadósabb') + ' fogás' : '') +
+            '. Kalóriát nem számolok pontosan, mert a mennyiségek receptenként nagyon eltérnek.',
+          recipes: [r0.id], facts: [{ icon: 'dumbbell', val: p + ' g', lab: 'fehérje / adag' }, { icon: 'clock', val: r0.time + ' perc', lab: 'idő' }]
+        };
+      }
+      return { text: 'Melyik ételre vagy kíváncsi? Például: „mennyi fehérje van a csirkepaprikásban?” Ha fehérjedús ételt keresel, írd: „valami fehérjedús vacsora”.' };
+    }
+
+    // 9c) V5.5: meglepetés – egy véletlen étel, ami illik a hűtőhöz
+    if (/(lepj meg|meglepetes|meglep|dobj (egy|valamit)|random|veletlen|sorsolj|barmit mondj|dontsd el helyettem|dontsd el te)/.test(t)) {
+      const f0 = parseFilters(raw, t);
+      const pool = suggest([], f0, ctx).filter(function (x) { return x.missing.length <= 2 && !x.recent; }).slice(0, 30);
+      if (!pool.length) return { text: 'Most nem találtam olyat, amihez nem kellene sokat venni. Írd, mi van itthon, és abból sorsolok.' };
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      const dt = App.dishType ? App.dishType(pick.recipe) : null;
+      return { text: 'A sorsolás eredménye: ' + pick.recipe.name + (dt ? ' (' + lc(dt.name) + ')' : '') + '. ' + (pick.missing.length ? 'Ehhez csak ennyi kell még: ' + lc(names(pick.missing).join(', ')) + '.' : 'Minden megvan hozzá.'),
+        recipes: [pick.recipe.id], quick: ['Sorsolj újra', 'Valami gyorsat', 'Vega'],
+        actions: pick.missing.length ? [{ type: 'offer-list', recipeId: pick.recipe.id, items: names(pick.missing) }] : [] };
+    }
+
+    // 9d) V5.5: mit igyak hozzá?
+    if (/(mit igy|milyen bor|bort|sort|italt|ital|mit iszunk|mi illik hozza|koretnek mit|mit adjak melle)/.test(t)) {
+      const r0 = App.findRecipe(raw) || App.findRecipe(raw.split(/\s+az?\s+/).pop().replace(/(hoz|hez|höz|ban|ben)\b/gi, '')) || current || (ctx.last && ctx.last.pool && byId(ctx.last.pool[0]));
+      const stem = N(raw.split(/\s+az?\s+/).pop().replace(/(hoz|hez|höz|ban|ben)\b/gi, '')).trim();
+      const r1 = r0 || (stem.length >= 4 ? App.RECIPES.find(function (r) { return N(r.name).indexOf(stem) !== -1; }) : null);
+      if (!r1) return { text: 'Melyik ételhez? Például: „mit igyak a csirkepaprikáshoz?”' };
+      if (!r0) return { text: r1.name + ' mellé: ' + pairing(r1), recipes: [r1.id] };
+      return { text: r0.name + ' mellé: ' + pairing(r0), recipes: [r0.id] };
     }
 
     // 9) „mást”, „még” → az előző javaslatlista folytatása

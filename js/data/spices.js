@@ -139,7 +139,8 @@ App.SPICES = App.SPICES.concat([
   { id: 'ajvar', name: 'Ajvár', g: 'kulonleges' },
   { id: 'fines_herbes', name: 'Fines herbes (vegyes francia zöldfűszer)', g: 'kulonleges' },
   { id: 'vanilia_rud', name: 'Vaníliarúd', g: 'kulonleges' },
-  { id: 'fustolt_so', name: 'Füstölt só', g: 'kulonleges' }
+  { id: 'fustolt_so', name: 'Füstölt só', g: 'kulonleges' },
+  { id: 'berbere', name: 'Berbere (etióp chilis fűszerkeverék)', g: 'kulonleges' }
 ]);
 
 // Konyhák → fűszereik (a Fűszereim oldal „Konyhák szerint” nézete). A sorrend: a legfontosabb elöl.
@@ -164,5 +165,6 @@ App.SPICE_CUISINES = [
   { id: 'indonez', name: 'Indonéz', flag: '🇮🇩', spices: ['kecap', 'sambal', 'citromfu', 'kaffir', 'galangal', 'kurkuma', 'koriandermag'] },
   { id: 'mexikoi', name: 'Mexikói', flag: '🇲🇽', spices: ['romai_komeny', 'chipotle', 'ancho', 'achiote', 'mex_oregano', 'chilipor', 'taco', 'fahejrud', 'szegfubors'] },
   { id: 'amerikai', name: 'Amerikai', flag: '🇺🇸', spices: ['grill', 'cajun', 'fustoltpaprika', 'fokhagymapor', 'hagymapor', 'cayenne', 'fustolt_so'] },
-  { id: 'delamerikai', name: 'Perui és brazil', flag: '🇵🇪', spices: ['aji_amarillo', 'romai_komeny', 'oregano', 'koriander_level', 'edesnemes', 'fokhagymapor'] }
+  { id: 'delamerikai', name: 'Dél-amerikai', flag: '🇵🇪', spices: ['aji_amarillo', 'romai_komeny', 'oregano', 'koriander_level', 'achiote', 'edesnemes', 'chilipehely', 'fokhagymapor'] },
+  { id: 'afrikai', name: 'Nyugat- és kelet-afrikai', flag: '🇳🇬', spices: ['berbere', 'curry', 'gyomber_orolt', 'cayenne', 'kurkuma', 'kardamom', 'baberlevel', 'kakukkfu', 'piri_piri'] }
 ];

@@ -22,7 +22,8 @@ window.App = window.App || {};
     { id: 'brazil', name: 'Brazil', icon: '🇧🇷', country: 'BR' },
     { id: 'horvat', name: 'Horvát', icon: '🇭🇷', country: 'HR' },
     { id: 'koreai', name: 'Koreai', icon: '🇰🇷', country: 'KR' },
-    { id: 'libanoni', name: 'Libanoni', icon: '🇱🇧', country: 'LB' }
+    { id: 'libanoni', name: 'Libanoni', icon: '🇱🇧', country: 'LB' },
+    { id: 'afrikai', name: 'Afrikai', icon: '🌍', country: 'NG' }
   ];
   App.CUISINES = App.CUISINES || [];
   NEW.forEach(function (c) { if (!App.CUISINES.some(function (x) { return x.id === c.id; })) App.CUISINES.push(c); });
@@ -40,7 +41,10 @@ window.App = window.App || {};
     { key: 'reteslap', name: 'Réteslap / filo', cat: 'pekaru', days: 30, aliases: ['reteslap', 'retes lap', 'filo', 'yufka', 'phyllo'] },
     { key: 'tapioka', name: 'Tápióka keményítő', cat: 'kamra', days: 365, aliases: ['tapioka', 'tapiokakemenyito', 'tapioka liszt', 'manioka'] },
     { key: 'suritett_tej', name: 'Sűrített tej (cukrozott)', cat: 'kamra', days: 365, aliases: ['suritett tej', 'suritett', 'tejsuritmeny', 'gloria'] },
-    { key: 'babcsira', name: 'Babcsíra', cat: 'zoldseg', days: 4, aliases: ['babcsira', 'szojacsira', 'mungobab csira'] }
+    { key: 'babcsira', name: 'Babcsíra', cat: 'zoldseg', days: 4, aliases: ['babcsira', 'szojacsira', 'mungobab csira'] },
+    { key: 'mogyorovaj', name: 'Mogyoróvaj (földimogyoró)', cat: 'kamra', days: 180, aliases: ['mogyorovaj', 'foldimogyoro vaj', 'peanut butter', 'mogyoro vaj'] },
+    { key: 'batata', name: 'Édesburgonya (batáta)', cat: 'zoldseg', days: 21, aliases: ['batata', 'edesburgonya', 'edes burgonya'] },
+    { key: 'masarepa', name: 'Előfőzött kukoricaliszt (masarepa)', cat: 'kamra', days: 365, aliases: ['masarepa', 'pan kukoricaliszt', 'harina pan', 'elofozott kukoricaliszt'] }
   ];
   ING.forEach(function (i) { if (!App.INGREDIENTS.some(function (x) { return x.key === i.key; })) App.INGREDIENTS.push(i); });
 
@@ -49,16 +53,16 @@ window.App = window.App || {};
   App.EXTRA_PRICES = {
     miso: ['kg', 6500, 0.3], gochujang: ['kg', 8000, 0.25], kimchi: ['kg', 4500, 0.3], rizspapir: ['kg', 6000, 0.2],
     leveles: ['kg', 2300, 0.275], reteslap: ['kg', 2600, 0.4], tapioka: ['kg', 3200, 0.4], suritett_tej: ['kg', 2600, 0.397, 0.397],
-    babcsira: ['kg', 2600, 0.2]
+    babcsira: ['kg', 2600, 0.2], mogyorovaj: ['kg', 3800, 0.35], batata: ['kg', 1300, 1], masarepa: ['kg', 2400, 1]
   };
 
   // Allergének az új alapanyagokra
   (App.ALLERGENS || []).forEach(function (a) {
-    const add = { laktoz: ['suritett_tej'], gluten: ['leveles', 'reteslap', 'miso', 'gochujang'], hal: ['halszosz'] }[a.id];
+    const add = { laktoz: ['suritett_tej'], gluten: ['leveles', 'reteslap', 'miso', 'gochujang'], hal: ['halszosz'], dio: ['mogyorovaj'] }[a.id];
     if (add) add.forEach(function (k) { if (a.keys.indexOf(k) === -1) a.keys.push(k); });
   });
 
   // A régi „mediterrán” és „dél-amerikai” receptek is a saját országukhoz kerülnek a térképen (today.js BY_ID).
-  App.CONTINENT_ORDER = ['EU', 'AS', 'ME', 'NA', 'SA'];
-  App.CONTINENT_ICON = { EU: '🏰', AS: '🏯', ME: '🕌', NA: '🗽', SA: '🌴' };
+  App.CONTINENT_ORDER = ['EU', 'AS', 'AF', 'NA', 'SA'];
+  App.CONTINENT_ICON = { EU: '🏰', AS: '🏯', AF: '🌍', NA: '🗽', SA: '🌴' };
 })();

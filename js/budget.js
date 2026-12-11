@@ -298,6 +298,16 @@ window.App = window.App || {};
   App.NOT_MAIN = NOT_MAIN;
   // Jelöltek a tervhez: főétel, nem tiltott, kezdőnek nem nehéz, időkorlát
   App.planCandidates = function (opts) {
+    const all = planBase(opts);
+    // V5.5: választható országok; ha túl kevés étel maradna, inkább az összesből válogatunk
+    if (opts.countries && opts.countries.length && App.recipeCountry) {
+      const set = {}; opts.countries.forEach(function (c) { set[c] = true; });
+      const sel = all.filter(function (r) { return set[App.recipeCountry(r)]; });
+      if (sel.length >= Math.max(5, Math.ceil((opts.days || 7) * 0.8))) return sel;
+    }
+    return all;
+  };
+  function planBase(opts) {
     const beginner = opts.profile && opts.profile.skill === 'kezdo';
     return App.RECIPES.filter(function (r) {
       return !r.noSuggest && (r.meal.indexOf('ebed') !== -1 || r.meal.indexOf('vacsora') !== -1) && r.meal.indexOf('desszert') === -1 &&
@@ -306,7 +316,8 @@ window.App = window.App || {};
         (opts.goal !== 'vega' || App.isVega(r)) &&
         (!opts.profile || App.recipeAllowed(r, opts.profile).ok);
     });
-  };
+  }
+  App.planBase = planBase;
 
   // Hozzávalók szükséglete egy főzéshez (alapegységben); null mennyiség = nem értelmezhető
   function needsOf(r, servings) {

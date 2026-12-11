@@ -295,6 +295,7 @@ window.App = window.App || {};
     isWished: function (recipeId) { return state.wishlist.some(function (x) { return x.recipeId === recipeId; }); },
 
     // --- V3: chat napló ---
+    touch: function () { persist(); },
     addChat: function (m) {
       state.chat.push(Object.assign({ at: Date.now() }, m));
       if (state.chat.length > 60) state.chat = state.chat.slice(-60);
