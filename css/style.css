@@ -901,3 +901,27 @@ input::placeholder { text-overflow: ellipsis; }
 .r-mapwrap > summary::-webkit-details-marker { display: none; }
 .r-mapwrap > summary .ico { color: var(--accent); }
 .r-mapwrap[open] > summary { margin-bottom: 8px; }
+
+/* ---------- V6: Fiók – Egyedül / Háztartás ---------- */
+#hh-card label.small { display: flex; flex-direction: column; gap: 6px; }
+#hh-card .seg button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+#hh-card .chips { margin: 0; }
+#hh-card .chip:disabled { opacity: .4; cursor: default; }
+.hh-box { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: var(--radius-sm); background: var(--surface-2); border: 1px solid var(--line); }
+.hh-warn { display: flex; gap: 6px; align-items: flex-start; margin: 0; color: var(--warn); }
+.hh-code-in { text-transform: uppercase; letter-spacing: .18em; font-family: var(--font-mono); font-size: 18px; text-align: center; }
+.hh-head { display: flex; align-items: center; gap: 12px; }
+.hh-head .btn { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.hh-title { font-weight: 800; font-size: 18px; }
+.hh-code { font-family: var(--font-mono); letter-spacing: .08em; color: var(--text); }
+.hh-members { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.hh-members li { display: flex; align-items: center; gap: 10px; }
+.hh-av { width: 32px; height: 32px; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; background: var(--accent); color: var(--accent-ink); }
+.hh-free .hh-av { background: none; color: var(--muted); border: 1.5px dashed var(--muted); }
+.hh-sync { align-items: center; gap: 8px; }
+.sync-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--muted); vertical-align: middle; }
+.sync-dot.ok { background: #2e9d5b; }
+.sync-dot.off { background: var(--warn); }
+.sync-dot.err { background: var(--danger); }
+.btn.loading { opacity: .6; pointer-events: none; }
+.by-tag { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; color: var(--accent); border: 1px solid currentColor; vertical-align: 1px; white-space: nowrap; }

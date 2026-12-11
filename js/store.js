@@ -31,9 +31,13 @@ window.App = window.App || {};
       spices: null,
       // V5.1: mit mutatott már a Ma oldal ({ id: { d: utolsó nap, n: hányszor } }) és a választott alkalom
       seen: {},
-      todayPrefs: { filter: 'mind', occasion: 'csaladi' }
+      todayPrefs: { filter: 'mind', occasion: 'csaladi' },
+      // V6: fiók – Egyedül vagy Háztartás (max 5 fő, közös hűtő, lista, blokkok)
+      household: { mode: 'egyedul', size: 2, name: '', me: null, code: null, members: [] }
     };
   }
+  // V6: a háztartásban közös mezők (a többi – ízlés, napló, chat – mindenkinek saját)
+  const SHARED_KEYS = ['items', 'shopping', 'receipts', 'staples', 'prices', 'plan'];
 
   function safeRead() {
     try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; }
@@ -46,11 +50,16 @@ window.App = window.App || {};
   Object.keys(def.profile).forEach(function (k) { if (state.profile[k] === undefined) state.profile[k] = def.profile[k]; });
   Object.keys(def.planSettings).forEach(function (k) { if (state.planSettings[k] === undefined) state.planSettings[k] = def.planSettings[k]; });
 
+  Object.keys(def.household).forEach(function (k) { if (state.household[k] === undefined) state.household[k] = def.household[k]; });
+
   const listeners = [];
-  function persist() {
+  // source: 'remote' ha a változás a háztartás többi tagjától jött (a szinkron ezt nem küldi vissza)
+  function persist(source) {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { console.warn('Mentés nem sikerült', e); }
-    listeners.forEach(function (fn) { fn(state); });
+    listeners.forEach(function (fn) { fn(state, source || 'local'); });
   }
+  // ki vette fel (csak háztartásban jelenik meg)
+  function by() { const h = state.household; return h && h.mode === 'haztartas' && h.code && h.me ? h.me.name : undefined; }
 
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
   function today() { const d = new Date(); d.setHours(0, 0, 0, 0); return d; }
@@ -124,6 +133,7 @@ window.App = window.App || {};
         source: opts.source || 'kezi'
       };
       if (prod) item.productId = prod.id;
+      if (by()) item.by = by();
       state.items.push(item);
       persist();
       return item;
@@ -227,6 +237,7 @@ window.App = window.App || {};
         const it = { id: uid(), name: label, key: key, done: false, recipeId: recipeId || null, qty: 1 };
         if (recipeId) it.recipes = [recipeId];
         if (o.q) { it.need = o.q; it.unit = o.unit; it.amount = fmt(o.q, o.unit); }
+        if (by()) it.by = by();
         state.shopping.push(it);
         added++;
       });
@@ -375,7 +386,9 @@ window.App = window.App || {};
     },
 
     logReceipt: function (store, count, spend) {
-      state.receipts.push({ id: uid(), date: isoDate(new Date()), store: store, items: count, spend: spend || null });
+      const rc = { id: uid(), date: isoDate(new Date()), store: store, items: count, spend: spend || null };
+      if (by()) rc.by = by();
+      state.receipts.push(rc);
       if (state.receipts.length > 50) state.receipts.shift();
       persist();
     },
@@ -393,7 +406,9 @@ window.App = window.App || {};
       const parsed = JSON.parse(text);
       if (!parsed || !Array.isArray(parsed.items)) throw new Error('Nem Hűtő app mentés');
       const d = defaultState();
+      const hh = state.household; // V6: a háztartás-tagság nem a mentésfájlból jön
       state = Object.assign(d, parsed);
+      state.household = hh || d.household;
       state.profile = Object.assign(defaultState().profile, parsed.profile || {});
       Object.keys(defaultState()).forEach(function (k) {
         if (Array.isArray(defaultState()[k]) && !Array.isArray(state[k])) state[k] = [];
@@ -401,6 +416,28 @@ window.App = window.App || {};
       persist();
     },
     reset: function () { state = defaultState(); persist(); },
+
+    // --- V6: háztartás ---
+    uid: uid,
+    SHARED_KEYS: SHARED_KEYS,
+    setHousehold: function (patch) { Object.assign(state.household, patch); persist('household'); },
+    // a közös rész másolata (a szinkron ezt hasonlítja össze és küldi fel)
+    sharedDoc: function () {
+      const d = {};
+      SHARED_KEYS.forEach(function (k) { d[k] = state[k] === undefined ? null : JSON.parse(JSON.stringify(state[k])); });
+      return d;
+    },
+    // a többiek változásainak beírása (nem indít újabb feltöltést)
+    applyShared: function (doc) {
+      SHARED_KEYS.forEach(function (k) {
+        if (!(k in doc)) return;
+        const v = doc[k];
+        if (k === 'plan') state.plan = v || null;
+        else if (Array.isArray(def[k])) state[k] = Array.isArray(v) ? v : [];
+        else state[k] = v && typeof v === 'object' ? v : {};
+      });
+      persist('remote');
+    },
 
     // csak tesztekhez
     _setState: function (s) { state = Object.assign(defaultState(), s); }

@@ -624,7 +624,7 @@
         html += '<div class="item fridge-item" data-id="' + it.id + '">' +
           '<span class="fresh ' + fresh + '" aria-hidden="true"></span>' +
           '<div class="grow"><div class="name">' + esc(it.name) + '</div>' +
-          '<div class="badges">' + expiryBadge(it) + certaintyBadge(it) + (it.key ? '' : '<span class="badge">nincs receptben</span>') + '</div></div>' +
+          '<div class="badges">' + expiryBadge(it) + certaintyBadge(it) + (it.key ? '' : '<span class="badge">nincs receptben</span>') + byTag(it.by) + '</div></div>' +
           '<div class="qty"><button class="btn icon" data-act="minus" aria-label="kevesebb">−</button><b>' + qtyLabel(it) + '</b>' +
           '<button class="btn icon" data-act="plus" aria-label="több">+</button></div>' +
           '<button class="btn icon edit" data-act="edit" aria-label="szerkesztés">' + ICON.edit + '</button>' +
@@ -2206,7 +2206,7 @@
       const amt = s.amount || (!s.fromPlan && s.qty > 1 ? s.qty + '×' : '');
       return '<div class="item ls-item' + (s.done ? ' done' : '') + '" data-lid="' + s.id + '">' +
         '<input type="checkbox" class="lcheck"' + (s.done ? ' checked' : '') + ' aria-label="megvettem">' +
-        '<div class="grow"><div class="name">' + esc(s.name) + (amt ? ' <span class="ls-amt">' + esc(amt) + '</span>' : '') + '</div>' + (rn.length ? '<div class="small muted ls-rec">' + esc(rn.join(', ')) + '</div>' : '') + '</div>' +
+        '<div class="grow"><div class="name">' + esc(s.name) + (amt ? ' <span class="ls-amt">' + esc(amt) + '</span>' : '') + byTag(s.by) + '</div>' + (rn.length ? '<div class="small muted ls-rec">' + esc(rn.join(', ')) + '</div>' : '') + '</div>' +
         (s.price ? '<span class="small muted" style="white-space:nowrap">~' + App.fmtFt(App.roundFt(s.price)) + '</span>' : '') +
         '<button class="btn icon" data-ldel="1" aria-label="törlés">' + ICON.close + '</button></div>';
     }
@@ -2436,6 +2436,162 @@
     if (msgs.length || ui.chatTyping) window.scrollTo(0, document.body.scrollHeight);
   }
 
+  // ---------- V6: Fiók – Egyedül / Háztartás ----------
+  function hhOn() { const h = S.get().household; return !!(h && h.mode === 'haztartas' && h.code); }
+  function byTag(name) {
+    const h = S.get().household;
+    if (!name || !hhOn() || (h.me && h.me.name === name)) return '';
+    return '<span class="by-tag">' + esc(name) + '</span>';
+  }
+  function initials(n) { return String(n || '?').trim().split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase(); }
+  function syncLine() {
+    const s = App.sync.status();
+    const t = s.lastOk ? new Date(s.lastOk).toLocaleTimeString('hu-HU', { hour: '2-digit', minute: '2-digit' }) : '';
+    if (s.state === 'offline') return '<span class="sync-dot off"></span>Nincs internet. Amint lesz, feltöltöm a változásokat.';
+    if (s.state === 'error') return '<span class="sync-dot err"></span>Most nem sikerült szinkronizálni' + (t ? ' (utoljára ' + t + ')' : '') + '.';
+    if (s.state === 'syncing' && !t) return '<span class="sync-dot"></span>Szinkronizálás…';
+    return '<span class="sync-dot ok"></span>Közös adat naprakész' + (t ? ', ' + t : '');
+  }
+  function sizeChips(cur, min, attr) {
+    return '<div class="chips">' + [2, 3, 4, 5].map(function (n) {
+      const dis = n < min;
+      return '<button class="chip' + (n === cur ? ' on' : '') + '" ' + attr + '="' + n + '"' + (dis ? ' disabled' : '') + ' aria-pressed="' + (n === cur) + '">' + n + ' fő</button>';
+    }).join('') + '</div>';
+  }
+  function householdCardHtml() {
+    const h = S.get().household;
+    const mode = h.mode === 'haztartas' ? 'haztartas' : 'egyedul';
+    const ok = App.sync.configured();
+    let html = '<div class="card stack" id="hh-card"><h2>Fiók</h2>' +
+      '<div class="seg" role="radiogroup" aria-label="Fiók típusa">' + [['egyedul', 'Egyedül'], ['haztartas', 'Háztartás']].map(function (x) {
+        return '<button data-hhmode="' + x[0] + '" class="' + (mode === x[0] ? 'on' : '') + '" role="radio" aria-checked="' + (mode === x[0]) + '">' + App.ico(x[0] === 'egyedul' ? 'smile' : 'users', 16) + ' ' + x[1] + '</button>';
+      }).join('') + '</div>';
+    if (mode === 'egyedul') {
+      return html + '<p class="small muted" style="margin:0">Minden adat csak ezen a telefonon van, internet és bejelentkezés nélkül. Ha a lakótársaiddal, családoddal közös hűtőt és bevásárlólistát szeretnél, válts Háztartásra.</p></div>';
+    }
+    const myName = (h.me && h.me.name) || '';
+    if (!h.code) {
+      html += '<p class="small muted" style="margin:0">Háztartásban akár 5-en használjátok ugyanazt a hűtőt, bevásárlólistát és heti tervet, és bárki feltölthet blokkot. Az ízlésprofil, a napló és a chat mindenkinek saját marad.</p>' +
+        (ok ? '' : '<p class="small hh-warn">' + App.ico('alert', 15) + ' A közös szerver még nincs bekapcsolva ebben a verzióban, ezért most csak helyben tudod beállítani.</p>') +
+        '<label class="small"><span><b>A neved</b> <span class="muted">(ezt látják a többiek)</span></span><input type="text" id="hh-me" maxlength="24" placeholder="pl. Dani" value="' + esc(myName) + '" autocomplete="nickname"></label>' +
+        '<div class="hh-box"><div class="small"><b>Új háztartás</b></div>' +
+        '<label class="small"><span>Neve <span class="muted">(nem kötelező)</span></span><input type="text" id="hh-name" maxlength="40" placeholder="pl. Radnóti 12" value="' + esc(h.name || '') + '"></label>' +
+        '<div class="small">Hány fő lehet benne?</div>' + sizeChips(h.size || 2, 2, 'data-hhsize') +
+        '<button class="btn primary block" id="hh-create"' + (ok ? '' : ' disabled') + '>' + App.ico('home', 16) + ' Háztartás létrehozása</button>' +
+        '<p class="small muted" style="margin:0">A mostani hűtőd, listád és blokkjaid lesznek a közös kiindulás.</p></div>' +
+        '<div class="hh-box"><div class="small"><b>Csatlakozás meghívókóddal</b></div>' +
+        '<input type="text" id="hh-code" maxlength="9" placeholder="pl. K7MQ2X9A" value="' + esc(ui.joinCode || '') + '" autocapitalize="characters" autocomplete="off" spellcheck="false" class="hh-code-in" aria-label="Meghívókód">' +
+        '<label class="check"><input type="checkbox" id="hh-bring"> Az eddigi hűtőm és listám is kerüljön a közösbe</label>' +
+        '<button class="btn block" id="hh-join"' + (ok ? '' : ' disabled') + '>' + App.ico('arrowR', 16) + ' Csatlakozás</button></div>';
+      return html + '</div>';
+    }
+    const members = h.members || [];
+    html += '<div class="hh-head"><div class="grow"><div class="hh-title">' + esc(h.name || 'Háztartás') + '</div>' +
+      '<div class="small muted">' + members.length + ' / ' + h.size + ' fő · kód: <b class="hh-code">' + esc(h.code) + '</b></div></div>' +
+      '<button class="btn" id="hh-invite">' + App.ico('share', 16) + ' Meghívás</button></div>' +
+      '<ul class="hh-members">' + members.map(function (m) {
+        const mine = h.me && m.id === h.me.id;
+        return '<li><span class="hh-av" aria-hidden="true">' + esc(initials(m.name)) + '</span><span class="grow">' + esc(m.name || 'Névtelen') + (mine ? ' <span class="muted small">(te)</span>' : '') + '</span></li>';
+      }).join('') +
+      (members.length < h.size ? '<li class="hh-free"><span class="hh-av" aria-hidden="true">' + App.ico('plus', 14) + '</span><span class="grow muted small">Még ' + (h.size - members.length) + ' hely szabad. Küldd el a meghívót.</span></li>' : '') + '</ul>' +
+      '<div class="small">Hány fő lehet benne?</div>' + sizeChips(h.size, Math.max(2, members.length), 'data-hhsz') +
+      '<label class="small"><b>A neved</b><input type="text" id="hh-me2" maxlength="24" value="' + esc(myName) + '" autocomplete="nickname"></label>' +
+      '<p class="small muted" style="margin:0">Közös: hűtő, bevásárlólista, blokkok, heti terv, „mindig van otthon”. Saját: ízlésprofil, napló, chat.</p>' +
+      '<div class="row hh-sync"><span class="small grow" id="hh-sync">' + syncLine() + '</span><button class="btn icon" id="hh-refresh" aria-label="Frissítés most">' + App.ico('refresh', 18) + '</button></div>' +
+      '<button class="btn danger" id="hh-leave">Kilépés a háztartásból</button>';
+    return html + '</div>';
+  }
+  function bindHousehold() {
+    const h = S.get().household;
+    const busy = function (b, on) { if (b) { b.disabled = on; b.classList.toggle('loading', on); } };
+    view.querySelectorAll('[data-hhmode]').forEach(function (b) {
+      b.onclick = function () {
+        const m = b.getAttribute('data-hhmode');
+        if (m === h.mode) return;
+        if (m === 'egyedul' && h.code) {
+          if (!confirm('Kilépsz a háztartásból? A közös hűtő és lista a többieknél megmarad.')) return;
+          App.sync.leave().then(function () { S.setHousehold({ mode: 'egyedul' }); toast('Kiléptél, most egyedül használod'); render(); });
+          return;
+        }
+        S.setHousehold({ mode: m });
+        render();
+      };
+    });
+    view.querySelectorAll('[data-hhsize]').forEach(function (b) {
+      b.onclick = function () { S.setHousehold({ size: parseInt(b.getAttribute('data-hhsize'), 10) }); view.querySelectorAll('[data-hhsize]').forEach(function (x) { x.classList.toggle('on', x === b); }); };
+    });
+    view.querySelectorAll('[data-hhsz]').forEach(function (b) {
+      b.onclick = function () {
+        const n = parseInt(b.getAttribute('data-hhsz'), 10);
+        App.sync.settings(undefined, n).then(function () { toast('Most már ' + n + ' fő lehet a háztartásban'); render(); }, function (e) { toast(App.sync.errText(e)); });
+      };
+    });
+    const meIn = document.getElementById('hh-me');
+    if (meIn) meIn.onchange = function () { const n = meIn.value.trim(); if (n) S.setHousehold({ me: Object.assign({ id: S.uid() + S.uid() }, h.me || {}, { name: n }) }); };
+    const nameIn = document.getElementById('hh-name');
+    if (nameIn) nameIn.onchange = function () { S.setHousehold({ name: nameIn.value.trim() }); };
+    const codeIn = document.getElementById('hh-code');
+    if (codeIn) codeIn.oninput = function () { ui.joinCode = codeIn.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); };
+    function needName() {
+      const n = (document.getElementById('hh-me') || {}).value || '';
+      if (!n.trim()) { toast('Előbb írd be a neved'); document.getElementById('hh-me').focus(); return null; }
+      return n.trim();
+    }
+    const cr = document.getElementById('hh-create');
+    if (cr) cr.onclick = function () {
+      const n = needName(); if (!n) return;
+      busy(cr, true);
+      App.sync.create(n, nameIn.value.trim(), S.get().household.size || 2).then(function () {
+        toast('Kész a háztartás. Küldd el a meghívót a többieknek.'); render();
+      }, function (e) { busy(cr, false); toast(App.sync.errText(e)); });
+    };
+    const jn = document.getElementById('hh-join');
+    if (jn) jn.onclick = function () {
+      const n = needName(); if (!n) return;
+      const code = (codeIn.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (code.length < 6) { toast('Írd be a 8 jegyű meghívókódot'); codeIn.focus(); return; }
+      busy(jn, true);
+      App.sync.join(code, n, document.getElementById('hh-bring').checked).then(function (r) {
+        ui.joinCode = '';
+        toast('Csatlakoztál: ' + r.name); render();
+      }, function (e) { busy(jn, false); toast(App.sync.errText(e)); });
+    };
+    const inv = document.getElementById('hh-invite');
+    if (inv) inv.onclick = function () {
+      const link = App.sync.inviteLink();
+      const text = 'Csatlakozz a háztartásomhoz a Hűtő appban (' + (h.name || 'Háztartás') + '). Kód: ' + h.code + '\n' + link;
+      const copy = function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast('Meghívó a vágólapon'); }, function () { prompt('Másold ki:', text); });
+        else prompt('Másold ki:', text);
+      };
+      if (navigator.share) navigator.share({ title: 'Hűtő app meghívó', text: text }).catch(function (e) { if (!e || e.name !== 'AbortError') copy(); });
+      else copy();
+    };
+    const me2 = document.getElementById('hh-me2');
+    if (me2) me2.onchange = function () { App.sync.rename(me2.value).then(function () { toast('Név mentve'); render(); }, function (e) { toast(App.sync.errText(e)); }); };
+    const rf = document.getElementById('hh-refresh');
+    if (rf) rf.onclick = function () { busy(rf, true); App.sync.now().then(function () { busy(rf, false); render(); }); };
+    const lv = document.getElementById('hh-leave');
+    if (lv) lv.onclick = function () {
+      if (!confirm('Biztosan kilépsz? A közös hűtő és lista a többieknél megmarad.')) return;
+      App.sync.leave().then(function () { toast('Kiléptél a háztartásból'); render(); });
+    };
+  }
+  // a többiek változásai: újrarajzolás, ha épp nem gépelsz és nincs nyitva ablak
+  let remotePending = false;
+  function remoteRefresh() {
+    const a = document.activeElement;
+    const typing = a && (a.tagName === 'INPUT' && !/checkbox|radio|button|submit|file/.test(a.type) || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT');
+    if (modal.open || typing || ui.tab === 'chat') { remotePending = true; return; }
+    remotePending = false;
+    const y = window.scrollY; render(); window.scrollTo(0, y);
+  }
+  App.sync.onRemote(remoteRefresh);
+  App.sync.setToast(function (m) { toast(m); });
+  App.sync.onStatus(function () { const el = document.getElementById('hh-sync'); if (el) el.innerHTML = syncLine(); });
+  document.addEventListener('focusout', function () { setTimeout(function () { if (remotePending) remoteRefresh(); }, 300); });
+  modal.addEventListener('close', function () { setTimeout(function () { if (remotePending) remoteRefresh(); }, 50); });
+
   // ---------- Beállítások ----------
   function renderSettings() {
     const st = S.get();
@@ -2443,7 +2599,7 @@
     const staples = App.INGREDIENTS.filter(function (i) { return i.cat === 'fuszer'; });
     const allergyNames = p.allergies.map(function (id) { const a = App.ALLERGENS.find(function (x) { return x.id === id; }); return a ? a.name : id; });
     const waste = S.wasteThisMonth();
-    view.innerHTML = '<div class="card stack"><h2>Ízlésprofil</h2>' +
+    view.innerHTML = householdCardHtml() + '<div class="card stack"><h2>Ízlésprofil</h2>' +
       '<div class="small"><b>Nem szeretem:</b> ' + (p.dislikes.length ? esc(p.dislikes.map(ingName).join(', ')) : '<span class="muted">semmi</span>') + '</div>' +
       '<div class="small"><b>Allergia, étrend:</b> ' + (allergyNames.length ? esc(allergyNames.join(', ')) : '<span class="muted">nincs</span>') + '</div>' +
       '<div class="small"><b>Tudásszint:</b> ' + (p.skill === 'halado' ? 'haladó' : 'kezdő (magyarázatokkal)') + '</div>' +
@@ -2454,14 +2610,15 @@
       }).join('') + '</div>' +
       '<button class="card stat-teaser" data-goto="stat"><span class="st-ico">' + App.ico('chart', 22) + '</span><span class="grow"><b>Statisztika</b><span class="small muted">költés, pazarlás, kedvencek, éves összefoglaló</span></span><span aria-hidden="true">›</span></button>' +
       '<div class="card stack"><h2>Adatok</h2>' +
-      '<p class="small muted" style="margin:0">Minden adat most ezen az eszközön, a böngészőben van. Beolvasott blokkok: ' + st.receipts.length +
+      '<p class="small muted" style="margin:0">' + (hhOn() ? 'A hűtő, a lista és a blokkok a háztartással közösek, a többi csak ezen az eszközön van. ' : 'Minden adat most ezen az eszközön, a böngészőben van. ') + 'Beolvasott blokkok: ' + st.receipts.length +
       ', megtanult blokksorok: ' + Object.keys(st.aliases).length + ', főzések: ' + st.history.length +
       ', ebben a hónapban kidobva: ' + waste.length + '.</p>' +
       '<div class="row wrap"><button class="btn" id="st-export">Mentés fájlba</button>' +
       '<label class="btn">Visszatöltés fájlból<input type="file" id="st-import" accept="application/json" hidden></label>' +
       '<button class="btn danger" id="st-reset">Minden törlése</button></div></div>' +
-      '<p class="small muted" style="text-align:center">Hűtő app · V5.4 · ' + App.RECIPES.length + ' recept, ' + App.INGREDIENTS.length + ' alapanyag</p>';
+      '<p class="small muted" style="text-align:center">Hűtő app · V6 · ' + App.RECIPES.length + ' recept, ' + App.INGREDIENTS.length + ' alapanyag</p>';
 
+    bindHousehold();
     document.getElementById('st-profile').onclick = function () { onboarding(0); };
     view.querySelectorAll('[data-staple]').forEach(function (cb) {
       cb.onchange = function () { S.setStaple(cb.getAttribute('data-staple'), cb.checked); };
@@ -2479,7 +2636,8 @@
         .catch(function (err) { toast('Hiba: ' + (err instanceof SyntaxError ? 'ez nem Hűtő app mentésfájl' : err.message)); });
     };
     document.getElementById('st-reset').onclick = function () {
-      if (confirm('Biztosan törlöd a hűtő tartalmát és minden beállítást? Ez nem vonható vissza.')) {
+      if (confirm(hhOn() ? 'Biztosan törlöd? Ezzel ki is lépsz a háztartásból (a közös adat a többieknél megmarad). Ez nem vonható vissza.' : 'Biztosan törlöd a hűtő tartalmát és minden beállítást? Ez nem vonható vissza.')) {
+        if (hhOn()) App.sync.leave();
         S.reset();
         Object.assign(ui, { receipt: null, chatRecipe: null, forOthers: false, todayQuick: false, urgentFirst: false, recipeView: 'osszes', recipeCuisine: 'mind', recipeSearch: '', rCont: null, rCtry: null });
         toast('Törölve');
@@ -2542,6 +2700,20 @@
   });
   document.querySelectorAll('.tabbar button').forEach(function (b) { b.onclick = function () { go(b.getAttribute('data-tab')); }; });
   document.getElementById('go-settings').onclick = function () { go('beallitasok'); };
+
+  // V6: meghívó link (…/?join=KÓD) → Fiók oldal, kitöltött kóddal
+  (function handleJoin() {
+    const q = new URLSearchParams(location.search);
+    const code = (q.get('join') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!code) return;
+    history.replaceState(null, '', location.pathname);
+    const h = S.get().household;
+    if (h.code === code) return;
+    if (h.code) { setTimeout(function () { toast('Már egy másik háztartásban vagy. Előbb lépj ki belőle.'); }, 300); ui.tab = 'beallitasok'; return; }
+    ui.joinCode = code;
+    S.setHousehold({ mode: 'haztartas' });
+    ui.tab = 'beallitasok';
+  })();
 
   // Megosztás más appból (Android: TikTok / Insta / YouTube → Megosztás → Hűtő app)
   (function handleShare() {
