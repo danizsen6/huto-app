@@ -197,7 +197,8 @@
   function toast(msg) {
     const t = document.getElementById('toast');
     // nyitott ablak (recept, profil) fölött is látszódjon: a dialógus a legfelső rétegben van
-    const host = modal.open ? modal : document.body;
+    const cm = document.querySelector('dialog.cookmode[open]');
+    const host = cm || (modal.open ? modal : document.body);
     if (t.parentNode !== host) host.appendChild(t);
     t.textContent = msg; t.hidden = false;
     clearTimeout(toast._t);
@@ -845,7 +846,7 @@
         return '<div class="cu-bar"><span class="cu-name">' + cc.icon + ' ' + esc(cc.name) + '</span><span class="cu-track"><i style="width:' + Math.round(x.cuisines[c] / mx * 100) + '%"></i></span><span class="cu-n">' + x.cuisines[c] + '</span></div>';
       }).join('');
     } else {
-      html += '<p class="small muted" style="margin:0">Ha egy receptnél az „Ezt főzöm” gombot nyomod, itt látod a kedvenceidet, a konyhákat és az átlagos adagárat.</p>';
+      html += '<p class="small muted" style="margin:0">Ha egy receptet a Főzés módban végigfőzöl (vagy ott rögzíted), itt látod a kedvenceidet, a konyhákat és az átlagos adagárat.</p>';
     }
     html += '</div>';
     if (period === 'ev' && x.cooked) {
@@ -1645,7 +1646,7 @@
       '<nav class="rv-jump"><button data-jump="rv-sec-ing">Hozzávalók</button><button data-jump="rv-sec-steps">Elkészítés · ' + r.steps.length + ' lépés</button></nav>' +
       '<div class="rv-sec-h" id="rv-sec-ing"><h3>Hozzávalók</h3>' + ring + '</div><div id="rv-ings">' + ingsBlock(srv0) + '</div>' +
       (s.missing.length ? '<p class="small">' + App.ico('cart', 14) + ' Vásárolni kell: <b>' + s.missing.map(ingName).map(esc).join(', ') + '</b></p>' : '') +
-      '<div class="rv-sec-h" id="rv-sec-steps"><h3>Elkészítés</h3><button class="chip on" id="rv-cookmode">' + App.ico('book', 15) + ' Lépésenként</button></div>' +
+      '<div class="rv-sec-h" id="rv-sec-steps"><h3>Elkészítés</h3><button class="chip on" id="rv-cookmode">' + App.ico('chef', 15) + ' Főzés mód</button></div>' +
       '<p class="small muted" style="margin:-4px 0 8px">Koppints egy lépésre, ha megvan.</p><ol class="steps rv-steps">' + steps + '</ol>' +
       (r.tip ? '<div class="rv-tip"><b>' + App.ico('bulb', 15) + ' Tipp:</b> ' + esc(r.tip) + '</div>' : '') +
       (r.src ? '<p class="small"><a href="' + esc(r.src) + '" target="_blank" rel="noopener">' + App.ico('heart', 14) + ' Az eredeti recept anya blogján ↗</a></p>' : '') +
@@ -1654,7 +1655,7 @@
       '<button class="btn icon-btn' + (S.isWished(r.id) ? ' on' : '') + '" id="rv-wish" aria-label="' + (S.isWished(r.id) ? 'Mentve' : 'Mentés') + '">' + App.ico(S.isWished(r.id) ? 'starFill' : 'star', 20) + '</button>' +
       (s.missing.length ? '<button class="btn icon-btn" id="rv-list" aria-label="Hiányzók listára"' + (s.missing.every(onList) ? ' disabled' : '') + '>' + App.ico(s.missing.every(onList) ? 'check' : 'cart', 20) + (s.missing.every(onList) ? '' : '<i class="nb">' + s.missing.length + '</i>') + '</button>' : '') +
       '<button class="btn icon-btn" id="rv-ask" aria-label="Kérdezek">' + App.ico('chat', 20) + '</button>' +
-      '<button class="btn primary grow" id="rv-cook">Ezt főzöm</button></div>', keepScroll);
+      '<button class="btn primary grow" id="rv-cook">Főzés mód</button></div>', keepScroll);
     modalBody.querySelectorAll('[data-jump]').forEach(function (b) { b.onclick = function () { const t = document.getElementById(b.getAttribute('data-jump')); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
     modalBody.querySelectorAll('.rv-steps [data-step]').forEach(function (li) {
       li.onclick = function (e) { if (e.target.closest('a')) return; li.classList.toggle('done'); };
@@ -1677,42 +1678,23 @@
       lb.innerHTML = App.ico('check', 20); lb.disabled = true;
     };
     document.getElementById('rv-ask').onclick = function () { ui.chatRecipe = r.id; closeModal(); go('chat'); };
-    document.getElementById('rv-cook').onclick = function () { beforeCooking(r); };
+    document.getElementById('rv-cook').onclick = function () { cookMode(r); };
   }
 
-  // V5.5: lépésenkénti főzés – teljes képernyős kártyák, nagy betű, húzással vagy gombbal lapozás, ébren tartott kijelző
-  function cookMode(r) {
-    let i = 0, lock = null;
-    const n = r.steps.length;
-    // külön <dialog>, hogy a receptablak fölé kerüljön (a top layerben)
-    const ov = document.createElement('dialog');
-    ov.className = 'cookmode'; ov.setAttribute('aria-label', r.name + ' lépésenként');
-    document.body.appendChild(ov);
-    ov.addEventListener('cancel', function (e) { e.preventDefault(); close(); });
-    ov.showModal();
-    try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { lock = l; }).catch(function () {}); } catch (e) { /* nem támogatott */ }
-    function close() { try { if (lock) lock.release(); } catch (e) { /* */ } if (ov.open) ov.close(); ov.remove(); document.removeEventListener('keydown', key); }
-    function key(e) { if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'Escape') close(); }
-    function go(d) { const j = Math.max(0, Math.min(n - 1, i + d)); if (j !== i) { i = j; draw(d); } }
-    function draw(d) {
-      ov.innerHTML = '<div class="cm-top"><button class="btn icon-btn" data-cm="x" aria-label="Bezár">' + ICON.close + '</button><b class="grow">' + esc(r.name) + '</b><span class="small muted">' + (i + 1) + ' / ' + n + '</span></div>' +
-        '<div class="cm-dots">' + r.steps.map(function (_, k) { return '<i class="' + (k < i ? 'past' : k === i ? 'cur' : '') + '"></i>'; }).join('') + '</div>' +
-        '<div class="cm-card' + (d > 0 ? ' in-r' : d < 0 ? ' in-l' : '') + '"><div class="cm-num">' + (i + 1) + '. lépés</div><p>' + esc(r.steps[i]) + '</p></div>' +
-        '<div class="cm-nav"><button class="btn" data-cm="prev"' + (i ? '' : ' disabled') + '>Előző</button>' +
-        (i < n - 1 ? '<button class="btn primary grow" data-cm="next">Következő</button>' : '<button class="btn primary grow" data-cm="done">Kész, jó étvágyat</button>') + '</div>';
-    }
-    ov.onclick = function (e) {
-      const b = e.target.closest('[data-cm]'); if (!b) return;
-      const a = b.getAttribute('data-cm');
-      if (a === 'x') close(); else if (a === 'prev') go(-1); else if (a === 'next') go(1);
-      else if (a === 'done') { close(); beforeCooking(r); }
+  // V7: főzés mód – a js/cook.js-ben (előkészítés, lépésenkénti mennyiségek, időzítők, felolvasás, hangvezérlés)
+  function cookCtx(r) {
+    return {
+      esc: esc, ingName: ingName, toast: toast, fmtTime: fmtTime,
+      have: function () { return S.haveKeys(); },
+      servings: ui.servings[r.id] || App.defaultServings(r, { forOthers: ui.forOthers, guests: ui.guests }),
+      setServings: function (n) { ui.servings[r.id] = n; },
+      tips: S.get().profile.skill === 'kezdo' ? App.COOKING_TIPS : [],
+      onFinish: function (rr) { beforeCooking(rr); }
     };
-    let sx = null;
-    ov.addEventListener('pointerdown', function (e) { sx = e.clientX; });
-    ov.addEventListener('pointerup', function (e) { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 60) go(dx < 0 ? 1 : -1); });
-    document.addEventListener('keydown', key);
-    draw(0);
   }
+  function cookMode(r) { App.cookMode(r, cookCtx(r)); }
+  // ha az app újratöltésekor fut még időzítő egy félbehagyott főzésből, a lebegő számláló visszajön
+  setTimeout(function () { const a = App.cookActive && App.cookActive(); const r = a && App.RECIPES.find(function (x) { return x.id === a.id; }); if (r) App.cookResume(cookCtx(r)); }, 0);
 
   // Főzés előtt: a bizonytalan tételekre rákérdezünk
   function beforeCooking(r) {
@@ -1766,7 +1748,7 @@
   function historyHtml() {
     const stats = S.recipeStats();
     const ids = Object.keys(stats).sort(function (a, b) { return stats[b].last.localeCompare(stats[a].last); });
-    if (!ids.length) return '<div class="empty"><div class="big">' + App.ico('book', 40) + '</div><p>Még nem főztél semmit az appból.</p><p class="small">Ha egy receptnél az „Ezt főzöm” gombot nyomod, itt gyűlnek a kedvenceid.</p></div>';
+    if (!ids.length) return '<div class="empty"><div class="big">' + App.ico('book', 40) + '</div><p>Még nem főztél semmit az appból.</p><p class="small">Ha egy receptet a Főzés módban végigfőzöl, itt gyűlnek a kedvenceid.</p></div>';
     const total = S.get().history.length;
     return '<p class="small muted">' + total + ' főzés, ' + ids.length + ' különböző étel</p>' + ids.map(function (id) {
       const r = App.RECIPES.find(function (x) { return x.id === id; });

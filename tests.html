@@ -20,6 +20,8 @@
 <script src="js/recommend.js"></script>
   <script src="js/budget.js"></script>
 <script src="js/chat.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/cook.js"></script>
 <script>
   const out = document.getElementById('out');
   let pass = 0, fail = 0;
@@ -265,6 +267,22 @@
   t('Anya: fotó csak az img/anya mappából', anya.every(function (r) { return !r.photo || r.photo.indexOf('img/anya/') === 0; }));
   t('adag: Anya receptjeinél a recept saját adagja', App.defaultServings({ servings: 6, cuisine: 'anya' }) === 6);
 
+
+  // ---------- V7: Főzés mód ----------
+  const ft = function (s) { return App.cookFindTimes(s).map(function (x) { return x.sec; }).join(','); };
+  t('főzés: „8–10 percig” → 8 perces időzítő', ft('Sós vízben 8–10 percig főzöd.') === '480', ft('Sós vízben 8–10 percig főzöd.'));
+  t('főzés: „fél órát” → 30 perc', ft('Fedő alatt fél órát párolod.') === '1800', ft('Fedő alatt fél órát párolod.'));
+  t('főzés: „1,5 óra” → 90 perc', ft('Kis lángon 1,5 óra alatt puhára főzöd.') === '5400');
+  t('főzés: két időtartam egy lépésben', ft('5 percig pirítod, majd 2 percig kevergeted.') === '300,120');
+  t('főzés: hőfok nem időzítő', ft('200 °C-os sütőben sütöd.') === '');
+  const rr = { servings: 2, ing: [{ k: 'tojas', a: '4 db' }, { k: 'hagyma', a: '1 fej' }, { k: 'tej', a: '1 dl' }, { k: 'tejfol', a: '2 dl' }],
+    steps: ['A hagymát apróra vágod, a tojásokat a tejjel és 2 dl tejföllel felvered, 3 percig sütöd.'] };
+  const an = App.cookAnalyse(rr, 0, 2);
+  t('főzés: a lépésben említett hozzávalók (tejföl ≠ tej)', an.ings.join(',') === '1,0,2,3', an.ings.join(','));
+  t('főzés: a lépés mennyiségei átszámolva (2 dl ×2 = 4 dl)', an.plain.indexOf('4 dl tejföllel') !== -1, an.plain);
+  t('főzés: az időtartamot nem számolja át', an.plain.indexOf('3 percig') !== -1, an.plain);
+  const covered = (function () { let all = 0, hit = 0; App.RECIPES.forEach(function (r) { const seen = {}; r.steps.forEach(function (s, i) { App.cookAnalyse(r, i, 1).ings.forEach(function (x) { seen[x] = 1; }); }); all += r.ing.length; hit += Object.keys(seen).length; }); return hit / all; })();
+  t('főzés: a hozzávalók legalább 85%-a megtalálható a lépésekben', covered >= 0.85, Math.round(covered * 100) + '%');
   const sum = document.createElement('h2');
   sum.textContent = fail ? (fail + ' hiba, ' + pass + ' sikeres') : ('Minden teszt sikeres (' + pass + ')');
   sum.className = fail ? 'fail' : 'ok';

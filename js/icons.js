@@ -88,7 +88,15 @@
     jar: '<path d="M7.5 3.5h9M8.5 3.5V6L7 7.5v11A2.5 2.5 0 0 0 9.5 21h5a2.5 2.5 0 0 0 2.5-2.5v-11L15.5 6V3.5"/><path d="M7 11.5h10"/>',
     ladle: '<path d="M3 11.5h18a9 8 0 0 1-18 0z"/><path d="M8 20h8M14 11.5L17.5 3"/>',
     plate: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/>',
-    sandwich: '<path d="M3.5 12L12 5l8.5 7z"/><path d="M3.5 14.5h17M3.5 17h17v2.5h-17z"/>'
+    sandwich: '<path d="M3.5 12L12 5l8.5 7z"/><path d="M3.5 14.5h17M3.5 17h17v2.5h-17z"/>',
+    // V7 főzés mód
+    play: '<path d="M8 5.5v13l10.5-6.5z"/>',
+    pause: '<path d="M8.5 5.5v13M15.5 5.5v13"/>',
+    chevDown: '<path d="M6 9.5l6 6 6-6"/>',
+    textSize: '<path d="M3.5 19L8 6.5 12.5 19M5 15h6M14 19l3.5-9 3.5 9M15.2 16h4.6"/>',
+    speaker: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+    mic: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>',
+    pot2: '<path d="M5 10h14v6.5a3.5 3.5 0 0 1-3.5 3.5h-7A3.5 3.5 0 0 1 5 16.5zM3 10h18M9 6.5c0-1 .5-1.5 1-2M13 6.5c0-1 .5-1.5 1-2"/>'
   };
   App.ICONS = P;
   App.ico = function (name, size, cls) {
