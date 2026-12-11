@@ -20,7 +20,7 @@ window.App = window.App || {};
     anya_cezar_salata: 'MX', anya_jack_potato: 'US', anya_quinoa_salata: 'PE', anya_hummusz: 'LB', anya_babaganoush: 'LB', anya_tortilla: 'MX'
   };
   App.recipeCountry = function (r) {
-    const k = BY_ID[r.id] || CUISINE_COUNTRY[r.cuisine] || 'HU';
+    const k = r.country || BY_ID[r.id] || CUISINE_COUNTRY[r.cuisine] || (App.CUISINE_COUNTRY || {})[r.cuisine] || 'HU';
     return App.WORLD && App.WORLD.c[k] ? k : 'HU';
   };
 
@@ -30,7 +30,7 @@ window.App = window.App || {};
   // köret, mártás, előétel, desszert: a Ma oldalon nem főétel
   const SIDE_IDS = ['crema_catalana', 'guacamole', 'tzatziki', 'pan_con_tomate', 'kinai_uborkasalata', 'padlizsankrem', 'hummusz', 'elote_salata',
     'arroz_rojo', 'anya_rizs', 'anya_zellerpure', 'anya_grizgaluska', 'anya_bruschetta', 'anya_grill_zoldseg', 'almas_pite_gyors', 'caprese', 'rizibizi'];
-  App.isSide = function (r) { return r.acat === 'kence' || r.acat === 'hazi' || SIDE_IDS.indexOf(r.id) !== -1; };
+  App.isSide = function (r) { return r.acat === 'kence' || r.acat === 'hazi' || SIDE_IDS.indexOf(r.id) !== -1 || (App.SIDE_IDS_EXTRA || []).indexOf(r.id) !== -1; };
   const ONEPOT = /ragu|pörkölt|porkolt|paprikás|rakott|lecsó|curry|chili|paella|rizottó|rizotto|tokány|tál\b|tál |pirított|sült rizs|feijoada|tazsin|bourguignon|ratatouille|shakshuka|székelykáposzta|sólet|brassói|aprópecsenye|rizses hús|lasagn|tarhonya|csusza|nokedli|khao pad|chow mein|pad thai|massaman|pabellón|arroz con pollo|lomo saltado|cacciatora|töltött/i;
   App.isOnePot = function (r) { return !App.isSoup(r) && (r.acat === 'egytal' || ONEPOT.test(r.name)); };
 

@@ -37,6 +37,7 @@ window.App = window.App || {};
     koles: ['kg', 1200, 0.5], quinoa: ['kg', 4500, 0.25], tahini: ['kg', 6000, 0.25], pesto: ['kg', 6000, 0.19],
     tortellini: ['kg', 3500, 0.25], halszosz: ['kg', 5000, 0.15], nori: ['db', 150, 10], tejolto: ['kg', 20000, 0.05]
   };
+  Object.assign(P, App.EXTRA_PRICES || {}); // V6: az új konyhák alapanyagai (cuisines-world.js)
   App.PRICES = P;
   // Ugyanazon alapanyag drágább / olcsóbb fajtái: a hozzávaló szövege (pl. „40 dkg lazacfilé”) vagy a recept neve alapján
   const VARIANTS = {
@@ -281,9 +282,14 @@ window.App = window.App || {};
     return 0;
   }
   App.goalScore = goalScore;
-  function region(c) {
-    return c === 'hazai' || c === 'anya' || c === 'radnoti' ? 'hu' : c === 'thai' || c === 'kinai' ? 'asia' :
-      c === 'mexikoi' || c === 'delamerikai' ? 'lat' : c === 'olasz' ? 'it' : 'med';
+  // a változatossághoz: magyar, olasz, vagy a recept országának kontinense (V6)
+  function region(c, r) {
+    if (c === 'hazai' || c === 'anya' || c === 'radnoti') return 'hu';
+    if (c === 'olasz') return 'it';
+    const code = r && App.recipeCountry ? App.recipeCountry(r) : null;
+    const w = code && App.WORLD && App.WORLD.c[code];
+    if (w && w.k) return code === 'HU' ? 'hu' : code === 'IT' ? 'it' : w.k;
+    return c === 'thai' || c === 'kinai' ? 'AS' : c === 'mexikoi' ? 'NA' : c === 'delamerikai' ? 'SA' : 'EU';
   }
 
   // köretek, krémek, házi tartósítás: nem önálló főétel a tervben
@@ -295,7 +301,7 @@ window.App = window.App || {};
     const beginner = opts.profile && opts.profile.skill === 'kezdo';
     return App.RECIPES.filter(function (r) {
       return !r.noSuggest && (r.meal.indexOf('ebed') !== -1 || r.meal.indexOf('vacsora') !== -1) && r.meal.indexOf('desszert') === -1 &&
-        NOT_MAIN.indexOf(r.id) === -1 && NOT_MAIN_CAT.indexOf(r.acat) === -1 &&
+        NOT_MAIN.indexOf(r.id) === -1 && (App.SIDE_IDS_EXTRA || []).indexOf(r.id) === -1 && NOT_MAIN_CAT.indexOf(r.acat) === -1 &&
         (!opts.quick || r.time <= 40) && r.time <= 240 && (!beginner || !App.isHard(r)) &&
         (opts.goal !== 'vega' || App.isVega(r)) &&
         (!opts.profile || App.recipeAllowed(r, opts.profile).ok);
@@ -354,7 +360,7 @@ window.App = window.App || {};
     const prot = mainProtein(r);
     if (prot && ctx.proteins[prot]) score -= 1.5 * ctx.proteins[prot];
     // változatosság tájegységenként (a hazai ételek ismétlődhetnek, a thai + kínai együtt „ázsiai”)
-    const reg = region(r.cuisine);
+    const reg = region(r.cuisine, r);
     if (ctx.lastCuisine && reg === ctx.lastCuisine && reg !== 'hu') score -= 1;
     const nReg = ctx.cuisines[reg] || 0;
     if (reg !== 'hu' && nReg >= 1) score -= nReg >= 2 ? 4 : 1.5;
@@ -379,7 +385,7 @@ window.App = window.App || {};
     });
     const prot = mainProtein(pick.recipe);
     if (prot) ctx.proteins[prot] = (ctx.proteins[prot] || 0) + 1;
-    const reg = region(pick.recipe.cuisine);
+    const reg = region(pick.recipe.cuisine, pick.recipe);
     ctx.cuisines[reg] = (ctx.cuisines[reg] || 0) + 1;
     ctx.lastCuisine = reg;
   }

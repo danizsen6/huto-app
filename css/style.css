@@ -653,3 +653,39 @@ body:not(.scrolled) .topbar { -webkit-backdrop-filter: none; backdrop-filter: no
 .prow.on .pname { font-weight: 700; }
 .pdef { padding-right: 8px; white-space: nowrap; }
 .pqty { flex: none; padding: 6px 12px; margin-right: 4px; border-radius: 999px; border: 1px solid var(--accent); background: var(--accent-soft); color: var(--text); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+
+/* ===== V6 – Receptek: kattintható térkép (kontinens → ország), konyhák szerinti fűszerek, étel háttere ===== */
+.r-mapcard { padding: 10px 10px 2px; overflow: hidden; }
+.r-maphead { margin: 0 4px 8px; }
+.r-map { position: relative; height: 172px; border-radius: 16px; overflow: hidden; background: linear-gradient(180deg, rgba(31,111,209,.15), rgba(31,111,209,.04)); }
+.r-map svg { width: 100%; height: 100%; display: block; }
+.r-map .land { fill: rgba(14, 37, 64, .07); }
+.r-map .cont { fill: rgba(31, 111, 209, .30); stroke: rgba(255,255,255,.85); stroke-width: .3; cursor: pointer; transition: fill .2s; }
+.r-map .cont:hover, .r-map .cont:active { fill: var(--accent); }
+.r-map .cont.empty { fill: rgba(14, 37, 64, .09); cursor: default; }
+.r-map .clabel { cursor: pointer; }
+.r-map .clabel rect { fill: rgba(255,255,255,.94); stroke: rgba(31,111,209,.35); stroke-width: .35; }
+.r-map .clabel text { font-size: 6.2px; font-weight: 800; fill: #0e2540; font-family: Manrope, system-ui, sans-serif; }
+.r-map .cont-bg { fill: rgba(31, 111, 209, .10); stroke: rgba(255,255,255,.8); stroke-width: .15; }
+.r-map .rc { fill: rgba(31, 111, 209, .42); stroke: #fff; stroke-width: .18; stroke-linejoin: round; cursor: pointer; transition: fill .2s; }
+.r-map .rc:hover { fill: rgba(31, 111, 209, .65); }
+.r-map .rc.on { fill: var(--accent); }
+.r-map .rflag { cursor: pointer; transition: opacity .2s; }
+.r-map .rflag.on { filter: drop-shadow(0 0 1.5px #fff); }
+.r-mapchips { margin: 8px 0 6px; }
+.r-mapchips .chip .count { margin-left: 2px; font-size: 11px; opacity: .7; font-weight: 700; }
+.r-mapchips .chip.back { font-weight: 700; }
+.rv-about { margin: 0 0 12px; padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.rv-about p { margin: 4px 0 0; font-size: 14px; line-height: 1.5; }
+.rv-tip { margin: 6px 0 12px; padding: 10px 12px; background: var(--accent-soft); border-radius: var(--radius-sm); font-size: 14px; line-height: 1.45; }
+#sp-view { margin: 0 0 12px; }
+@media (prefers-color-scheme: dark) {
+  .r-map { background: linear-gradient(180deg, rgba(106,174,255,.14), rgba(106,174,255,.04)); }
+  .r-map .land { fill: rgba(255,255,255,.07); }
+  .r-map .cont { fill: rgba(106,174,255,.28); stroke: rgba(11,26,46,.8); }
+  .r-map .cont.empty { fill: rgba(255,255,255,.08); }
+  .r-map .clabel rect { fill: rgba(19,40,63,.92); stroke: rgba(106,174,255,.4); }
+  .r-map .clabel text { fill: #eaf3ff; }
+  .r-map .cont-bg { fill: rgba(106,174,255,.08); stroke: rgba(11,26,46,.8); }
+  .r-map .rc { fill: rgba(106,174,255,.38); stroke: #0b1a2e; }
+}

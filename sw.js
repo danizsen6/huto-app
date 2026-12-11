@@ -1,8 +1,8 @@
 // Service worker: az app offline is elindul. Verzióemeléskor a régi cache törlődik.
-const CACHE = 'hutoapp-v5.2';
+const CACHE = 'hutoapp-v5.3';
 const SHELL = [
   './', 'index.html', 'css/theme.css', 'css/style.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
-  'js/data/ingredients.js', 'js/data/recipes.js', 'js/data/profile-data.js', 'js/data/recipes-world.js', 'js/data/recipe-details.js', 'js/data/recipes-radnoti.js', 'js/data/recipes-anya.js', 'js/data/spices.js', 'js/store.js', 'js/receipt.js', 'js/recommend.js', 'js/budget.js', 'js/chat.js', 'js/stats.js', 'js/today.js', 'js/data/worldmap.js', 'js/data/products.js', 'js/app.js'
+  'js/data/ingredients.js', 'js/data/recipes.js', 'js/data/profile-data.js', 'js/data/recipes-world.js', 'js/data/recipe-details.js', 'js/data/recipes-radnoti.js', 'js/data/recipes-anya.js', 'js/data/cuisines-world.js', 'js/data/recipes-europa.js', 'js/data/recipes-azsia.js', 'js/data/recipes-amerika.js', 'js/data/recipes-kozelkelet.js', 'js/data/spices.js', 'js/store.js', 'js/receipt.js', 'js/recommend.js', 'js/budget.js', 'js/chat.js', 'js/stats.js', 'js/today.js', 'js/data/worldmap.js', 'js/data/products.js', 'js/app.js'
 ];
 
 self.addEventListener('install', function (e) {

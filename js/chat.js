@@ -148,7 +148,11 @@ window.App = window.App || {};
   // ---------- V4: szűrők kiolvasása a kérdésből ----------
   const CUISINE_WORDS = [
     [/ (olasz|olaszos|pasta|pizza)/, 'olasz'], [/ thai/, 'thai'], [/ kinai/, 'kinai'], [/ mexikoi/, 'mexikoi'], [/ spanyol/, 'spanyol'],
-    [/ (mediterran|gorog)/, 'mediterran'], [/ (del amerikai|delamerikai|perui|argentin|brazil)/, 'delamerikai'],
+    // V6: országos konyhák (a szűrés a recept országa szerint megy, így a régi „mediterrán” görög receptek is jönnek)
+    [/ gorog/, 'gorog'], [/ perui/, 'perui'], [/ portugal/, 'portugal'], [/ japan/, 'japan'], [/ torok/, 'torok'], [/ francia/, 'francia'],
+    [/ indonez/, 'indonez'], [/ szerb/, 'szerb'], [/ indiai/, 'indiai'], [/ lengyel/, 'lengyel'], [/ amerikai/, 'amerikai'], [/ vietnami/, 'vietnami'],
+    [/ brazil/, 'brazil'], [/ horvat/, 'horvat'], [/ koreai/, 'koreai'], [/ libanoni/, 'libanoni'],
+    [/ mediterran/, 'mediterran'], [/ (del amerikai|delamerikai|argentin)/, 'delamerikai'],
     [/ (magyar|hazai|hagyomanyos)/, 'hazai'], [/ (anya|anyu|anyukam|anyam)/, 'anya'], [/ (radnoti|nagy adag|sok embernek|tomeg|bulira|vendegseg)/, 'radnoti']
   ];
   const DISH_WORDS = [
@@ -227,7 +231,11 @@ window.App = window.App || {};
       if (f.exclude.length && r.ing.some(function (i) { return !i.opt && f.exclude.indexOf(i.k) !== -1; })) return false;
       if (f.vega && r.ing.some(function (i) { return !i.opt && MEAT.indexOf(i.k) !== -1; })) return false;
       if (f.quick && r.time > 30) return false;
-      if (f.cuisine && r.cuisine !== f.cuisine) return false;
+      if (f.cuisine && r.cuisine !== f.cuisine) {
+        // országos konyhánál az adott ország minden receptje (pl. görög: a régi „mediterrán” görög ételek is)
+        const cc = (App.CUISINE_COUNTRY || {})[f.cuisine];
+        if (!cc || f.cuisine === 'anya' || f.cuisine === 'radnoti' || !App.recipeCountry || App.recipeCountry(r) !== cc) return false;
+      }
       if (f.dish && !DISH_NAME[f.dish].test(N(r.name)) && !(f.dish === 'egytal' && r.acat === 'egytal') && !(f.dish === 'leves' && r.acat === 'leves') && !(f.dish === 'fozelek' && r.acat === 'fozelek')) return false;
       if (f.meal && r.meal.indexOf(f.meal) === -1) return false;
       if (!f.meal && !groups.length && !f.dish && r.meal.indexOf('ebed') === -1 && r.meal.indexOf('vacsora') === -1) return false; // alapból főétel

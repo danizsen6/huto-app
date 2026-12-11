@@ -78,3 +78,91 @@ App.SPICES = [
   { id: 'pizza', name: 'Pizzafűszer', g: 'vilag' },
   { id: 'zatar', name: 'Za’atar', g: 'vilag' }
 ];
+
+// V6: konyhánkénti fűszerek. Az új fűszerek a típus szerinti nézetben is megjelennek;
+// a „Konyhák szerint” nézet a meglévő és az új fűszereket is a konyhájuk alá sorolja (ugyanaz a pipa).
+App.SPICE_GROUPS.push(
+  { id: 'azsia', name: 'Ázsiai fűszerek, szószok, paszták', icon: '🥢' },
+  { id: 'kulonleges', name: 'Különleges világfűszerek', icon: '🧭' }
+);
+App.SPICES = App.SPICES.concat([
+  // ázsiai
+  { id: 'szecsuani_bors', name: 'Szecsuáni bors', g: 'azsia' },
+  { id: 'szezamolaj', name: 'Pirított szezámolaj', g: 'azsia' },
+  { id: 'osztrigaszosz', name: 'Osztrigaszósz', g: 'azsia' },
+  { id: 'hoisin', name: 'Hoisin szósz', g: 'azsia' },
+  { id: 'rizsecet', name: 'Rizsecet', g: 'azsia' },
+  { id: 'kinai_ecet', name: 'Kínai fekete ecet', g: 'azsia' },
+  { id: 'chiliolaj', name: 'Chiliolaj', g: 'azsia' },
+  { id: 'chilibab', name: 'Chilibab-paszta (doubanjiang)', g: 'azsia' },
+  { id: 'mirin', name: 'Mirin', g: 'azsia' },
+  { id: 'misopaszta', name: 'Miso paszta', g: 'azsia' },
+  { id: 'dashi', name: 'Dashi por', g: 'azsia' },
+  { id: 'wasabi', name: 'Wasabi', g: 'azsia' },
+  { id: 'shichimi', name: 'Shichimi togarashi', g: 'azsia' },
+  { id: 'furikake', name: 'Furikake', g: 'azsia' },
+  { id: 'gochugaru', name: 'Gochugaru (koreai chilipehely)', g: 'azsia' },
+  { id: 'gochujang_sp', name: 'Gochujang', g: 'azsia' },
+  { id: 'halszosz_sp', name: 'Halszósz', g: 'azsia' },
+  { id: 'citromfu', name: 'Citromfű (szár vagy szárított)', g: 'azsia' },
+  { id: 'kaffir', name: 'Kaffirlime-levél', g: 'azsia' },
+  { id: 'galangal', name: 'Galangal', g: 'azsia' },
+  { id: 'thai_curry', name: 'Thai curry paszta (zöld / vörös)', g: 'azsia' },
+  { id: 'sriracha', name: 'Sriracha', g: 'azsia' },
+  { id: 'sambal', name: 'Sambal oelek', g: 'azsia' },
+  { id: 'kecap', name: 'Kecap manis (édes szójaszósz)', g: 'azsia' },
+  // indiai és különleges
+  { id: 'kasmiri_chili', name: 'Kasmíri chili', g: 'kulonleges' },
+  { id: 'gorogszena', name: 'Görögszéna (kasuri methi)', g: 'kulonleges' },
+  { id: 'asafoetida', name: 'Asafoetida (hing)', g: 'kulonleges' },
+  { id: 'curry_level', name: 'Curry levél', g: 'kulonleges' },
+  { id: 'tandoori', name: 'Tandoori masala', g: 'kulonleges' },
+  { id: 'chaat', name: 'Chaat masala', g: 'kulonleges' },
+  { id: 'amchur', name: 'Amchur (mangópor)', g: 'kulonleges' },
+  { id: 'biryani_masala', name: 'Biryani masala', g: 'kulonleges' },
+  { id: 'safrany', name: 'Sáfrány', g: 'kulonleges' },
+  { id: 'szumak', name: 'Szumák', g: 'kulonleges' },
+  { id: 'baharat', name: 'Baharat / libanoni hétfűszer', g: 'kulonleges' },
+  { id: 'pul_biber', name: 'Pul biber (török chilipehely)', g: 'kulonleges' },
+  { id: 'isot', name: 'Isot (urfa biber)', g: 'kulonleges' },
+  { id: 'gran_szirup', name: 'Gránátalmaszirup', g: 'kulonleges' },
+  { id: 'harissa', name: 'Harissa', g: 'kulonleges' },
+  { id: 'ras_el_hanout', name: 'Ras el hanout', g: 'kulonleges' },
+  { id: 'piri_piri', name: 'Piri-piri chili', g: 'kulonleges' },
+  { id: 'aji_amarillo', name: 'Ají amarillo paszta', g: 'kulonleges' },
+  { id: 'ancho', name: 'Ancho / guajillo szárított chili', g: 'kulonleges' },
+  { id: 'achiote', name: 'Achiote (annatto) paszta', g: 'kulonleges' },
+  { id: 'mex_oregano', name: 'Mexikói oregánó', g: 'kulonleges' },
+  { id: 'cajun', name: 'Cajun fűszerkeverék', g: 'kulonleges' },
+  { id: 'herbes', name: 'Herbes de Provence', g: 'kulonleges' },
+  { id: 'dijon', name: 'Dijoni mustár', g: 'kulonleges' },
+  { id: 'ajvar', name: 'Ajvár', g: 'kulonleges' },
+  { id: 'fines_herbes', name: 'Fines herbes (vegyes francia zöldfűszer)', g: 'kulonleges' },
+  { id: 'vanilia_rud', name: 'Vaníliarúd', g: 'kulonleges' },
+  { id: 'fustolt_so', name: 'Füstölt só', g: 'kulonleges' }
+]);
+
+// Konyhák → fűszereik (a Fűszereim oldal „Konyhák szerint” nézete). A sorrend: a legfontosabb elöl.
+App.SPICE_CUISINES = [
+  { id: 'magyar', name: 'Magyar', flag: '🇭🇺', spices: ['edesnemes', 'csipospaprika', 'majoranna', 'komeny', 'baberlevel', 'szemesbors', 'borsikafu', 'lestyan', 'kapor', 'tarkony'] },
+  { id: 'olasz', name: 'Olasz', flag: '🇮🇹', spices: ['oregano', 'bazsalikom', 'rozmaring', 'zsalya', 'chilipehely', 'kakukkfu', 'edeskomeny', 'olasz', 'pizza', 'szerecsendio'] },
+  { id: 'gorog', name: 'Görög', flag: '🇬🇷', spices: ['oregano', 'menta', 'kakukkfu', 'fahej', 'szegfubors', 'baberlevel', 'kapor', 'szerecsendio', 'gyros'] },
+  { id: 'spanyol', name: 'Spanyol', flag: '🇪🇸', spices: ['fustoltpaprika', 'safrany', 'edesnemes', 'baberlevel', 'kakukkfu', 'rozmaring', 'romai_komeny'] },
+  { id: 'portugal', name: 'Portugál', flag: '🇵🇹', spices: ['piri_piri', 'fustoltpaprika', 'baberlevel', 'koriander_level', 'fahej', 'szegfuszeg', 'oregano'] },
+  { id: 'francia', name: 'Francia', flag: '🇫🇷', spices: ['herbes', 'provence', 'tarkony', 'kakukkfu', 'baberlevel', 'dijon', 'fines_herbes', 'szerecsendio', 'feherbors', 'snidling'] },
+  { id: 'szerb_horvat', name: 'Szerb és horvát', flag: '🇷🇸', spices: ['edesnemes', 'csipospaprika', 'vegeta', 'ajvar', 'baberlevel', 'rozmaring', 'szegfuszeg', 'fahejrud', 'borsikafu'] },
+  { id: 'lengyel', name: 'Lengyel', flag: '🇵🇱', spices: ['majoranna', 'kapor', 'szegfubors', 'borokabogyo', 'baberlevel', 'komeny', 'szemesbors'] },
+  { id: 'torok', name: 'Török', flag: '🇹🇷', spices: ['pul_biber', 'isot', 'szumak', 'romai_komeny', 'menta', 'oregano', 'edesnemes', 'gran_szirup'] },
+  { id: 'libanoni', name: 'Libanoni', flag: '🇱🇧', spices: ['baharat', 'szumak', 'zatar', 'romai_komeny', 'koriandermag', 'fahej', 'szegfubors', 'menta', 'gran_szirup'] },
+  { id: 'marokkoi', name: 'Észak-afrikai', flag: '🇲🇦', spices: ['ras_el_hanout', 'harissa', 'romai_komeny', 'koriandermag', 'kurkuma', 'gyomber_orolt', 'fahej', 'safrany'] },
+  { id: 'indiai', name: 'Indiai', flag: '🇮🇳', spices: ['garam', 'kurkuma', 'romai_komeny', 'koriandermag', 'kardamom', 'mustarmag', 'kasmiri_chili', 'gorogszena', 'asafoetida', 'curry_level', 'tandoori', 'biryani_masala', 'chaat', 'amchur', 'szegfuszeg', 'fahejrud', 'curry'] },
+  { id: 'kinai', name: 'Kínai', flag: '🇨🇳', spices: ['otfuszer', 'csillaganizs', 'szecsuani_bors', 'feherbors', 'chilipehely', 'szezamolaj', 'osztrigaszosz', 'hoisin', 'kinai_ecet', 'chiliolaj', 'chilibab', 'gyomber_orolt'] },
+  { id: 'japan', name: 'Japán', flag: '🇯🇵', spices: ['misopaszta', 'mirin', 'rizsecet', 'dashi', 'wasabi', 'shichimi', 'furikake', 'szezammag', 'szezamolaj'] },
+  { id: 'koreai', name: 'Koreai', flag: '🇰🇷', spices: ['gochugaru', 'gochujang_sp', 'szezamolaj', 'szezammag', 'rizsecet', 'feketebors'] },
+  { id: 'thai', name: 'Thai', flag: '🇹🇭', spices: ['thai_curry', 'citromfu', 'kaffir', 'galangal', 'halszosz_sp', 'chilipehely', 'koriandermag', 'sriracha'] },
+  { id: 'vietnami', name: 'Vietnámi', flag: '🇻🇳', spices: ['halszosz_sp', 'csillaganizs', 'fahejrud', 'citromfu', 'rizsecet', 'sriracha', 'hoisin'] },
+  { id: 'indonez', name: 'Indonéz', flag: '🇮🇩', spices: ['kecap', 'sambal', 'citromfu', 'kaffir', 'galangal', 'kurkuma', 'koriandermag'] },
+  { id: 'mexikoi', name: 'Mexikói', flag: '🇲🇽', spices: ['romai_komeny', 'chipotle', 'ancho', 'achiote', 'mex_oregano', 'chilipor', 'taco', 'fahejrud', 'szegfubors'] },
+  { id: 'amerikai', name: 'Amerikai', flag: '🇺🇸', spices: ['grill', 'cajun', 'fustoltpaprika', 'fokhagymapor', 'hagymapor', 'cayenne', 'fustolt_so'] },
+  { id: 'delamerikai', name: 'Perui és brazil', flag: '🇵🇪', spices: ['aji_amarillo', 'romai_komeny', 'oregano', 'koriander_level', 'edesnemes', 'fokhagymapor'] }
+];
