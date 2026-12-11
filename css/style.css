@@ -985,3 +985,11 @@ dialog.onb.deckmode .onb-ans { flex: 1; display: flex; flex-direction: column; j
 .sync-dot.err { background: var(--danger); }
 .btn.loading { opacity: .6; pointer-events: none; }
 .by-tag { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; color: var(--accent); border: 1px solid currentColor; vertical-align: 1px; white-space: nowrap; }
+/* V6.1 – gyorsabb receptlista: a kártyák nem mosnak hátteret, a képernyőn kívüliek nem rajzolódnak */
+.rcard { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--surface-solid, var(--surface)); content-visibility: auto; contain-intrinsic-size: auto 110px; }
+.r-more { display: flex; justify-content: center; padding: 6px 0 14px; }
+/* V6.1 – a térkép visszakerül a Ma kártya tetejére, az étel alatta, átfedés nélkül */
+.t-stage.with-map { background: var(--surface); }
+.t-stage.with-map .t-map { height: 118px; }
+.t-stage.with-map .t-plate { margin: 12px auto 4px; width: 116px; height: 116px; }
+.t-stage.with-map .t-plate .plate, .t-stage.with-map .t-plate svg { width: 116px !important; height: 116px !important; }
