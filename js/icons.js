@@ -102,7 +102,7 @@
     '🧂': 'salt', '🌶️': 'chili', '🌿': 'herb', '🌰': 'seed', '🍪': 'cookie', '🌏': 'globe', '🌍': 'globe', '🥢': 'chopsticks', '🧭': 'compass',
     '❤️': 'heart', '🥕': 'carrot', '🍗': 'drumstick', '🦐': 'fish', '🐟': 'fish', '🍝': 'pasta', '🥣': 'jar', '🔥': 'flame', '🫙': 'jar',
     '🥛': 'milk', '🍎': 'apple', '🍞': 'bread', '🥫': 'can', '📦': 'box', '🧀': 'cheese', '🥓': 'bacon', '🍯': 'honey', '🍳': 'pan',
-    '🥚': 'egg', '🍰': 'cake', '🍕': 'pizza', '🌮': 'taco', '🍔': 'burger'
+    '🥚': 'egg', '🏠': 'home', '🍰': 'cake', '🍕': 'pizza', '🌮': 'taco', '🍔': 'burger'
   };
   App.icoFromEmoji = function (e, size) { const n = EMO[e] || EMO[(e || '').replace(/️/g, '')]; return n ? App.ico(n, size) : (e || ''); };
   function conv(list) {

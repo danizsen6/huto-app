@@ -36,6 +36,7 @@ window.App = window.App || {};
 
   App.TODAY_FILTERS = [
     { id: 'mind', icon: '✨', name: 'Bármi' },
+    { id: 'itthon', icon: '🏠', name: 'Legkevesebb hiányzik' },
     { id: 'gyors', icon: '⏱', name: 'Gyors' },
     { id: 'konnyu', icon: '🥗', name: 'Könnyű' },
     { id: 'feherje', icon: '💪', name: 'Fehérjés' },
@@ -51,6 +52,7 @@ window.App = window.App || {};
       case 'egytal': return App.isOnePot(r);
       case 'vega': return !App.isSoup(r) && App.isVega(r);
       case 'leves': return App.isSoup(r);
+      case 'itthon': return !App.isSoup(r);
       default: return !App.isSoup(r); // „Bármi”: leves csak, ha kifejezetten kéred
     }
   }
@@ -105,17 +107,21 @@ window.App = window.App || {};
         .filter(function (r) { return !opts.forOthers || !opts.occasion || (strict ? occasionScore(r, opts.occasion) >= 1 : App.occasionOk(r, opts.occasion)); })
         .filter(function (r) { return !opts.profile || App.recipeAllowed(r, opts.profile, opts).ok; })
         .map(function (r) { return App.scoreRecipe(r, have, daysLeftFn); })
-        .filter(function (s) { return strict ? (s.fridgeUsed > 0 && s.missing.length <= 1) : s.missing.length <= 3; })
+        .filter(function (s) { return strict ? (s.fridgeUsed > 0 && s.missing.length <= 1) : s.missing.length <= (creative ? 5 : 3); })
         .filter(function (s) { const st = stats[s.recipe.id]; return !st || st.daysAgo > 3; });
     }
-    let pool = base(true), relaxed = false;
-    if (pool.length < (opts.forOthers ? 5 : 3)) { pool = pool.concat(base(false).filter(function (s) { return pool.indexOf(s) === -1 && !pool.some(function (p) { return p.recipe.id === s.recipe.id; }); })); relaxed = true; }
+    // V5.6: alapból kreatív – nem csak abból, ami itthon van; a „Legkevesebb hiányzik” szűrő adja a régi, hűtőközeli sorrendet
+    const creative = filter !== 'itthon' && !opts.forOthers;
+    let pool = creative ? base(false) : base(true), relaxed = false;
+    if (!creative && pool.length < (opts.forOthers ? 5 : 3)) { pool = pool.concat(base(false).filter(function (s) { return pool.indexOf(s) === -1 && !pool.some(function (p) { return p.recipe.id === s.recipe.id; }); })); relaxed = true; }
 
     // pontszám: kevés hiány, hűtőürítés, sürgős tételek, alkalom; levonás, ha mostanában már láttad
     const seedStr = today + ':' + (opts.round || 0) + ':' + filter + ':' + (opts.occasion || '');
     pool.forEach(function (s) {
       const r = s.recipe, st = stats[r.id], sn = seen[r.id];
-      let sc = 4 - s.missing.length * 1.6 + Math.min(s.fridgeUsed, 4) * 0.5 + s.urgent.length * 1.2;
+      let sc = creative
+        ? 4 - s.missing.length * 0.55 + Math.min(s.fridgeUsed, 4) * 0.25 + s.urgent.length * 0.8 + (st ? 0 : 1.4) + (sn ? 0 : 1.2)
+        : 4 - s.missing.length * 1.6 + Math.min(s.fridgeUsed, 4) * 0.5 + s.urgent.length * 1.2;
       if (opts.forOthers) sc += occasionScore(r, opts.occasion) + (st && (st.avg || 0) >= 2 ? 1.5 : 0);
       if (sn && sn.d !== today) {
         const ago = daysBetween(sn.d, today);
@@ -123,7 +129,7 @@ window.App = window.App || {};
         sc -= Math.min(sn.n || 0, 6) * 0.35; // amit sokszor mutattam, hátrébb kerül (pl. falafel)
       }
       if (opts.wished && opts.wished[r.id]) sc += 1;
-      sc += hash(seedStr + r.id) * 2.2; // napi változatosság
+      sc += hash(seedStr + r.id) * (creative ? 3.6 : 2.2); // napi változatosság
       s.score = sc;
     });
     pool.sort(function (a, b) { return b.score - a.score; });

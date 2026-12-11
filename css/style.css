@@ -877,3 +877,27 @@ input::placeholder { text-overflow: ellipsis; }
 .ch-timer .icon-btn { width: 36px; height: 36px; }
 .ch-timer.done { border-color: var(--accent); }
 .ch-timer.done .ct-left { color: var(--accent); }
+
+/* V5.6 – rajzolt ételek */
+.plate .dish-art { display: block; overflow: visible; }
+.plate .steam { display: none; }
+.t-plate .steam, .rv-hero .steam { display: inline; animation: steam 2.8s ease-in-out infinite; transform-origin: 50% 30%; }
+.t-plate .steam path:nth-child(2), .rv-hero .steam path:nth-child(2) { animation: steam 2.8s ease-in-out .5s infinite; }
+@keyframes steam { 0% { opacity: 0; transform: translateY(4px); } 40% { opacity: .85; } 100% { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .t-plate .steam, .rv-hero .steam { animation: none; opacity: .6; } }
+.t-stage.no-map { background: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--accent) 12%, var(--surface)) 0%, var(--surface) 62%); }
+.t-stage.no-map .t-plate { margin: 18px auto 6px; width: 136px; height: 136px; box-shadow: none; background: none; border-radius: 50%;
+  filter: drop-shadow(0 12px 18px rgba(14, 37, 64, .18)); }
+.t-stage.no-map .t-where { text-align: center; color: var(--muted); margin: 0 0 10px; }
+/* V5.6 – egyszerűbb receptszűrők */
+.r-tools { display: flex; gap: 8px; align-items: stretch; margin: 0 0 10px; }
+.r-tools .sel { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; padding: 6px 12px 6px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); position: relative; }
+.r-tools .sel span { font-size: 11px; color: var(--muted); }
+.r-tools .sel select { appearance: none; -webkit-appearance: none; border: 0; background: transparent; font: inherit; font-weight: 600; font-size: 14px; color: inherit; padding: 0 18px 0 0; width: 100%; min-width: 0; text-overflow: ellipsis; }
+.r-tools .sel::after { content: ''; position: absolute; right: 12px; bottom: 13px; width: 7px; height: 7px; border-right: 1.8px solid var(--muted); border-bottom: 1.8px solid var(--muted); transform: rotate(45deg); pointer-events: none; }
+.r-tools .chip { flex: none; align-self: stretch; border-radius: 16px; }
+.r-mapwrap { margin: 0 0 10px; }
+.r-mapwrap > summary { list-style: none; display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-size: 14px; }
+.r-mapwrap > summary::-webkit-details-marker { display: none; }
+.r-mapwrap > summary .ico { color: var(--accent); }
+.r-mapwrap[open] > summary { margin-bottom: 8px; }
