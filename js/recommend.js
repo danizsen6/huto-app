@@ -118,7 +118,7 @@ window.App = window.App || {};
     const maxMissing = opts.maxMissing === undefined ? 2 : opts.maxMissing;
     return App.RECIPES
       .filter(function (r) { return !r.noSuggest; }) // pl. hetekig érlelt házi pancetta nem „mai” ajánlat
-      .filter(function (r) { return !opts.meal || opts.meal === 'mind' || r.meal.indexOf(opts.meal) !== -1; })
+      .filter(function (r) { return !opts.meal || opts.meal === 'mind' || (opts.meal === 'fo' ? r.meal.indexOf('ebed') !== -1 || r.meal.indexOf('vacsora') !== -1 : r.meal.indexOf(opts.meal) !== -1); })
       .filter(function (r) { return !opts.maxTime || r.time <= opts.maxTime; })
       .filter(function (r) { return !opts.cuisine || opts.cuisine === 'mind' || r.cuisine === opts.cuisine; })
       .filter(function (r) { return !opts.profile || App.recipeAllowed(r, opts.profile, opts).ok; })

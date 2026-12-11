@@ -483,6 +483,7 @@
       function setX(x, anim) {
         const t = anim ? 'transform .24s cubic-bezier(.2,.8,.2,1)' : 'none';
         stage.style.transition = t; under.style.transition = t;
+        stage.parentNode.classList.toggle('moving', !!x); // V7.1: a mögötte lévő kártya csak húzás közben látszik
         stage.style.transform = x ? 'translateX(' + x + 'px) rotate(' + (x / 36) + 'deg)' : '';
         const k = Math.min(1, Math.abs(x) / (W() * 0.6));
         under.style.transform = x ? 'translateY(' + (12 * (1 - k)) + 'px) scale(' + (0.95 + 0.05 * k) + ')' : '';
@@ -506,13 +507,14 @@
         if (!under.getAttribute('data-id')) { setX(0, true); return; }
         if (reduce) { setX(0, false); todayGo(dir); underDir = 1; return; }
         busy = true;
+        stage.parentNode.classList.add('moving');
         stage.style.transition = 'transform .24s cubic-bezier(.4,0,.6,1)'; under.style.transition = 'transform .24s cubic-bezier(.2,.8,.2,1)';
         stage.style.transform = 'translateX(' + (-dir * (W() + 60)) + 'px) rotate(' + (-dir * 12) + 'deg)';
         under.style.transform = 'none';
         setTimeout(function () {
           stage.style.transition = 'none'; under.style.transition = 'none';
           todayGo(dir); underDir = 1;
-          stage.style.transform = ''; under.style.transform = '';
+          stage.style.transform = ''; under.style.transform = ''; stage.parentNode.classList.remove('moving');
           busy = false;
         }, 240);
       }
@@ -1176,7 +1178,9 @@
   }
 
   // ---------- Receptek (V1) ----------
-  const MEALS = [['mind', 'Mind'], ['reggeli', 'Reggeli'], ['ebed', 'Ebéd'], ['vacsora', 'Vacsora'], ['desszert', 'Desszert']];
+  // V7.1: ebéd és vacsora egy kategória (Főétel)
+  const MEALS = [['mind', 'Mind'], ['fo', 'Főétel'], ['reggeli', 'Reggeli'], ['desszert', 'Desszert']];
+  function mealOk(r, m) { return m === 'mind' || (m === 'fo' ? r.meal.indexOf('ebed') !== -1 || r.meal.indexOf('vacsora') !== -1 : r.meal.indexOf(m) !== -1); }
 
   function cuisineOf(id) { return App.CUISINES.find(function (c) { return c.id === id; }) || App.CUISINES[0]; }
   // V6: a konyhák helyett térkép (világ → kontinens → ország); a magyar gyűjtemények külön chipek
@@ -1339,7 +1343,7 @@
     return App.RECIPES
       .filter(function (r) { return ui.recipeCuisine === 'mind' || r.cuisine === ui.recipeCuisine; })
       .filter(function (r) { return !anya || ui.anyaCat === 'mind' || r.acat === ui.anyaCat; })
-      .filter(function (r) { return ui.recipeMeal === 'mind' || (anya && ui.recipeMeal === 'desszert') || r.meal.indexOf(ui.recipeMeal) !== -1; })
+      .filter(function (r) { return (anya && ui.recipeMeal === 'desszert') || mealOk(r, ui.recipeMeal); })
       .filter(function (r) { return !q || App.normalize(r.name + ' ' + (r.desc || '') + ' ' + ctryInfo(countryOf(r)).n).indexOf(q) !== -1; })
       .filter(function (r) { return !ui.recipeCheap || costPerServing(r) <= CHEAP; })
       .filter(function (r) { return noDish || !ui.recipeDish || ui.recipeDish === 'mind' || App.dishType(r).id === ui.recipeDish; })

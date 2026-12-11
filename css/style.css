@@ -1102,3 +1102,59 @@ dialog.onb.deckmode .onb-ans { flex: 1; display: flex; flex-direction: column; j
 }
 @media (prefers-reduced-motion: reduce) { .cm-timer.done, .cook-pill.ringing, .cookmode .icon-btn.live, .cm-drawer { animation: none; } }
 .cm-timer.done .ct-ring { color: inherit; }
+
+/* ============ V7.1 – finomítások ============ */
+/* Ma: a mögötte lévő kártya csak húzás közben látszik; a kártya kisebb, hogy egy képernyőre férjen */
+.t-pile { padding-bottom: 0; }
+.t-pile .t-under { visibility: hidden; }
+.t-pile.moving .t-under { visibility: visible; }
+.t-stage.with-map .t-map { height: 92px; }
+.t-stage.with-map .t-plate { margin: 10px auto 0; width: 88px; height: 88px; }
+.t-stage.with-map .t-plate .plate, .t-stage.with-map .t-plate svg { width: 88px !important; height: 88px !important; }
+.t-stage.no-map .t-where { margin: 2px 0 6px; font-size: 12.5px; }
+.t-title { font-size: 21px; }
+.t-body { padding: 0 18px 14px; }
+.t-body .hero-foot { margin-top: 10px; }
+/* receptablak: a hozzávaló neve ne törjön betűnként, a hosszú mennyiség menjen alá */
+.ing-list li { align-items: baseline; flex-wrap: wrap; }
+.ing-list li > .grow { flex: 1 1 9em; min-width: 9em; }
+.ing-list li > .small.muted:last-child { flex: 0 1 auto; max-width: 100%; margin-left: auto; text-align: right; }
+/* a ragadós sávok ne legyenek átlátszók, és a görgetett szöveg ne látszódjon fölöttük */
+.rv-jump { top: -18px; padding-top: 14px; background: var(--surface-solid); box-shadow: 0 10px 12px -10px rgba(0, 0, 0, .25); margin-left: -18px; margin-right: -18px; padding-left: 18px; padding-right: 18px; }
+.rv-jump button { background: var(--surface-2); }
+.rv-bar { background: linear-gradient(transparent, var(--surface-solid) 28%); }
+
+/* Főzés mód: kisebb betű, aláhúzás helyett finom kiemelés, egyszerű animációk */
+.cookmode .cm-card p.cm-txt { font-size: calc(19px * var(--cm-fs)); line-height: 1.55; font-weight: 500; }
+.cm-ing { text-decoration: none; font-weight: 700; color: inherit; }
+.cm-amt { font-weight: 700; }
+.cm-tlink { font-size: .92em; padding: 1px 8px; border-radius: 8px; }
+.cm-h { font-size: calc(19px * var(--cm-fs)); }
+.cm-chip { font-size: calc(14px * var(--cm-fs)); padding: 6px 11px; }
+.cm-mise label { font-size: calc(15px * var(--cm-fs)); padding: 8px 2px; }
+.cm-num { font-size: 12px; }
+.cookmode .cm-card { padding: 20px 18px; gap: 12px; }
+.cm-dots i { transition: background-color .35s ease, opacity .35s ease; }
+.cm-card > * { animation: cmFade .38s cubic-bezier(.2, .8, .2, 1) both; }
+.cm-card > :nth-child(2) { animation-delay: .04s; }
+.cm-card > :nth-child(3) { animation-delay: .08s; }
+.cm-card > :nth-child(4) { animation-delay: .12s; }
+.cm-card > :nth-child(n+5) { animation-delay: .16s; }
+@keyframes cmFade { from { opacity: 0; transform: translateY(8px); } }
+.cm-chip { animation: cmFade .35s cubic-bezier(.2, .8, .2, 1) both; }
+.cm-chip:nth-child(2) { animation-delay: .05s; } .cm-chip:nth-child(3) { animation-delay: .1s; } .cm-chip:nth-child(n+4) { animation-delay: .15s; }
+.cm-mise li { animation: cmFade .35s cubic-bezier(.2, .8, .2, 1) both; }
+.cm-mise li:nth-child(2) { animation-delay: .03s; } .cm-mise li:nth-child(3) { animation-delay: .06s; } .cm-mise li:nth-child(4) { animation-delay: .09s; }
+.cm-mise li:nth-child(5) { animation-delay: .12s; } .cm-mise li:nth-child(n+6) { animation-delay: .15s; }
+.cm-mise input:checked { animation: cmPop .25s ease; }
+.cm-mise label span, .cm-mise label b { transition: opacity .25s ease; }
+.cm-timer { animation: cmPop .3s cubic-bezier(.2, .8, .2, 1); }
+@keyframes cmPop { from { transform: scale(.85); opacity: 0; } }
+.cm-tbtn, .cm-nav .btn, .cookmode .icon-btn { transition: transform .12s ease, background-color .2s ease; }
+.cm-tbtn:active, .cm-nav .btn:active, .cookmode .icon-btn:active { transform: scale(.95); }
+.cm-next { animation: cmFade .4s .2s ease both; }
+@media (prefers-reduced-motion: reduce) {
+  .cm-card > *, .cm-chip, .cm-mise li, .cm-timer, .cm-next, .cm-mise input:checked { animation: none; }
+}
+.cm-chip { display: inline-block; line-height: 1.4; }
+.cm-chip b { white-space: nowrap; margin-right: 6px; }

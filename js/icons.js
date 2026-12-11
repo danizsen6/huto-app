@@ -163,7 +163,7 @@
     ['reggeli', /omlett|rántotta|tojás|shakshuka|frittata|menemen|tükörtojás|zabkása|granola|müzli|pancake|bundás|huevos|tamagoyaki|zabpehely/],
     ['egytal', /pörkölt|paprikás|ragu|ragout|gulyás|chili|stew|tokány|cassoulet|csili|bográcsos|babgulyás|sólet|egytál|ragù|tagine|tazsin|stroganoff|bourguignon|tikka|goulash|székelykáposzta|lecsós|hotpot|feijoada|moqueca|chakhokhbili|sarma|szárma|töltött káposzta|bigos/],
     ['hal', /\bhal\b|halas|halászlé|lazac|tonhal|garnéla|\brák|tőkehal|harcsa|ponty|pisztráng|kagyló|polip|tintahal|sushi|szardínia|makréla|keszeg|süllő|bacalhau|tőkehal/],
-    ['hus', /csirke|sertés|marha|pulyka|kacsa|bárány|szelet|steak|hús|comb|karaj|tarja|kolbász|fasírt|rántott|virsli|borda|mell|cordon|bécsi|tokány|sült oldalas|oldalas|libamáj|máj|csülök|nyárs|köfte|cevapcici|ćevapi|pljeskavica|schnitzel|bacon|sonka/]
+    ['hus', /csirke|sertés|marha|pulyka|kacsa|bárány|szelet|steak|hús|comb|karaj|tarja|kolbász|fasírt|rántott|virsli|borda|mell|cordon|bécsi|tokány|sült oldalas|oldalas|libamáj|máj|csülök|nyárs|köfte|cevapcici|csevap|ćevapi|pljeskavica|schnitzel|bacon|sonka/]
   ];
   // a levest és az egytálat a meglévő szabályokkal kezdjük (Ma szűrők), hogy az ikon és a szűrő ugyanazt mondja
   const ACAT = { leves: 'leves', fozelek: 'fozelek', egytal: 'egytal', hus: 'hus', hal: 'hal', teszta: null, salata: 'salata', kence: 'kence', grill: 'hus', hazi: null };
@@ -177,6 +177,9 @@
     if (meals.length && meals.every(function (m) { return m === 'desszert' || m === 'reggeli'; }) && meals.indexOf('desszert') !== -1) id = 'edes';
     if (!id && App.isSoup && App.isSoup(r)) id = 'leves';
     for (let i = 0; !id && i < RX.length; i++) if (RX[i][1].test(n)) id = RX[i][0];
+    // V7.1: a mártás csak akkor „krém”, ha más ételtípus nem illik rá (pesto tésztával → tészta, keftédesz tzatzikivel → hús)
+    if (id === 'kence') for (let i = 0; i < RX.length; i++) if (RX[i][0] !== 'kence' && RX[i][0] !== 'edes' && RX[i][1].test(n)) { id = RX[i][0]; break; }
+    if (id === 'kence' && /tészt/.test(n)) id = 'teszta';
     if (!id && r.acat && ACAT[r.acat]) id = ACAT[r.acat];
     if (!id && App.isOnePot && App.isOnePot(r)) id = 'egytal';
     if (!id) {

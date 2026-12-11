@@ -30,6 +30,15 @@ window.App = window.App || {};
   // köret, mártás, előétel, desszert: a Ma oldalon nem főétel
   const SIDE_IDS = ['crema_catalana', 'guacamole', 'tzatziki', 'pan_con_tomate', 'kinai_uborkasalata', 'padlizsankrem', 'hummusz', 'elote_salata',
     'arroz_rojo', 'anya_rizs', 'anya_zellerpure', 'anya_grizgaluska', 'anya_bruschetta', 'anya_grill_zoldseg', 'almas_pite_gyors', 'caprese', 'rizibizi'];
+  // V7.1: „nagy étkezés”: nem reggeli jellegű, nem krém, nem édesség, nem szendvics
+  App.isBigMeal = function (r) {
+    const t = App.dishType ? App.dishType(r).id : '';
+    if (r.meal.indexOf('desszert') !== -1 || t === 'kence' || t === 'edes') return false;
+    // reggeli jellegű könnyű étel (rántotta, melegszendvics, pirítós): csak ha nem rendes főétel
+    if (r.meal.indexOf('reggeli') !== -1 && ['reggeli', 'burger', 'egyeb', 'salata', 'pizza'].indexOf(t) !== -1) return false;
+    if ((t === 'reggeli' || t === 'burger') && r.time <= 15) return false;
+    return true;
+  };
   App.isSide = function (r) { return r.acat === 'kence' || r.acat === 'hazi' || SIDE_IDS.indexOf(r.id) !== -1 || (App.SIDE_IDS_EXTRA || []).indexOf(r.id) !== -1; };
   const ONEPOT = /ragu|pörkölt|porkolt|paprikás|rakott|lecsó|curry|chili|paella|rizottó|rizotto|tokány|tál\b|tál |pirított|sült rizs|feijoada|tazsin|bourguignon|ratatouille|shakshuka|székelykáposzta|sólet|brassói|aprópecsenye|rizses hús|lasagn|tarhonya|csusza|nokedli|khao pad|chow mein|pad thai|massaman|pabellón|arroz con pollo|lomo saltado|cacciatora|töltött/i;
   App.isOnePot = function (r) { return !App.isSoup(r) && (r.acat === 'egytal' || ONEPOT.test(r.name)); };
@@ -101,6 +110,7 @@ window.App = window.App || {};
       return App.RECIPES
         .filter(function (r) { return !r.noSuggest && !App.isSide(r) && !skip[r.id] && !skip['n:' + nameKey(r)]; })
         .filter(function (r) { return r.meal.indexOf('ebed') !== -1 || r.meal.indexOf('vacsora') !== -1; })
+        .filter(function (r) { return App.isBigMeal(r); }) // V7.1: a Ma oldalon csak rendes főétkezés
         .filter(function (r) { return passFilter(r, opts.forOthers ? 'mind' : filter); })
         .filter(function (r) { return !beginner || !App.isHard(r); })
         // másnak főzésnél az alkalom a kategória: először csak ami tényleg illik hozzá
