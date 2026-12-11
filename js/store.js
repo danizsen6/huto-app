@@ -98,7 +98,14 @@ window.App = window.App || {};
       });
       if (existing) {
         const conv = App.convertQty ? App.convertQty(qty, unit, existing.unit || 'db') : (unit === (existing.unit || 'db') ? qty : null);
-        existing.qty = Math.round((existing.qty + (conv === null ? qty : conv)) * 1000) / 1000;
+        let add = conv;
+        if (conv === null) {
+          // nem átváltható egységek (pl. darabos hagyma + 350 g): darabosnál egy csomagnyit adunk hozzá
+          const exCount = !existing.unit || existing.unit === 'db' || existing.unit === 'csomag';
+          if (exCount) add = unit === 'db' || unit === 'csomag' ? qty : 1;
+          else { const d = App.defaultUnit ? App.defaultUnit(key) : null; const c2 = d && App.convertQty ? App.convertQty(d.amount * qty, d.unit, existing.unit) : null; add = c2 === null ? 0 : c2; }
+        }
+        existing.qty = Math.round((existing.qty + add) * 1000) / 1000;
         existing.confirmedAt = isoDate(new Date());
         delete existing.used;
         if (opts.expiresAt && (!existing.expiresAt || opts.expiresAt < existing.expiresAt)) existing.expiresAt = opts.expiresAt;
@@ -196,18 +203,31 @@ window.App = window.App || {};
     },
 
     // --- V3: bevásárlólista ---
+    // names: szövegek vagy { name, key, q, unit } (V6: recept-mennyiséggel); ugyanaz a tétel összeadódik
     addToList: function (names, recipeId) {
       let added = 0;
       names.forEach(function (n) {
-        const name = String(n).trim();
+        const o = typeof n === 'object' && n ? n : { name: n };
+        const name = String(o.name || '').trim();
         if (!name) return;
-        const c = App.classifyLine ? App.classifyLine(name, state.aliases) : { kind: 'unknown' };
-        const key = c.kind === 'item' ? c.key : null;
+        let key = o.key || null;
+        if (!key) { const c = App.classifyLine ? App.classifyLine(name, state.aliases) : { kind: 'unknown' }; key = c.kind === 'item' ? c.key : null; }
         const ing = key ? byKey[key] : null;
-        const label = ing && App.normalize(ing.name) === App.normalize(name) ? ing.name : name.charAt(0).toUpperCase() + name.slice(1);
+        const label = ing && (o.key || App.normalize(ing.name) === App.normalize(name)) ? ing.name : name.charAt(0).toUpperCase() + name.slice(1);
+        const fmt = function (q, u) { return App.fmtQty ? App.fmtQty(q, u === 'kg' ? 'kg' : 'db') : String(q); };
         const dup = state.shopping.find(function (s) { return !s.done && ((key && s.key === key) || App.normalize(s.name) === App.normalize(label)); });
-        if (dup) return;
-        state.shopping.push({ id: uid(), name: label, key: key, done: false, recipeId: recipeId || null });
+        if (dup) {
+          if (o.q && (dup.need || dup.need === 0) && dup.unit === o.unit && !dup.fromPlan) { dup.need += o.q; dup.amount = fmt(dup.need, dup.unit); }
+          else if (!o.q && !dup.need && !dup.fromPlan) dup.qty = (dup.qty || 1) + 1;
+          else if (o.q && !dup.need && !dup.fromPlan) { dup.need = o.q; dup.unit = o.unit; dup.amount = fmt(o.q, o.unit); }
+          if (recipeId) { dup.recipes = dup.recipes || (dup.recipeId ? [dup.recipeId] : []); if (dup.recipes.indexOf(recipeId) === -1) dup.recipes.push(recipeId); }
+          added++;
+          return;
+        }
+        const it = { id: uid(), name: label, key: key, done: false, recipeId: recipeId || null, qty: 1 };
+        if (recipeId) it.recipes = [recipeId];
+        if (o.q) { it.need = o.q; it.unit = o.unit; it.amount = fmt(o.q, o.unit); }
+        state.shopping.push(it);
         added++;
       });
       persist();
@@ -223,7 +243,11 @@ window.App = window.App || {};
       const done = state.shopping.filter(function (s) { return s.done; });
       let moved = 0;
       done.forEach(function (s) {
-        if (s.key) { App.store.addItem({ key: s.key, qty: s.qty || 1, source: 'lista' }); moved++; }
+        if (!s.key) return;
+        if (s.need && s.unit === 'kg' && !s.fromPlan) App.store.addItem(s.need < 1 ? { key: s.key, qty: Math.round(s.need * 1000), unit: 'g', source: 'lista' } : { key: s.key, qty: Math.round(s.need * 100) / 100, unit: 'kg', source: 'lista' });
+        else if (s.need && s.unit === 'db' && !s.fromPlan) App.store.addItem({ key: s.key, qty: Math.ceil(s.need), unit: 'db', source: 'lista' });
+        else App.store.addItem({ key: s.key, qty: s.qty || 1, source: 'lista' });
+        moved++;
       });
       state.shopping = state.shopping.filter(function (s) { return !s.done; });
       persist();
@@ -286,6 +310,7 @@ window.App = window.App || {};
       persist();
       return h;
     },
+    removeHistory: function (id) { state.history = state.history.filter(function (x) { return x.id !== id; }); persist(); },
     updateHistory: function (id, patch) {
       const h = state.history.find(function (x) { return x.id === id; });
       if (h) { Object.assign(h, patch); persist(); }
@@ -294,6 +319,7 @@ window.App = window.App || {};
     recipeStats: function () {
       const out = {};
       state.history.forEach(function (h) {
+        if (!h.recipeId) return; // V6: saját, receptnélküli naplóbejegyzés
         const s = out[h.recipeId] || (out[h.recipeId] = { count: 0, last: null, ratings: [], notes: [] });
         s.count++;
         if (!s.last || h.date > s.last) s.last = h.date;

@@ -99,16 +99,17 @@ window.App = window.App || {};
       return App.RECIPES
         .filter(function (r) { return !r.noSuggest && !App.isSide(r) && !skip[r.id] && !skip['n:' + nameKey(r)]; })
         .filter(function (r) { return r.meal.indexOf('ebed') !== -1 || r.meal.indexOf('vacsora') !== -1; })
-        .filter(function (r) { return passFilter(r, filter); })
+        .filter(function (r) { return passFilter(r, opts.forOthers ? 'mind' : filter); })
         .filter(function (r) { return !beginner || !App.isHard(r); })
-        .filter(function (r) { return !opts.forOthers || !opts.occasion || App.occasionOk(r, opts.occasion); })
+        // másnak főzésnél az alkalom a kategória: először csak ami tényleg illik hozzá
+        .filter(function (r) { return !opts.forOthers || !opts.occasion || (strict ? occasionScore(r, opts.occasion) >= 1 : App.occasionOk(r, opts.occasion)); })
         .filter(function (r) { return !opts.profile || App.recipeAllowed(r, opts.profile, opts).ok; })
         .map(function (r) { return App.scoreRecipe(r, have, daysLeftFn); })
         .filter(function (s) { return strict ? (s.fridgeUsed > 0 && s.missing.length <= 1) : s.missing.length <= 3; })
         .filter(function (s) { const st = stats[s.recipe.id]; return !st || st.daysAgo > 3; });
     }
     let pool = base(true), relaxed = false;
-    if (pool.length < 3) { pool = pool.concat(base(false).filter(function (s) { return pool.indexOf(s) === -1 && !pool.some(function (p) { return p.recipe.id === s.recipe.id; }); })); relaxed = true; }
+    if (pool.length < (opts.forOthers ? 5 : 3)) { pool = pool.concat(base(false).filter(function (s) { return pool.indexOf(s) === -1 && !pool.some(function (p) { return p.recipe.id === s.recipe.id; }); })); relaxed = true; }
 
     // pontszám: kevés hiány, hűtőürítés, sürgős tételek, alkalom; levonás, ha mostanában már láttad
     const seedStr = today + ':' + (opts.round || 0) + ':' + filter + ':' + (opts.occasion || '');
@@ -146,5 +147,21 @@ window.App = window.App || {};
     pool.forEach(function (s) { if (!used[s.recipe.id] && (countryN[App.recipeCountry(s.recipe)] || 0) < 2) push(s, 'more'); });
     pool.forEach(function (s) { push(s, 'more'); });
     return { list: out, relaxed: relaxed, total: pool.length };
+  };
+
+  // V6: végtelen húzás – a következő étel véletlenszerűen a legjobb jelöltek közül, ismétlés nélkül
+  // exclude: az eddig mutatott receptek; first: az első kártyánál a szerep-sorrend számít (romló → kedvenc → új)
+  App.todayNext = function (have, daysLeftFn, opts, exclude, first) {
+    let lu = App.todayLineup(have, daysLeftFn, Object.assign({}, opts, { skip: exclude, size: 40 }));
+    if (!lu.list.length && exclude.length) lu = App.todayLineup(have, daysLeftFn, Object.assign({}, opts, { skip: exclude.slice(-3), size: 40 }));
+    const list = lu.list;
+    if (!list.length) return null;
+    if (first) return Object.assign({ relaxed: lu.relaxed }, list[0]);
+    // súlyozott véletlen a legjobb 8 közül (a jobbak gyakrabban jönnek, de nem mindig ugyanaz)
+    const top = list.slice(0, 8);
+    const w = top.map(function (x, i) { return 1 / (1 + i * 0.45); });
+    let r = Math.random() * w.reduce(function (a, b) { return a + b; }, 0), k = 0;
+    while (k < top.length - 1 && (r -= w[k]) > 0) k++;
+    return Object.assign({ relaxed: lu.relaxed }, top[k]);
   };
 })();
