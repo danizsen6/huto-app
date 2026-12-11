@@ -1,5 +1,5 @@
 // Service worker: az app offline is elindul. Verzióemeléskor a régi cache törlődik.
-const CACHE = 'hutoapp-v6.1';
+const CACHE = 'hutoapp-v6.2';
 const SHELL = [
   './', 'index.html', 'css/theme.css', 'css/style.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
   'js/data/ingredients.js', 'js/data/recipes.js', 'js/data/profile-data.js', 'js/data/recipes-world.js', 'js/data/recipe-details.js', 'js/data/recipes-radnoti.js', 'js/data/recipes-anya.js', 'js/data/cuisines-world.js', 'js/data/recipes-europa.js', 'js/data/recipes-azsia.js', 'js/data/recipes-amerika.js', 'js/data/recipes-kozelkelet.js', 'js/data/spices.js', 'js/store.js', 'js/config.js', 'js/sync.js', 'js/receipt.js', 'js/recommend.js', 'js/budget.js', 'js/chat.js', 'js/stats.js', 'js/today.js', 'js/data/worldmap.js', 'js/data/products.js', 'js/icons.js', 'js/dishart.js', 'js/onboard.js', 'js/app.js'

@@ -993,3 +993,15 @@ dialog.onb.deckmode .onb-ans { flex: 1; display: flex; flex-direction: column; j
 .t-stage.with-map .t-map { height: 118px; }
 .t-stage.with-map .t-plate { margin: 12px auto 4px; width: 116px; height: 116px; }
 .t-stage.with-map .t-plate .plate, .t-stage.with-map .t-plate svg { width: 116px !important; height: 116px !important; }
+/* V6.2 – Ma pakli: a kártya mögött már ott a következő */
+.t-pile { position: relative; margin-bottom: 10px; }
+.t-pile .t-stage { margin-bottom: 0; }
+.t-pile .t-top { position: relative; z-index: 2; }
+.t-pile .t-under { position: absolute; inset: 0; z-index: 1; pointer-events: none; transform: translateY(12px) scale(.95); transform-origin: 50% 100%;
+  -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--surface-solid); box-shadow: none; }
+.t-pile .t-top { background: var(--surface-solid); }
+.t-pile .t-under.t-stage { will-change: transform; }
+.t-pile { padding-bottom: 12px; }
+/* V6.2 – a hosszú célnév ne törjön szó közben (Kiegyensúlyozott) */
+.goal b { font-size: 14px; letter-spacing: -.02em; overflow-wrap: normal; word-break: normal; -webkit-hyphens: manual; hyphens: manual; }
+@media (max-width: 380px) { .goal { padding: 11px 10px; } }
