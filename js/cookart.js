@@ -277,6 +277,112 @@
         '<path class="ca-hand-h" d="M156 44v-11" stroke="' + INK + '" stroke-width="3.4" stroke-linecap="round"/>' +
         '<path class="ca-hand-m" d="M156 44v-18" stroke="#1F6FD1" stroke-width="2.4" stroke-linecap="round"/><circle cx="156" cy="44" r="2.6" fill="' + INK + '"/>';
     } },
+    // ===== V7.5: 13 új jelenet (animáció-mátrix alapján) =====
+    // forralás: tiszta víz a lábasban, nagy buborékok, gőz (fakanál nélkül)
+    forral: { name: 'Forralás', svg: function () {
+      return flames(100) + pot(100, '#A9D1F5') +
+        [[76, 0], [90, .35], [104, .7], [118, .2], [84, 1.05], [112, 1.25], [124, .9]].map(function (b) { return '<circle class="ca-bub" style="animation-delay:' + b[1] + 's" cx="' + b[0] + '" cy="55" r="3.4" fill="#E6F3FF"/>'; }).join('') +
+        steam(100, 36);
+    } },
+    // fedő alatt: a fedő finoman meg-megemelkedik, oldalt kiszökik a gőz
+    fedo: { name: 'Fedő alatt', svg: function () {
+      return flames(100) + pot(100, '#E8A33D') +
+        '<g class="ca-lid"><path d="M46 52c0-14 108-14 108 0z" fill="#6B7A90"/><ellipse cx="100" cy="52" rx="55" ry="5" fill="#56657A"/><path d="M60 44c12-6 44-8 62-4" stroke="#fff" stroke-width="2.4" fill="none" opacity=".25" stroke-linecap="round"/>' +
+        '<rect x="90" y="32" width="20" height="7" rx="3.5" fill="' + INK2 + '"/></g>' +
+        '<g class="ca-steam" fill="none" stroke="#AEBDCF" stroke-width="2.4" stroke-linecap="round"><path d="M150 46c4-4-3-8 2-13"/><path style="animation-delay:.8s" d="M52 46c-4-4 3-8-2-13"/></g>';
+    } },
+    // bő olajban sütés: aranyszínű falatok úsznak, körülöttük pezseg az olaj
+    olaj: { name: 'Olajban sütés', svg: function () {
+      return flames(100) + pot(100, '#F2C94C') +
+        '<g class="ca-float"><rect x="74" y="49" width="20" height="11" rx="5.5" fill="#D99A3C"/><path d="M78 52h12" stroke="#B9772A" stroke-width="1.4" stroke-linecap="round"/></g>' +
+        '<g class="ca-float" style="animation-delay:.6s"><rect x="108" y="50" width="18" height="10" rx="5" fill="#E3AC4B"/><path d="M112 53h10" stroke="#B9772A" stroke-width="1.4" stroke-linecap="round"/></g>' +
+        [[70, 0], [98, .2], [104, .5], [130, .3], [88, .8], [122, 1]].map(function (b) { return '<circle class="ca-bub" style="animation-delay:' + b[1] + 's" cx="' + b[0] + '" cy="55" r="1.8" fill="#FFF1B8"/>'; }).join('') +
+        '<g class="ca-sizzle" fill="none" stroke="#8B98AA" stroke-width="1.8" stroke-linecap="round" opacity=".7"><path d="M64 42c-2-3 2-5 0-8"/><path d="M136 42c-2-3 2-5 0-8"/></g>';
+    } },
+    // grill / nyárs: rács a parázs fölött, a nyársak lassan fordulnak, füst száll
+    grill: { name: 'Grillezés', svg: function () {
+      return flames(100) +
+        '<path d="M42 74h116l-8 26H50z" fill="' + INK + '"/><rect x="36" y="66" width="128" height="8" rx="4" fill="' + INK2 + '"/>' +
+        '<g stroke="#8B98AA" stroke-width="2" stroke-linecap="round">' + [52, 68, 84, 100, 116, 132, 148].map(function (x) { return '<path d="M' + x + ' 64v4"/>'; }).join('') + '</g>' +
+        [0, 1].map(function (k) {
+          const y = 52 + k * 8;
+          return '<g class="ca-turn" style="animation-delay:' + (k * 0.7) + 's"><path d="M44 ' + y + 'h112" stroke="#C98B4F" stroke-width="2.6" stroke-linecap="round"/>' +
+            [[62, '#B5552E'], [80, '#7DB35A'], [98, '#B5552E'], [116, '#F4E6C8'], [134, '#B5552E']].map(function (p) { return '<rect x="' + (p[0] - 7) + '" y="' + (y - 6) + '" width="14" height="12" rx="4" fill="' + p[1] + '"/>'; }).join('') +
+            '<path d="M58 ' + (y - 2) + 'l4 4M94 ' + (y - 2) + 'l4 4M130 ' + (y - 2) + 'l4 4" stroke="#7A3416" stroke-width="1.6" stroke-linecap="round" opacity=".7"/></g>';
+        }).join('') + steam(100, 34);
+    } },
+    // öblítés / áztatás: csapból csepeg a víz a szűrőbe, alul kicsöpög
+    mos: { name: 'Öblítés', svg: function () {
+      return '<ellipse cx="100" cy="110" rx="60" ry="4" fill="#000" opacity=".12"/>' +
+        '<path d="M58 10h46a8 8 0 0 1 8 8v10" fill="none" stroke="' + STEEL2 + '" stroke-width="8" stroke-linecap="round"/><rect x="50" y="4" width="16" height="12" rx="4" fill="' + INK + '"/><rect x="106" y="26" width="12" height="6" rx="3" fill="' + INK + '"/>' +
+        '<g fill="#6AAEFF">' + [0, .35, .7].map(function (d, i) { return '<path class="ca-drop" style="animation-delay:' + d + 's" d="M' + (110 + (i - 1) * 3) + ' 36c-3 4-3 7 0 8c3-1 3-4 0-8z"/>'; }).join('') + '</g>' +
+        '<path d="M52 64h96c0 22-20 34-48 34S52 86 52 64z" fill="' + STEEL + '" stroke="' + STEEL2 + '" stroke-width="1.5"/><ellipse cx="100" cy="64" rx="48" ry="7" fill="#DCE5EF"/>' +
+        '<g fill="#B9C8DA">' + [[72, 76], [86, 82], [100, 84], [114, 82], [128, 76], [80, 90], [100, 92], [120, 90]].map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1.8"/>'; }).join('') + '</g>' +
+        '<g>' + [[84, '#E7C873'], [96, '#E2B65A'], [108, '#E7C873'], [118, '#D9A94A'], [90, '#E2B65A']].map(function (p, i) { return '<circle cx="' + p[0] + '" cy="' + (62 + (i % 2) * 2) + '" r="4" fill="' + p[1] + '"/>'; }).join('') + '</g>' +
+        '<g fill="#8FC1FF">' + [[86, .2], [100, .6], [114, 0]].map(function (p) { return '<circle class="ca-drip" style="animation-delay:' + p[1] + 's" cx="' + p[0] + '" cy="98" r="1.8"/>'; }).join('') + '</g>';
+    } },
+    // villával törés / pépesítés: a villa le-föl nyom a tálban
+    tor: { name: 'Pépesítés', svg: function () {
+      return bowl('#EAD38A') +
+        '<g fill="#D9BC62">' + [[74, 60], [90, 64], [112, 61], [126, 64]].map(function (p) { return '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="6" ry="3"/>'; }).join('') + '</g>' +
+        '<g class="ca-press"><g transform="rotate(24 104 56)"><rect x="100" y="2" width="8" height="34" rx="4" fill="' + INK + '"/>' +
+        '<path d="M94 36h20v6c0 4-3 6-6 6h-8c-3 0-6-2-6-6z" fill="' + STEEL + '" stroke="' + STEEL2 + '" stroke-width="1.2"/>' +
+        '<path d="M96 46v14M101.3 46v14M106.6 46v14M112 46v14" stroke="' + STEEL2 + '" stroke-width="2.4" stroke-linecap="round"/></g></g>';
+    } },
+    // mozsár: a törő körbe-körbe dörzsöl, fűszerdarabkák pattannak
+    mozsar: { name: 'Mozsárban törés', svg: function () {
+      return '<ellipse cx="100" cy="110" rx="50" ry="4.5" fill="#000" opacity=".12"/>' +
+        '<path d="M58 66h84c0 24-18 40-42 40S58 90 58 66z" fill="#8B98AA"/><path d="M66 78c6 14 18 20 34 20" stroke="#fff" stroke-width="3" fill="none" opacity=".25" stroke-linecap="round"/>' +
+        '<ellipse cx="100" cy="66" rx="44" ry="8" fill="#A9B5C4"/><ellipse cx="100" cy="67" rx="37" ry="5.5" fill="#6E5A3C"/>' +
+        '<g fill="#C9832F">' + [[84, 0], [104, .4], [118, .8]].map(function (p) { return '<circle class="ca-splat" style="animation-delay:' + p[1] + 's" cx="' + p[0] + '" cy="60" r="2"/>'; }).join('') + '</g>' +
+        '<g class="ca-pound"><path d="M96 64L130 14" stroke="#B9C2CE" stroke-width="12" stroke-linecap="round"/><path d="M96 64L106 50" stroke="#9AA5B3" stroke-width="15" stroke-linecap="round"/></g>';
+    } },
+    // rétegezés: tűzálló tál rétegekkel, a tetejére sajt hullik
+    reteg: { name: 'Rétegezés', svg: function () {
+      return '<ellipse cx="100" cy="108" rx="70" ry="4.5" fill="#000" opacity=".12"/>' +
+        '<rect x="28" y="64" width="10" height="8" rx="3" fill="' + STEEL2 + '"/><rect x="162" y="64" width="10" height="8" rx="3" fill="' + STEEL2 + '"/>' +
+        '<rect x="34" y="56" width="132" height="48" rx="12" fill="' + STEEL + '" stroke="' + STEEL2 + '" stroke-width="1.5"/>' +
+        '<rect x="42" y="62" width="116" height="9" rx="3" fill="#F2D27A"/><rect x="42" y="71" width="116" height="8" fill="#D9482B"/><rect x="42" y="79" width="116" height="8" fill="#F4E6C8"/><rect x="42" y="87" width="116" height="10" rx="3" fill="#F2D27A"/>' +
+        '<path d="M42 71h116M42 79h116M42 87h116" stroke="#fff" stroke-width="1" opacity=".5"/>' +
+        '<g fill="#F7D774">' + [[64, 0], [84, .45], [104, .2], [124, .7], [144, .35], [74, .9], [134, 1.1]].map(function (p) { return '<rect class="ca-shred" style="animation-delay:' + p[1] + 's" x="' + p[0] + '" y="22" width="3" height="9" rx="1.5"/>'; }).join('') + '</g>';
+    } },
+    // töltés / tekerés: tortilla a deszkán, a tekercs ide-oda gördül rajta
+    tolt: { name: 'Töltés, tekerés', svg: function () {
+      return board() +
+        '<rect x="34" y="64" width="132" height="14" rx="7" fill="#F1D59B"/><path d="M40 70h120" stroke="#E2BE77" stroke-width="1.4" stroke-dasharray="3 5"/>' +
+        '<g>' + [[52, '#7DB35A'], [70, '#D9482B'], [88, '#F2B544'], [106, '#7DB35A'], [124, '#B5552E'], [142, '#D9482B']].map(function (p) { return '<circle cx="' + p[0] + '" cy="66" r="4" fill="' + p[1] + '"/>'; }).join('') + '</g>' +
+        '<g class="ca-roll"><rect x="86" y="46" width="28" height="30" rx="14" fill="#EBC982"/><path d="M92 54c4 6 12 6 16 0" stroke="#D3A85C" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M92 66c4 5 12 5 16 0" stroke="#D3A85C" stroke-width="2" fill="none" stroke-linecap="round"/></g>';
+    } },
+    // hűtés: hűtőszekrény, apró dér-csillagok, 4 fok
+    hut: { name: 'Hűtés', svg: function () {
+      return '<ellipse cx="100" cy="110" rx="46" ry="4" fill="#000" opacity=".12"/>' +
+        '<rect x="66" y="6" width="68" height="102" rx="12" fill="' + STEEL + '" stroke="' + STEEL2 + '" stroke-width="1.5"/><path d="M66 44h68" stroke="' + STEEL2 + '" stroke-width="1.5"/>' +
+        '<rect x="122" y="16" width="4" height="18" rx="2" fill="' + STEEL2 + '"/><rect x="122" y="54" width="4" height="26" rx="2" fill="' + STEEL2 + '"/>' +
+        '<rect x="78" y="58" width="34" height="14" rx="4" fill="#1E2733"/><text x="95" y="68.5" text-anchor="middle" font-size="9.5" font-weight="800" font-family="Manrope, system-ui, sans-serif" fill="#8FC1FF">4°</text>' +
+        '<g class="ca-spark" fill="#8FC1FF"><path d="M44 30l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M156 52l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z"/></g>' +
+        '<g class="ca-frost" fill="none" stroke="#8FC1FF" stroke-width="1.8" stroke-linecap="round"><path d="M160 24v14M153 31h14M155 26l10 10M165 26l-10 10"/></g>';
+    } },
+    // pácolás: hús a tálban, a pác körbe fut rajta, zöldfűszer hullik bele
+    pac: { name: 'Pácolás', svg: function () {
+      return bowl('#B4532A') +
+        '<g class="ca-swirl2" fill="none" stroke="#D97A4A" stroke-width="2" stroke-linecap="round"><path d="M64 64c14 5 58 5 72 0"/><path d="M78 61c10 3 34 3 44 0"/></g>' +
+        '<g class="ca-dip"><path d="M78 60c0-8 8-12 16-10s12 8 8 12c-4 3-20 4-24-2z" fill="#E58C7A"/><path d="M106 60c2-7 12-10 18-6s4 10-2 11c-6 1-15 1-16-5z" fill="#E07E6A"/></g>' +
+        '<g fill="#5E9C55">' + [[86, 0], [104, .5], [118, 1]].map(function (p) { return '<ellipse class="ca-herb" style="animation-delay:' + p[1] + 's" cx="' + p[0] + '" cy="22" rx="2.6" ry="1.4"/>'; }).join('') + '</g>';
+    } },
+    // klopfolás: a hússzelet a deszkán, a klopfoló üti, a hús ellapul
+    klopfol: { name: 'Klopfolás', svg: function () {
+      return board() +
+        '<g class="ca-flat"><path d="M54 74c0-8 18-12 46-12s46 4 46 12-18 8-46 8-46 0-46-8z" fill="#E58C7A"/><path d="M70 70c10-3 40-3 58 0" stroke="#F4B3A4" stroke-width="2" fill="none" stroke-linecap="round"/></g>' +
+        '<g class="ca-mallet"><rect x="120" y="22" width="40" height="7" rx="3.5" fill="' + WOOD2 + '" transform="rotate(-24 120 26)"/>' +
+        '<rect x="96" y="22" width="24" height="26" rx="5" fill="' + STEEL2 + '"/><path d="M98 44h20M98 40h20" stroke="#9AA5B3" stroke-width="1.6"/></g>';
+    } },
+    // hozzáadás: a lábasba falatok, zöldségek potyognak
+    hozzaad: { name: 'Hozzáadás', svg: function () {
+      return flames(100) + pot(100, '#E8A33D') +
+        [[82, '#F08A3C', 0], [96, '#7DB35A', .35], [110, '#F4E6C8', .7], [120, '#D9482B', 1.05], [90, '#F2B544', 1.4]].map(function (p) {
+          return '<rect class="ca-herb" style="animation-delay:' + p[2] + 's" x="' + (p[0] - 4) + '" y="10" width="8" height="7" rx="2.5" fill="' + p[1] + '"/>';
+        }).join('') + steam(100, 36);
+    } },
     // tálalás: tányér, rászórt zöldfűszer
     talal: { name: 'Tálalás', svg: function () {
       return '<ellipse cx="100" cy="106" rx="70" ry="6" fill="#000" opacity=".12"/>' +
@@ -298,34 +404,48 @@
     ['mikro', 2, /(mikro)/],
     ['bor', 0, function (t, lo) { const m = /(^|[^a-záéíóöőúüű])(bor(t|ral|ban)?|vörösbor(ral|t|ban)?|fehérbor(ral|t|ban)?|borral|sake|mirin)(?![a-záéíóöőúüű])/.exec(lo); return m ? m.index : -1; }],
     ['mixer', 1, function (t) { if (/(villaval|kanallal|fakanal|habverovel|botmixer)/.test(t)) return -1; const m = /(mixer|robotgep|habosra (ver|kever)|kemeny habba|habbava ver|gepp?el (fel)?ver)/.exec(t); return m ? m.index : -1; }],
-    ['habvero', 1, /(habvero|habverovel)/], // V7.4: csak ha tényleg gép kell; a sima keverés a tál
+    ['habvero', 1, /(habvero|habverovel|villaval (habosra |fel)?ver(ed|d|jed)|villaval (jol )?felver)/], // V7.4: csak ha tényleg gép kell; a sima keverés a tál
+    // V7.5: új, jellegzetes műveletek (animáció-mátrix)
+    ['mozsar', 1, /(mozsar|\b(ossze|meg)?zuz(od|d|zuk)\b|\b(meg|durvara )?orl(od|d|jod)\b)/],
+    ['klopfol', 1, /(klopfol|kiverd|kiklopf|husklopfol)/],
+    ['olaj', 1, /((bo|forro|forrositott) olaj(ba|ban)|olajban (ki)?sut|\bfritt|olajba csusztat|olajba teszed)/],
+    ['grill', 1, function (t) { if (/talal/.test(t) && !/(sut|grillen|grillez)/.test(t)) return -1; const m = /(grill|nyars|roston|faszen|parazs)/.exec(t); return m ? m.index : -1; }],
+    ['hut', 1, /(hutobe|hutoben|hutsd|hutsuk|lehut(od|ed|jed|juk)\b|behut(od|sd|juk)\b|fagyaszt)/],
+    ['tor', 2, /(villaval (ossze|pepes|durvan |)?tor|pepesre tor|\b(ossze|szet)tor(od|d|jed|juk)\b|krumplinyomo)/],
     ['tal', 2, function (t) { if (/(serpeny|labas|fazek|\bwok|tepsi|edeny|\blab(a)?ban)/.test(t)) return -1; const m = /(\b(ossze|ki|el|bele|at|fel)?kever(ed|d|jed|juk|ni|ve)?\b|\bkavar|\bfelver(ed|d|jed|juk)\b|csomomentes)/.exec(t); return m ? m.index : -1; }],
     ['turmix', 1, /(turmix|botmixer|puresit|aprito(gep)?ben|robotgep|simara pepesit)/],
     ['panir', 1, /(panir|morzsaba|morzsaban|lisztbe, (felvert )?tojasba)/],
     ['tojas', 1, function (t) { if (!/tojas/.test(t)) return -1; const m = /(\b(fel|ra|bele)?(utod|usd|utjuk)\b|feltor(od|d|juk)\b)/.exec(t); return m ? m.index : -1; }],
-    ['szur', 1, /(leszur|szurod le|szurd le|szuron|szitan at|szitara|szurobe|lecsepegtet)/],
+    ['szur', 1, /(leszur|szurod le|szurd le|szuron|szitan at|szitara|szurobe|lecsepegtet|lecsopogtet)/],
     ['rizs', 1, function (t) { return /rizs/.test(t) && /(\bfo(zod|zd|zzuk|z|v)|megfoz|parol|felszivja|fedo alatt)/.test(t) ? t.search(/rizs/) : -1; }],
-    ['teszta', 1, function (t) { return /(teszt|spaget|makaron|penne|nokedl|galusk|gnocc|ramen|udon|metelt|fusilli|tagliatell)/.test(t) && /(lobogo|\b(meg|ki)?fo(zod|zd|zzuk)\b|sos vizben|forro vizben)/.test(t) ? t.search(/(teszt|spaget|makaron|penne|nokedl|galusk|gnocc|ramen|udon|metelt|fusilli|tagliatell)/) : -1; }],
-    ['felont', 1, /(felont|feloltod|hozzaont|aloont|leont|vizzel fel|alaplevel)/],
-    ['suto', 1, /(\bsuto(t|ben|be|bol)?\b|tepsi|fokon|fokra|fokos|\d+ ?°|grillez|grillrac|gratin|sutopapir)/],
-    ['serpenyo', 2, /(serpeny|pirit|dinsztel|olajon|vajon|zsiron|\b(ki|meg|at|ra|ossze)?(sutod|sutjuk|susd|sussuk|sutni|sutve)\b|wok|karamell)/],
-    ['labas', 2, /(forral|\b(meg|ossze|puhara|at|ki|be|ugy|tovabb)?fo(zod|zd|zzuk|zni|zve|jon|jenek|j)\b|lobog|fazek|labas|parol|\bvizben|levest|kevergetve)/],
-    ['pihen', 2, /(pihen|hutsd|hutsuk|hutobe|huteni|kihul|langyosra|\bkel(jen|ni|esz)|duplajara|ejszakara|egy ejszak)/],
-    ['hus', 3, function (t) { const m = /(vag(od|d|j|juk|jad|ni)\b|szeletel(d|ed|juk|ni)\b|darabol(d|od|juk)\b|felkockaz)/.exec(t); return m && MEAT.test(t) ? m.index : -1; }],
-    ['kocka', 3, /(\bfel?kockaz(d|od|zuk|z|ni)\b|kockak?ra vag(od|d|juk)|darabokra vag(od|d|juk)|darabol(d|od|juk)\b)/],
-    ['hamoz', 3, /(\b(meg|le)?hamoz(od|d|zuk)\b|pucol(od|d|juk)\b)/],
+    ['teszta', 1, function (t) { return /(teszt|spaget|makaron|penne|nokedl|galusk|gnocc|ramen|udon|metelt|fusilli|tagliatell)/.test(t) && /(lobogo|\b(meg|ki)?fo(zod|zd|zzuk)\b|sos vizben|forro vizben|szaggat)/.test(t) ? t.search(/(teszt|spaget|makaron|penne|nokedl|galusk|gnocc|ramen|udon|metelt|fusilli|tagliatell)/) : -1; }],
+    ['felont', 1, /(felont|feloltod|hozzaont|aloont|leont|vizzel fel|alaplevel|vizet ontesz|ontesz ala|alaontesz)/],
+    ['suto', 1, /(\bsuto(t|ben|be|bol)?\b|tepsi|fokon|fokra|fokos|\d+ ?°|gratin|sutopapir|tuzallo)/],
+    ['reteg', 2, /(reteg|\btetejere (szor|tesz|kerul|teszed|szorod)|\bra(szor|teriti?)(od|sz|d)\b)/],
+    ['tolt', 2, /(\b(meg|be|vissza)?tolt(od|sd|ed|jed|i|jük|ik)\b|toltelek(et|kel) (teszel|kanalaz|halmoz)|\b(fel)?teker(ed|d|i|jed)\b|gongyol|haromszogge hajt|\bhajtod\b|\btortillaba\b)/],
+    ['pac', 2, /(\bpacol(od|d|juk|ni)\b|marinal|bedorzsol)/],
+    ['mos', 1, /(\b(at|le|meg|ki)?obl(it(od|sd|ed|jed|juk)|ogesd)\b|\batmos(od|sd|d)\b|\bmegmos(od|sd|d)\b|\bmos(od|sd)\b|\b(be)?aztat(od|sd|juk)\b|\bleforraz)/],
+    ['serpenyo', 2, /(serpeny|pirit|dinsztel|fonnyaszt|olajon|vajon|zsiron|\b(ki|meg|at|ra|ossze)?(sutod|sutjuk|susd|sussuk|sutni|sutve)\b|wok|karamell|\b(at|meg|ossze)?forgat(od|juk)\b|\bsutsz\b|forrosit)/],
+    ['forral', 2, /(\b(fel)?forral(od|d|juk|ni|sz)?\b|forrasig|felforr|lobogo(ra|an)? ?forr)/],
+    ['fedo', 2, /(fedo alatt|\blefed(ed|d|ve|jed|jük)\b|fedovel|gyongyoz|\bparold\b|\bparolod\b|resnyire)/],
+    ['hozzaad', 2, function (t) { if (/(serpeny|pirit|\bsut|wok|dinsztel|fonnyaszt|forgat|tesztava|gyur|tepsi|suto)/.test(t)) return -1; const m = /(hozzaad|\badod hozza\b|hozzateszed|\bbeleteszed\b|\bbeleteszel\b|\bbeleszor|\bvisszateszed\b|\brateszed\b|\bbedobod\b|\bbeletesz\b|belenyom)/.exec(t); return m ? m.index : -1; }],
+    ['labas', 2, /(\b(meg|ossze|puhara|at|ki|be|ugy|tovabb)?fo(zod|zd|zzuk|zni|zve|jon|jenek|j|zol)\b|lobog|fazek|labas|parol|\bvizben|levest|kevergetve|\batmelegit|\bmelegit|olvaszt(od|ja|juk|sz)\b)/],
+    ['pihen', 2, /(pihen|huteni|kihul|langyosra|\bkel(jen|ni|esz)|duplajara|ejszakara|egy ejszak|\berlel|allni hagy|\bhutod\b|szobahomersekletu)/],
+    ['hus', 3, function (t) { const m = /(vag(od|d|j|juk|jad|ni|sz)\b|szeletel(d|ed|juk|ni|sz)\b|darabol(d|od|juk)\b|felkockaz)/.exec(t); return m && MEAT.test(t) ? m.index : -1; }],
+    ['kocka', 3, /(\b(fel)?kockaz(d|od|zuk|z|ni)\b|kockak?ra vag(od|d|juk|sz)|darabokra vag(od|d|juk|sz)|darabol(d|od|juk|sz)\b)/],
+    ['hamoz', 3, /(\b(meg|le)?hamoz(od|d|zuk)\b|pucol(od|d|juk)\b|\bmegtisztit)/],
     ['reszel', 3, /reszel(?!t)/],
-    ['nyujt', 3, /(nyujt|gyurd|gyurod|gyurjuk|dagaszt|formazz|formazol|formald)/],
-    ['ken', 3, /(\b(meg|be|ra|at|le)?ken(ed|d|juk|jed)\b|megvajaz|vajazod)/],
-    ['vag', 3, /(vag(od|d|j|juk|jad|ni)\b|aprit(od|sd|suk|s)\b|szeletel(d|ed|juk|ni)\b|felez(d|ed|zuk)\b|negyedel)/],
-    ['fuszer', 3, /(fuszerez|\b(meg)?soz(od|d|zuk)\b|borsoz(od|d)|izesit)/],
+    ['nyujt', 3, /(nyujt|gyurd|gyurod|gyurjuk|dagaszt|formazz|formazol|formald|formazod|\bgombocc|tesztava\b)/],
+    ['ken', 3, /(\b(meg|be|ra|at|le|ki)?ken(ed|d|juk|jed|sz)\b|megvajaz|vajazod|kivajaz)/],
+    ['vag', 3, /(vag(od|d|j|juk|jad|ni|sz)\b|aprit(od|sd|suk|s|asz)\b|szeletel(d|ed|juk|ni|sz)\b|felez(d|ed|zuk)\b|negyedel|csikoz|karikaz|tepked|\bfelszel)/],
+    ['fuszer', 3, /(fuszerez|kostol|\b(meg|be)?soz(od|d|zuk)\b|borsoz(od|d)|izesit)/],
     ['tal', 3, /(kever(?!getve)|kavar|osszeforgat|\btal(ba|ban)\b)/],
-    ['talal', 4, /(talal|diszit|megszor|meghint|kinald|locsold|tanyer)/]
+    ['talal', 4, /(talal|diszit|megszor|meghint|kinald|locsold|tanyer|elrendez|halmoz)/]
   ];
   const BY_TYPE = { leves: 'labas', egytal: 'labas', fozelek: 'labas', teszta: 'teszta', rizs: 'labas', tepsi: 'suto', pizza: 'suto', edes: 'tal', kence: 'tal',
     salata: 'vag', wrap: 'vag', burger: 'serpenyo', reggeli: 'serpenyo', hus: 'serpenyo', hal: 'serpenyo' };
   // a rokon rajzok közös csoportja (a „Részletes” mód általános tanácsaihoz)
-  const GROUP = { habvero: 'tal', kocka: 'vag', hus: 'vag', hamoz: 'vag', bor: 'serpenyo', fuszer: 'serpenyo', felont: 'labas', rizs: 'labas', teszta: 'labas', turmix: 'labas', szur: 'labas', mikro: 'suto' };
+  const GROUP = { forral: 'labas', fedo: 'labas', olaj: 'serpenyo', grill: 'suto', hozzaad: 'labas', tor: 'tal', mozsar: 'fuszer', pac: 'fuszer', mos: 'vag', reteg: 'suto', tolt: 'vag', hut: 'pihen', klopfol: 'vag', habvero: 'tal', kocka: 'vag', hus: 'vag', hamoz: 'vag', bor: 'serpenyo', fuszer: 'serpenyo', felont: 'labas', rizs: 'labas', teszta: 'labas', turmix: 'labas', szur: 'labas', mikro: 'suto' };
   App.cookArtGroup = function (id) { return GROUP[id] || id; };
 
   App.cookArtFor = function (text, r) {

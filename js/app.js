@@ -1396,14 +1396,43 @@
     } else {
       h += '<path class="cont-bg" d="' + W.k[ui.rCont].d + '"/>';
       const codes = Object.keys(W.c).filter(function (c) { return W.c[c].k === ui.rCont && counts.ctry[c]; });
-      codes.forEach(function (c) { h += '<path class="rc' + (ui.rCtry === c ? ' on' : '') + '" data-ctry="' + c + '" d="' + W.c[c].d + '"><title>' + esc(W.c[c].n) + '</title></path>'; });
-      const fs = box[2] / 26;
+      // V7.5: a receptes országok a saját zászlójuk színeivel kitöltve; a kiválasztott kiemelve, a többi halványabb
+      h += '<defs>' + codes.map(flagPattern).join('') + '</defs>';
       codes.forEach(function (c) {
-        const p = W.c[c].c;
-        h += '<text class="rflag' + (ui.rCtry === c ? ' on' : '') + '" data-ctry="' + c + '" x="' + p[0] + '" y="' + (p[1] + fs * 0.35).toFixed(1) + '" font-size="' + fs.toFixed(1) + '" text-anchor="middle">' + W.c[c].f + '</text>';
+        const fl = App.CTRY_INFO && App.CTRY_INFO[c];
+        h += '<path class="rc' + (fl ? ' flag' : '') + (ui.rCtry === c ? ' on' : ui.rCtry ? ' dim' : '') + '" data-ctry="' + c + '"' + (fl ? ' style="fill:url(#fl-' + c + ')"' : '') +
+          ' d="' + W.c[c].d + '"><title>' + esc(W.c[c].n) + '</title></path>';
       });
+      if (ui.rCtry && W.c[ui.rCtry]) {
+        const fs = box[2] / 30, p = W.c[ui.rCtry].c, nm = W.c[ui.rCtry].n, lw = nm.length * fs * 0.58 + fs * 1.4;
+        h += '<g class="rname" transform="translate(' + p[0] + ' ' + p[1] + ')"><rect x="' + (-lw / 2).toFixed(2) + '" y="' + (-fs * 0.85).toFixed(2) + '" width="' + lw.toFixed(2) + '" height="' + (fs * 1.7).toFixed(2) + '" rx="' + (fs * 0.85).toFixed(2) + '"/>' +
+          '<text y="' + (fs * 0.36).toFixed(2) + '" font-size="' + fs.toFixed(2) + '" text-anchor="middle">' + esc(nm) + '</text></g>';
+      }
     }
     return h;
+  }
+  // egyszerűsített zászló mintának: csíkok (vízszintes vagy függőleges) és egy korong középen, az ország befoglaló dobozára
+  function flagPattern(c) {
+    const fl = App.CTRY_INFO && App.CTRY_INFO[c] && App.CTRY_INFO[c].fl, b = App.WORLD.c[c].b;
+    if (!fl || !b) return '';
+    const x = b[0], y = b[1], w = Math.max(b[2] - b[0], .5), hh = Math.max(b[3] - b[1], .5), n = fl.c.length;
+    let s = '<pattern id="fl-' + c + '" patternUnits="userSpaceOnUse" x="' + x.toFixed(2) + '" y="' + y.toFixed(2) + '" width="' + w.toFixed(2) + '" height="' + hh.toFixed(2) + '">';
+    fl.c.forEach(function (col, i) {
+      s += fl.t === 'v' ? '<rect x="' + (w * i / n).toFixed(3) + '" y="0" width="' + (w / n + .02).toFixed(3) + '" height="' + hh.toFixed(3) + '" fill="' + col + '"/>'
+        : '<rect x="0" y="' + (hh * i / n).toFixed(3) + '" width="' + w.toFixed(3) + '" height="' + (hh / n + .02).toFixed(3) + '" fill="' + col + '"/>';
+    });
+    if (fl.d) s += '<circle cx="' + (w / 2).toFixed(3) + '" cy="' + (hh / 2).toFixed(3) + '" r="' + (Math.min(w, hh) * .2).toFixed(3) + '" fill="' + fl.d + '"/>';
+    return s + '</pattern>';
+  }
+  // V7.5: kontinensnél és országnál pillek helyett pár mondat a konyháról
+  function rmapInfo(counts) {
+    const W = App.WORLD;
+    if (ui.rCtry) {
+      const ci = App.CTRY_INFO && App.CTRY_INFO[ui.rCtry];
+      return '<p class="rm-desc">' + esc(ci ? ci.d : '') + '</p>';
+    }
+    const n = Object.keys(W.c).filter(function (c) { return W.c[c].k === ui.rCont && counts.ctry[c]; }).length;
+    return '<p class="rm-desc">' + esc((App.CONT_INFO || {})[ui.rCont] || '') + '</p><p class="rm-hint">' + App.ico('pin', 14) + ' Koppints egy országra a térképen · ' + n + ' ország</p>';
   }
   function rmapChips(counts) {
     const W = App.WORLD;
@@ -1415,16 +1444,14 @@
           '<span class="rm-flags">' + top.slice(0, 5).map(function (c) { return '<i title="' + esc(W.c[c].n) + '">' + W.c[c].f + '</i>'; }).join('') + (top.length > 5 ? '<i class="more">+' + (top.length - 5) + '</i>' : '') + '</span></button>';
       }).join('');
     }
-    const codes = Object.keys(W.c).filter(function (c) { return W.c[c].k === ui.rCont && counts.ctry[c]; })
-      .sort(function (a, b) { return (a === 'HU' ? -1 : b === 'HU' ? 1 : 0) || counts.ctry[b] - counts.ctry[a] || W.c[a].n.localeCompare(W.c[b].n, 'hu'); });
-    return '<button class="chip back" data-cont="">← Világ</button>' + codes.map(function (c) {
-      return '<button class="chip' + (ui.rCtry === c ? ' on' : '') + '" data-ctry="' + c + '">' + W.c[c].f + ' ' + esc(W.c[c].n) + ' <span class="count">' + counts.ctry[c] + '</span></button>';
-    }).join('');
+    return rmapInfo(counts);
   }
   function rmapTitle(counts) {
     const W = App.WORLD;
-    if (ui.rCtry) return '<b>' + ctryInfo(ui.rCtry).f + ' ' + esc(ctryInfo(ui.rCtry).n) + '</b> · ' + (counts.ctry[ui.rCtry] || 0) + ' recept';
-    if (ui.rCont) return '<b>' + esc(W.k[ui.rCont].n) + '</b> · ' + (counts.cont[ui.rCont] || 0) + ' recept · <span class="muted">koppints egy országra</span>';
+    // V7.5: kontinensnél és országnál csak egy vissza nyíl (ország → kontinens → világ)
+    const back = ui.rCont ? '<button class="rm-back" id="rmap-back" type="button" aria-label="' + (ui.rCtry ? 'Vissza: ' + esc(W.k[ui.rCont].n) : 'Vissza a világtérképre') + '">' + App.ico('chevLeft', 18) + '</button>' : '';
+    if (ui.rCtry) return back + '<span class="grow"><b>' + ctryInfo(ui.rCtry).f + ' ' + esc(ctryInfo(ui.rCtry).n) + '</b> · ' + (counts.ctry[ui.rCtry] || 0) + ' recept</span>';
+    if (ui.rCont) return back + '<span class="grow"><b>' + esc(W.k[ui.rCont].n) + '</b> · ' + (counts.cont[ui.rCont] || 0) + ' recept</span>';
     return '<b>Merre főzzünk?</b> <span class="muted">Koppints egy kontinensre</span>';
   }
   function regionMapHtml(counts) {
@@ -1433,7 +1460,7 @@
     return '<details class="r-mapwrap" id="rmap-wrap"' + (open ? ' open' : '') + '><summary>' + App.ico('globe', 16) + '<span class="grow">Honnan? <b id="rmap-label">' + rmapLabel() + '</b></span><span class="muted small">térkép</span></summary>' +
       '<div class="card r-mapcard ' + (ui.rCont ? 'rm-zoom' : 'rm-world') + '" id="rmap"><div class="r-maphead small" id="rmap-head">' + rmapTitle(counts) + '</div>' +
       '<div class="r-map"><svg id="rmap-svg" viewBox="' + rmapBox().map(function (v) { return v.toFixed(1); }).join(' ') + '" preserveAspectRatio="xMidYMid meet">' + rmapInner(counts) + '</svg></div>' +
-      '<div class="' + (ui.rCont ? 'chips scroll r-mapchips' : 'rm-tiles') + '" id="rmap-chips">' + rmapChips(counts) + '</div>' +
+      '<div class="' + (ui.rCont ? 'rm-info' : 'rm-tiles') + '" id="rmap-chips">' + rmapChips(counts) + '</div>' +
       '<button class="btn primary block rm-cta" id="rmap-cta" type="button"' + (ui.rCont ? '' : ' hidden') + '>' + rmapCta(counts) + '</button></div></details>';
   }
   function rmapLabel() {
@@ -1466,7 +1493,7 @@
     const svg = document.getElementById('rmap-svg');
     wrap.classList.toggle('rm-zoom', !!ui.rCont); wrap.classList.toggle('rm-world', !ui.rCont);
     const chips = document.getElementById('rmap-chips');
-    chips.className = ui.rCont ? 'chips scroll r-mapchips' : 'rm-tiles';
+    chips.className = ui.rCont ? 'rm-info' : 'rm-tiles';
     chips.innerHTML = rmapChips(counts);
     const on = chips.querySelector('.chip.on');
     if (on) chips.scrollLeft = on.offsetLeft - chips.offsetLeft - (chips.clientWidth - on.offsetWidth) / 2;
@@ -1507,6 +1534,7 @@
     const svg = document.getElementById('rmap-svg');
     if (ui.rCont) svg.setAttribute('viewBox', rmapBox().map(function (v) { return v.toFixed(2); }).join(' '));
     wrap.onclick = function (e) {
+      if (e.target.closest('#rmap-back')) { setRegion(ui.rCtry ? ui.rCont : null, null); return; }
       if (e.target.closest('#rmap-cta')) {
         const res = document.getElementById('r-results'), top = document.querySelector('.topbar');
         if (res) window.scrollTo({ top: res.getBoundingClientRect().top + scrollY - (top ? top.offsetHeight : 0) - 8, behavior: 'smooth' });
@@ -1582,7 +1610,7 @@
       '<div class="rbody"><div class="rhead"><h3>' + esc(r.name) + '</h3>' +
       cartBtn(r, s.missing) + '</div>' +
       (r.desc ? '<div class="small muted desc">' + esc(r.desc) + '</div>' : '') +
-      '<div class="meta small muted">' + (ui.rCtry || ui.recipeCuisine !== 'mind' ? '' : '<span class="m" title="' + esc(ci.n) + '">' + ci.f + '</span>') + metaHtml(r) +
+      '<div class="meta small muted">' + (ui.rCtry || ui.recipeCuisine !== 'mind' || ui.recipeView === 'osszes' ? '' : '<span class="m" title="' + esc(ci.n) + '">' + ci.f + '</span>') + metaHtml(r) +
       (App.isHard(r) ? '<span class="badge">haladó</span>' : '') +
       (!x.allow.ok ? '<span class="badge soon">nem szereted</span>' : '') + '</div></div></div>';
   }
@@ -1613,20 +1641,21 @@
       : function (a, b) { return mix(a.s.recipe) - mix(b.s.recipe); };
     // csoportok: Anya → alkategóriák; Radnóti → egy lista; Magyarország → gyűjtemények; egy ország → egy lista; különben országok
     let groups;
-    if (anya) groups = App.ANYA_CATS.map(function (c) { return { title: c.icon + ' ' + c.name, items: list.filter(function (x) { return x.s.recipe.acat === c.id; }) }; });
+    if (anya) groups = App.ANYA_CATS.map(function (c) { return { title: c.name, icon: c.icon, items: list.filter(function (x) { return x.s.recipe.acat === c.id; }) }; });
     else if (ui.recipeCuisine !== 'mind') groups = [{ title: '', items: list }];
-    else if (ui.rCtry === 'HU') groups = App.CUISINES.map(function (c) { return { title: c.icon + ' ' + c.name, items: list.filter(function (x) { return x.s.recipe.cuisine === c.id; }) }; });
+    else if (ui.rCtry === 'HU') groups = App.CUISINES.map(function (c) { return { title: c.name, icon: c.icon, items: list.filter(function (x) { return x.s.recipe.cuisine === c.id; }) }; });
     else if (ui.rCtry) groups = [{ title: '', items: list }];
     else {
       const by = {};
       list.forEach(function (x) { const c = countryOf(x.s.recipe); (by[c] = by[c] || []).push(x); });
       groups = Object.keys(by).sort(function (a, b) { return (a === 'HU' ? -1 : b === 'HU' ? 1 : 0) || by[b].length - by[a].length || ctryInfo(a).n.localeCompare(ctryInfo(b).n, 'hu'); })
-        .map(function (c) { return { title: ctryInfo(c).f + ' ' + ctryInfo(c).n, items: by[c] }; });
+        .map(function (c) { return { title: ctryInfo(c).n, icon: ctryInfo(c).f, items: by[c] }; });
     }
     const parts = [];
     groups.forEach(function (g) {
       if (!g.items.length) return;
-      if (g.title) parts.push('<div class="cat-title">' + esc(g.title) + ' (' + g.items.length + ')</div>');
+      // V7.5: az ikon lehet SVG is, ezt nem escape-eljük (korábban szövegként jelent meg)
+      if (g.title) parts.push('<div class="cat-title">' + (g.icon ? '<span class="ct-ico">' + g.icon + '</span>' : '') + esc(g.title) + ' <span class="ct-n">' + g.items.length + '</span></div>');
       g.items.sort(sorter).forEach(function (x) { parts.push(rcardHtml(x)); });
     });
     return html + pagedHtml(parts);
@@ -1875,21 +1904,19 @@
     };
     // V7.3: a chat gomb bemutatja a receptet (honnan jön, miért jó most), utána lehet róla kérdezni
     document.getElementById('rv-ask').onclick = function () {
-      ui.chatRecipe = r.id; closeModal(); unlockScroll(); // a bezárás ne ugorjon vissza a régi görgetési helyre
-      const msgs = S.get().chat, last = msgs[msgs.length - 1];
-      // V7.4: a chat a recept bemutatójánál nyílik, nem a beszélgetés tetején
-      function toIntro() {
-        const rows = view.querySelectorAll('.bot-row'), el = rows[rows.length - 1], top = document.querySelector('.topbar, header');
-        if (el) window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + scrollY - (top ? top.offsetHeight : 0) - 10) });
-      }
-      if (!App.recipeIntro || (last && last.introOf === r.id)) { go('chat'); requestAnimationFrame(toIntro); return; }
-      const it = App.recipeIntro(r, chatCtx());
+      closeModal(); unlockScroll(); // a bezárás ne ugorjon vissza a régi görgetési helyre
+      // V7.5: a recept chat külön, ideiglenes beszélgetés (nem keveredik a fő chattel, kilépéskor eltűnik)
+      const same = ui.rchat && ui.rchat.rid === r.id;
+      if (!same) ui.rchat = { rid: r.id, msgs: [] };
+      ui.chatRecipe = r.id;
+      if (same || !App.recipeIntro) { go('chat'); return; }
+      const it = App.recipeIntro(r, chatCtx()), target = ui.rchat;
       ui.chatPending = (ui.chatPending || 0) + 1; ui.chatTyping = true;
-      go('chat'); requestAnimationFrame(function () { window.scrollTo(0, document.body.scrollHeight); });
+      go('chat');
       setTimeout(function () {
         ui.chatPending--; ui.chatTyping = ui.chatPending > 0; ui.chatFresh = true;
-        S.addChat({ from: 'bot', text: it.text, recipes: [r.id], facts: it.facts, quick: it.quick, introOf: r.id });
-        if (ui.tab === 'chat') { render(); requestAnimationFrame(toIntro); setTimeout(toIntro, 420); } // a beúszó animáció után még egyszer, pontosan
+        target.msgs.push({ from: 'bot', text: it.text, facts: it.facts, quick: it.quick, introOf: r.id, at: Date.now() });
+        if (ui.tab === 'chat') render();
       }, 600);
     };
     document.getElementById('rv-cook').onclick = function () { cookMode(r); };
@@ -2577,10 +2604,20 @@
   }
 
   // ---------- Kérdezz / chat (V3) ----------
+  // V7.5: a recept chat (ui.rchat) külön üzenetlistát használ; minden chat-művelet ezen keresztül megy
+  function chatMsgs() { return ui.rchat ? ui.rchat.msgs : S.get().chat; }
+  function addMsg(m, target) {
+    const t = target === undefined ? ui.rchat : target;
+    if (t) t.msgs.push(Object.assign({ at: Date.now() }, m)); else S.addChat(m);
+  }
+  function exitRecipeChat(toRecipe) {
+    const rid = ui.rchat && ui.rchat.rid; ui.rchat = null; ui.chatRecipe = null;
+    if (toRecipe && rid) { go(ui.prevTab && ui.prevTab !== 'chat' ? ui.prevTab : 'receptek'); showRecipe(rid); } else render();
+  }
   function chatCtx() {
     const st = S.get();
     // az utolsó javaslatlista a „mást” kéréshez
-    const lastBot = st.chat.slice().reverse().find(function (m) { return m.from === 'bot'; });
+    const lastBot = chatMsgs().slice().reverse().find(function (m) { return m.from === 'bot'; });
     return {
       have: S.haveKeys(), daysLeft: S.daysLeft, profile: st.profile, recipeId: ui.chatRecipe || null,
       items: st.items, shopping: st.shopping, plan: st.plan, planSettings: st.planSettings, prices: st.prices,
@@ -2603,7 +2640,8 @@
   function sendChat(text) {
     text = String(text || '').trim();
     if (!text) return;
-    S.addChat({ from: 'me', text: text });
+    const target = ui.rchat || null;
+    addMsg({ from: 'me', text: text }, target);
     const reply = App.chatReply(text, chatCtx());
     (reply.actions || []).forEach(function (a) {
       if (a.type === 'wish') S.addWish({ url: a.url, recipeId: a.recipeId, title: a.title });
@@ -2617,7 +2655,7 @@
       quick: reply.quick || undefined, facts: reply.facts || undefined,
       timer: reply.timer ? { end: Date.now() + reply.timer.sec * 1000, sec: reply.timer.sec, label: reply.timer.label } : undefined };
     if (botMsg.timer) startChatTicker();
-    if (ui.tab !== 'chat') { S.addChat(botMsg); return; }
+    if (ui.tab !== 'chat') { addMsg(botMsg, target); return; }
     // a válasz egy rövid „gépel…” után érkezik, hogy élőbb legyen a beszélgetés
     // több gyors kérdésnél a válaszok sorban érkeznek, egyik sem vész el
     ui.chatPending = (ui.chatPending || 0) + 1;
@@ -2626,7 +2664,8 @@
     sendChat._q = Math.max(Date.now(), sendChat._q || 0) + delay;
     setTimeout(function () {
       ui.chatPending--; ui.chatTyping = ui.chatPending > 0; ui.chatFresh = true;
-      S.addChat(botMsg);
+      if (target && target !== ui.rchat) return; // közben kiléptünk a recept chatből
+      addMsg(botMsg, target);
       if (ui.tab === 'chat') render();
     }, sendChat._q - Date.now());
   }
@@ -2646,15 +2685,15 @@
     try {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
       const ac = new AC();
-      [0, 0.35, 0.7].forEach(function (t0) {
-        const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; o.connect(g); g.connect(ac.destination);
-        g.gain.setValueAtTime(0.0001, ac.currentTime + t0); g.gain.exponentialRampToValueAtTime(0.25, ac.currentTime + t0 + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + t0 + 0.25); o.start(ac.currentTime + t0); o.stop(ac.currentTime + t0 + 0.3);
+      [0, 0.18].forEach(function (t0, k) {
+        const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = k ? 988 : 659; o.connect(g); g.connect(ac.destination);
+        g.gain.setValueAtTime(0.0001, ac.currentTime + t0); g.gain.exponentialRampToValueAtTime(0.12, ac.currentTime + t0 + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + t0 + 0.5); o.start(ac.currentTime + t0); o.stop(ac.currentTime + t0 + 0.55);
       });
     } catch (e) { /* hang nélkül is jó */ }
   }
   function tickTimers() {
-    const chat = S.get().chat || [];
+    const chat = chatMsgs() || [];
     let running = 0;
     chat.forEach(function (m, i) {
       if (!m.timer || m.timerDone) return;
@@ -2664,7 +2703,7 @@
       if (!left) {
         m.timerDone = true; S.touch && S.touch();
         toast(m.timer.label + ': lejárt az idő');
-        if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 300]);
+        if (navigator.vibrate) navigator.vibrate(150); // V7.5: finom jelzés, nem riasztó
         beep();
         if (ui.tab === 'chat') render();
       } else running++;
@@ -2696,11 +2735,15 @@
     });
   }
   function renderChat() {
-    const msgs = S.get().chat;
+    const msgs = chatMsgs();
     const cur = ui.chatRecipe ? App.RECIPES.find(function (r) { return r.id === ui.chatRecipe; }) : null;
     let html = '<div class="chat">';
-    if (cur) html += '<div class="chat-ctx">' + plate(cur, 28) + '<span class="grow small">Erről beszélgetünk: <b>' + esc(cur.name) + '</b></span><button class="btn icon" id="ch-noctx" aria-label="kilépés">' + ICON.close + '</button></div>';
-    if (!msgs.length && !ui.chatTyping) {
+    // V7.5: recept chat – felül mindig látszik, melyik receptről van szó; a fejléc vissza gombja a recepthez visz
+    if (ui.rchat && cur) html += '<div class="rch-head"><button class="rch-card" id="ch-recipe" type="button">' + plate(cur, 44) + '<span class="grow"><span class="rch-k">Kérdések erről a receptről</span><b>' + esc(cur.name) + '</b></span>' +
+      '<span class="rch-open">Recept ' + App.ico('arrowR', 14) + '</span></button></div><p class="rch-note">' + App.ico('chat', 13) + ' Külön beszélgetés erről a receptről. A fő chatbe nem kerül be, és ha kilépsz, eltűnik.</p>';
+    else if (cur) html += '<div class="chat-ctx">' + plate(cur, 28) + '<span class="grow small">Erről beszélgetünk: <b>' + esc(cur.name) + '</b></span><button class="btn icon" id="ch-noctx" aria-label="kilépés">' + ICON.close + '</button></div>';
+    if (ui.rchat) { /* a recept chatben nincs kezdőképernyő és „Új beszélgetés” */ }
+    else if (!msgs.length && !ui.chatTyping) {
       html += '<div class="chat-hero"><div class="orb">' + SPARK + '</div><h2>Miben segíthetek?</h2>' +
         '<p class="small muted">Kérdezz a főzésről, a hűtődről vagy a heti tervről, vagy illessz be egy TikTok / Insta receptlinket.</p></div>' +
         '<div class="starters">' + CHAT_STARTERS.map(function (x) {
@@ -2730,11 +2773,11 @@
     if (ui.chatTyping) html += '<div class="bot-row in"><span class="avatar">' + SPARK + '</span><div class="msg bot typing"><i></i><i></i><i></i></div></div>';
     // V7.2: gyors válaszok a beszélgetésben, az utolsó válasz alatt (nem a beviteli mezőnél)
     const lastBot = msgs.length && msgs[msgs.length - 1].from === 'bot' ? msgs[msgs.length - 1] : null;
-    const quick = lastBot && lastBot.quick ? lastBot.quick : lastBot && lastBot.pool && lastBot.recipes && lastBot.recipes.length ? ['Mást', 'Valami gyorsat', 'Olcsóbbat', 'Vega'] : (msgs.length ? ['Mit főzzek ma?', 'Mi jár le?'] : []);
+    const quick = lastBot && lastBot.quick ? lastBot.quick : lastBot && lastBot.pool && lastBot.recipes && lastBot.recipes.length ? ['Mást', 'Valami gyorsat', 'Olcsóbbat', 'Vega'] : (ui.rchat ? ['Mivel helyettesíthetem?', 'Mit igyak mellé?', 'Mennyi ideig tart?'] : msgs.length ? ['Mit főzzek ma?', 'Mi jár le?'] : []);
     if (quick.length && !ui.chatTyping) html += '<div class="ch-quick' + (ui.chatFresh ? ' in' : '') + '">' + quick.map(function (q) { return '<button type="button" class="chip" data-say="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>';
     html += '</div>';
     html += '<form id="ch-form" class="chat-input">' +
-      '<div class="ci-row"><input type="text" id="ch-text" placeholder="Kérdezz bármit…" autocomplete="off" enterkeyhint="send">' +
+      '<div class="ci-row"><input type="text" id="ch-text" placeholder="' + (ui.rchat ? 'Kérdezz a receptről…' : 'Kérdezz bármit…') + '" autocomplete="off" enterkeyhint="send">' +
       '<button class="send" type="submit" aria-label="Küldés" disabled>' + SEND + '</button></div></form>';
     view.innerHTML = html;
     ui.chatFresh = false;
@@ -2754,22 +2797,23 @@
     view.querySelectorAll('[data-goplan]').forEach(function (b) { b.onclick = function () { ui.listView = 'terv'; go('lista'); }; });
     view.querySelectorAll('[data-offer]').forEach(function (b) {
       b.onclick = function () {
-        const m = S.get().chat[parseInt(b.getAttribute('data-offer'), 10)];
+        const m = chatMsgs()[parseInt(b.getAttribute('data-offer'), 10)];
         const n = S.addToList(m.offer.items, m.offer.recipeId);
-        m.offerDone = true; S.addChat({ from: 'bot', text: n ? 'Felírtam: ' + m.offer.items.join(', ') + '.' : 'Ezek már a listán vannak.' });
+        m.offerDone = true; addMsg({ from: 'bot', text: n ? 'Felírtam: ' + m.offer.items.join(', ') + '.' : 'Ezek már a listán vannak.' });
         render();
       };
     });
     const nc = document.getElementById('ch-noctx'); if (nc) nc.onclick = function () { ui.chatRecipe = null; render(); };
+    const cr = document.getElementById('ch-recipe'); if (cr) cr.onclick = function () { showRecipe(ui.rchat.rid); };
     const cl = document.getElementById('ch-clear'); if (cl) cl.onclick = function () { S.clearChat(); render(); };
     view.querySelectorAll('[data-tadd]').forEach(function (b) {
-      b.onclick = function () { const m = S.get().chat[parseInt(b.getAttribute('data-tadd'), 10)]; if (!m || !m.timer) return; m.timer.end = Math.max(Date.now(), m.timer.end) + 60000; m.timer.sec += 60; m.timerDone = false; S.touch && S.touch(); startChatTicker(); tickTimers(); };
+      b.onclick = function () { const m = chatMsgs()[parseInt(b.getAttribute('data-tadd'), 10)]; if (!m || !m.timer) return; m.timer.end = Math.max(Date.now(), m.timer.end) + 60000; m.timer.sec += 60; m.timerDone = false; S.touch && S.touch(); startChatTicker(); tickTimers(); };
     });
     view.querySelectorAll('[data-tstop]').forEach(function (b) {
-      b.onclick = function () { const m = S.get().chat[parseInt(b.getAttribute('data-tstop'), 10)]; if (!m || !m.timer) return; m.timerDone = true; m.timer.stopped = true; S.touch && S.touch(); render(); };
+      b.onclick = function () { const m = chatMsgs()[parseInt(b.getAttribute('data-tstop'), 10)]; if (!m || !m.timer) return; m.timerDone = true; m.timer.stopped = true; S.touch && S.touch(); render(); };
     });
     tickTimers();
-    if ((S.get().chat || []).some(function (m) { return m.timer && !m.timerDone; })) startChatTicker();
+    if ((chatMsgs() || []).some(function (m) { return m.timer && !m.timerDone; })) startChatTicker();
     if (msgs.length || ui.chatTyping) window.scrollTo(0, document.body.scrollHeight);
   }
 
@@ -3010,7 +3054,7 @@
     if (!TITLES[ui.tab]) ui.tab = 'ma';
     titleEl.textContent = TITLES[ui.tab];
     // V7.2: aloldalakon (Mi van itthon?, Blokk, Fűszereim, Statisztika, Profil) vissza gomb a fejlécben
-    document.getElementById('go-back').hidden = !(ui.tab in TAB_PARENT);
+    document.getElementById('go-back').hidden = !(ui.tab in TAB_PARENT || ui.tab === 'chat' && (ui.rchat || S.get().chat.length));
     const active = ui.tab in TAB_PARENT ? TAB_PARENT[ui.tab] : ui.tab;
     document.querySelectorAll('.tabbar button').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === active); });
     document.body.classList.toggle('chat-mode', ui.tab === 'chat');
@@ -3038,6 +3082,7 @@
     }
     const changed = tab !== ui.tab;
     if (changed && !(ui.tab in TAB_PARENT)) ui.prevTab = ui.tab;
+    if (changed && ui.tab === 'chat' && ui.rchat) { ui.rchat = null; ui.chatRecipe = null; } // a recept chat kilépéskor eltűnik
     ui.tab = tab;
     try { localStorage.setItem('hutoapp.tab', tab); } catch (e) {}
     render();
@@ -3059,7 +3104,10 @@
   document.querySelectorAll('.tabbar button').forEach(function (b) { b.onclick = function () { go(b.getAttribute('data-tab')); }; });
   document.getElementById('go-settings').onclick = function () { go('beallitasok'); };
 
-  document.getElementById('go-back').onclick = function () { go(TAB_PARENT[ui.tab] || ui.prevTab || 'ma'); };
+  document.getElementById('go-back').onclick = function () {
+    if (ui.tab === 'chat' && ui.rchat) { exitRecipeChat(true); return; } // a recept chatből vissza a recepthez
+    go(TAB_PARENT[ui.tab] || (ui.prevTab !== ui.tab && ui.prevTab) || 'ma');
+  };
 
   // V6: meghívó link (…/?join=KÓD) → Fiók oldal, kitöltött kóddal
   (function handleJoin() {
@@ -3105,6 +3153,14 @@
     function isField(el) { return el && (el.tagName === 'INPUT' && !/checkbox|radio|range|button|submit|file/.test(el.type) || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT'); }
     document.addEventListener('focusin', function (e) { if (isField(e.target)) document.body.classList.add('kb'); });
     document.addEventListener('focusout', function () { setTimeout(function () { if (!isField(document.activeElement)) document.body.classList.remove('kb'); }, 60); });
+    // V7.5: iPhone-on küldés után a billentyűzet bezárul, de a fókusz-esemény elmaradhat: a látható magasságból döntjük el
+    function sync() {
+      const vv = window.visualViewport, open = isField(document.activeElement) && (!vv || window.innerHeight - vv.height > 120 || !('ontouchstart' in window));
+      document.body.classList.toggle('kb', !!open);
+    }
+    if (window.visualViewport) visualViewport.addEventListener('resize', function () { setTimeout(sync, 50); });
+    document.addEventListener('touchstart', function (e) { if (!isField(e.target)) setTimeout(sync, 300); }, { passive: true });
+    App.kbSync = sync;
   })();
 
   try { history.replaceState({ tab: ui.tab }, ''); } catch (e) {}

@@ -93,6 +93,8 @@
     play: '<path d="M8 5.5v13l10.5-6.5z"/>',
     pause: '<path d="M8.5 5.5v13M15.5 5.5v13"/>',
     chevDown: '<path d="M6 9.5l6 6 6-6"/>',
+    chevLeft: '<path d="M14.5 6l-6 6 6 6"/>',
+    arrowL: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
     textSize: '<path d="M3.5 19L8 6.5 12.5 19M5 15h6M14 19l3.5-9 3.5 9M15.2 16h4.6"/>',
     speaker: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
     mic: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>',

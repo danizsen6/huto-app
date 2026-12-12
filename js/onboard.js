@@ -1,4 +1,4 @@
-// Hűtő app – első indítás: chates bemutatkozás, 10 ételes ízlés-húzogatás, rövid app-bemutató (V5.7)
+// Hűtő app – első indítás: lépésenkénti bemutatkozás, 10 ételes ízlés-húzogatás, rövid app-bemutató (V5.7, V7.5 új kinézet)
 // Bevált minták: rövid (kb. 1 perc), haladásjelző, minden lépés átugorható, az első érték gyorsan jön
 // (a végén már személyre szabott ajánlás), a bemutató a valódi felületen mutat, nem külön képernyőkön.
 // Az app.js adja a környezetet: App.runOnboarding(ctx), App.runTour(ctx), ctx = { S, plate, esc, go, render, toast, onDone }.
@@ -41,30 +41,29 @@
     return out;
   }
 
-  // ---------- chates onboarding ----------
+  // ---------- V7.5: lépésenkénti bemutatkozás (egy kérdés egy képernyőn) ----------
+  // Üdvözlő kép → név → nem eheti → nem szereti → tudás → hány fő → ízlés-húzogatás → összefoglaló.
   App.runOnboarding = function (ctx) {
-    const S = ctx.S, esc = ctx.esc;
+    const S = ctx.S, esc = ctx.esc, ico = function (n, s) { return App.ico ? App.ico(n, s || 20) : ''; };
     const p0 = S.get().profile;
     const draft = { name: p0.name || '', allergies: (p0.allergies || []).slice(), dislikes: (p0.dislikes || []).slice(), skill: p0.skill || 'kezdo', people: p0.people || 2,
       taste: { likes: [], dislikes: [], dish: {}, ctry: {} } };
-    const STEPS = 6;
+    const SEQ = ['hello', 'name', 'allergy', 'dislike', 'skill', 'people', 'deck', 'result'];
     const dlg = document.createElement('dialog');
-    dlg.className = 'onb';
+    dlg.className = 'onb onb2';
     dlg.setAttribute('aria-label', 'Bemutatkozás');
-    dlg.innerHTML = '<div class="onb-top"><div class="onb-prog"><i style="width:0%"></i></div><button class="onb-skip" type="button">Kihagyom</button></div>' +
-      '<div class="onb-log" aria-live="polite"></div><div class="onb-ans"></div>';
+    dlg.innerHTML = '<div class="onb-top"><button class="onb-back" type="button" aria-label="Vissza">' + ico('chevLeft', 22) + '</button>' +
+      '<div class="onb-segs">' + SEQ.slice(1, -1).map(function () { return '<i></i>'; }).join('') + '</div>' +
+      '<button class="onb-skip" type="button">Kihagyom</button></div><div class="onb-stage"></div>';
     document.body.appendChild(dlg);
     dlg.addEventListener('cancel', function (e) { e.preventDefault(); });
     dlg.showModal();
-    const log = dlg.querySelector('.onb-log'), ans = dlg.querySelector('.onb-ans'), bar = dlg.querySelector('.onb-prog i');
-    dlg.querySelector('.onb-skip').onclick = function () { finish(false); };
+    const stage = dlg.querySelector('.onb-stage'), back = dlg.querySelector('.onb-back'), segs = dlg.querySelectorAll('.onb-segs i');
     const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let step = 0;
-    function progress(n) { bar.style.width = Math.round(n / STEPS * 100) + '%'; }
-    function scroll() { log.scrollTop = log.scrollHeight; }
-    // V7.2: ha a válaszpanel (chipek, névmező) nő vagy a billentyűzet felnyílik, a beszélgetés alja látszódjon
-    if (window.ResizeObserver) new ResizeObserver(function () { scroll(); }).observe(log);
-    // iPhone: nyitott billentyűzetnél a párbeszéd a látható részre zsugorodik (különben üres sötét lap és lebegő mező látszik)
+    let cur = 0, maxStep = 0;
+    dlg.querySelector('.onb-skip').onclick = function () { finish(maxStep > 1, false); };
+    back.onclick = function () { if (cur > 0 && SEQ[cur] !== 'result') show(cur - 1, -1); };
+    // iPhone: nyitott billentyűzetnél a párbeszéd a látható részre zsugorodik
     const vv = window.visualViewport;
     function fitVV() {
       if (!vv || !dlg.isConnected) return;
@@ -72,94 +71,126 @@
       dlg.classList.toggle('kbopen', kb);
       dlg.style.height = kb ? vv.height + 'px' : '';
       dlg.style.top = kb ? vv.offsetTop + 'px' : '';
-      if (kb) { window.scrollTo(0, 0); scroll(); }
+      if (kb) window.scrollTo(0, 0);
     }
     if (vv) { vv.addEventListener('resize', fitVV); vv.addEventListener('scroll', fitVV); }
-    function bot(html, cb) {
-      const t = document.createElement('div'); t.className = 'onb-row'; t.innerHTML = '<span class="onb-av">' + App.ico('sparkle', 16) + '</span><div class="onb-msg typing"><i></i><i></i><i></i></div>';
-      log.appendChild(t); scroll();
-      setTimeout(function () { t.querySelector('.onb-msg').classList.remove('typing'); t.querySelector('.onb-msg').innerHTML = html; scroll(); if (cb) cb(); }, reduce ? 50 : 520 + Math.min(500, html.length * 4));
+
+    function head(icon, title, sub) {
+      return '<div class="onb-head"><span class="onb-hico">' + ico(icon, 26) + '</span><h2>' + title + '</h2>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>';
     }
-    function me(text) { const d = document.createElement('div'); d.className = 'onb-me'; d.textContent = text; log.appendChild(d); scroll(); }
-    function chips(opts, multi, onDone, doneLabel) {
-      const sel = {};
-      (multi && multi.pre || []).forEach(function (v) { sel[v] = true; });
-      ans.innerHTML = '<div class="onb-chips">' + opts.map(function (o) {
-        return '<button type="button" class="chip' + (sel[o[0]] ? ' on' : '') + '" data-v="' + esc(o[0]) + '" aria-pressed="' + !!sel[o[0]] + '">' + esc(o[1]) + '</button>';
-      }).join('') + '</div>' + (multi ? '<button type="button" class="btn primary block onb-go">' + (doneLabel || 'Tovább') + '</button>' : '');
-      ans.querySelectorAll('[data-v]').forEach(function (b) {
-        b.onclick = function () {
-          const v = b.getAttribute('data-v');
-          if (!multi) { ans.innerHTML = ''; me(b.textContent); onDone(v); return; }
-          if (multi.none === v) { Object.keys(sel).forEach(function (k) { delete sel[k]; }); sel[v] = true; }
-          else { delete sel[multi.none]; sel[v] = !sel[v]; if (!sel[v]) delete sel[v]; }
-          ans.querySelectorAll('[data-v]').forEach(function (x) { const on = !!sel[x.getAttribute('data-v')]; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
-        };
-      });
-      const go = ans.querySelector('.onb-go');
-      if (go) go.onclick = function () {
-        const vals = Object.keys(sel).filter(function (k) { return k !== multi.none; });
-        const names = opts.filter(function (o) { return sel[o[0]]; }).map(function (o) { return o[1]; });
-        ans.innerHTML = ''; me(names.length ? names.join(', ') : (multi.emptyText || 'Nincs ilyen'));
-        onDone(vals);
+    function foot(label, extra) {
+      return '<div class="onb-foot">' + (extra || '') + '<button type="button" class="btn primary block onb-next">' + (label || 'Tovább') + ico('arrowR', 18) + '</button></div>';
+    }
+    function show(n, dir) {
+      cur = n; maxStep = Math.max(maxStep, n);
+      const id = SEQ[n];
+      dlg.classList.toggle('hello', id === 'hello');
+      dlg.classList.toggle('deckmode', id === 'deck');
+      dlg.classList.toggle('last', id === 'result');
+      back.style.visibility = n > 0 && id !== 'result' ? 'visible' : 'hidden';
+      segs.forEach(function (s, k) { s.className = k < n - 1 ? 'done' : k === n - 1 ? 'on' : ''; });
+      const pane = document.createElement('div');
+      pane.className = 'onb-pane' + (reduce ? '' : dir < 0 ? ' in-l' : ' in-r');
+      const old = stage.firstChild;
+      stage.innerHTML = ''; stage.appendChild(pane);
+      if (old && !reduce) { old.classList.add(dir < 0 ? 'out-r' : 'out-l'); stage.appendChild(old); setTimeout(function () { old.remove(); }, 320); }
+      STEPS[id](pane);
+    }
+    function next() { show(cur + 1, 1); }
+
+    // többválasztós csempék ("Nincs ilyen" kizárja a többit)
+    function tiles(pane, opts, pre, noneLabel, done) {
+      const sel = {}; pre.forEach(function (v) { sel[v] = true; });
+      const wrap = pane.querySelector('.onb-tiles');
+      wrap.innerHTML = '<button type="button" class="onb-tile none' + (pre.length ? '' : ' on') + '" data-v="_none">' + ico('check', 16) + '<span>' + noneLabel + '</span></button>' +
+        opts.map(function (o) { return '<button type="button" class="onb-tile' + (sel[o[0]] ? ' on' : '') + '" data-v="' + esc(o[0]) + '">' + ico('check', 16) + '<span>' + esc(o[1]) + '</span></button>'; }).join('');
+      function paint() {
+        const any = Object.keys(sel).length > 0;
+        wrap.querySelectorAll('[data-v]').forEach(function (b) {
+          const v = b.getAttribute('data-v'), on = v === '_none' ? !any : !!sel[v];
+          b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+        });
+        const n = Object.keys(sel).length;
+        pane.querySelector('.onb-next').firstChild.textContent = n ? 'Tovább · ' + n + ' kiválasztva' : 'Tovább';
+      }
+      wrap.onclick = function (e) {
+        const b = e.target.closest('[data-v]'); if (!b) return;
+        const v = b.getAttribute('data-v');
+        if (v === '_none') Object.keys(sel).forEach(function (k) { delete sel[k]; });
+        else if (sel[v]) delete sel[v]; else sel[v] = true;
+        paint();
+      };
+      pane.querySelector('.onb-next').onclick = function () { done(Object.keys(sel)); next(); };
+      paint();
+    }
+    // egyválasztós nagy kártyák
+    function choice(pane, opts, val, done) {
+      const wrap = pane.querySelector('.onb-choices');
+      wrap.innerHTML = opts.map(function (o) {
+        return '<button type="button" class="onb-choice' + (String(val) === o[0] ? ' on' : '') + '" data-v="' + o[0] + '">' +
+          (o[3] ? '<span class="onb-num">' + o[3] + '</span>' : '<span class="onb-cico">' + ico(o[2], 24) + '</span>') +
+          '<span class="onb-ct"><b>' + esc(o[1]) + '</b>' + (o[4] ? '<small>' + esc(o[4]) + '</small>' : '') + '</span>' + ico('check', 18) + '</button>';
+      }).join('');
+      wrap.onclick = function (e) {
+        const b = e.target.closest('[data-v]'); if (!b) return;
+        wrap.querySelectorAll('.onb-choice').forEach(function (x) { x.classList.toggle('on', x === b); });
+        done(b.getAttribute('data-v'));
+        setTimeout(next, reduce ? 0 : 280);
       };
     }
 
-    // 0) név
-    progress(0);
-    bot('Szia! Én leszek a konyhai segéded. Pár gyors kérdés, kb. egy perc, és utána tényleg neked szóló ételeket ajánlok.', function () {
-      bot('Hogy szólíthatlak?', function () {
-        ans.innerHTML = '<form class="onb-name"><input type="text" id="onb-name" maxlength="24" placeholder="A neved (nem kötelező)" autocomplete="given-name" enterkeyhint="next" value="' + esc(draft.name) + '">' +
-          '<button class="btn primary" type="submit">Tovább</button></form>';
-        const f = ans.querySelector('form'), inp = f.querySelector('input');
-        setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) { /* */ } }, 50);
-        f.onsubmit = function (e) {
-          e.preventDefault();
-          draft.name = inp.value.trim().replace(/\s+/g, ' ').slice(0, 24);
-          ans.innerHTML = ''; me(draft.name || 'Inkább kihagyom');
-          stepAllergy();
-        };
-      });
-    });
-    function stepAllergy() {
-      step = 1; progress(1);
-      bot((draft.name ? 'Örülök, ' + esc(draft.name) + '! ' : 'Rendben! ') + 'Van valami, amit <b>nem ehetsz</b>? Ezeket az ételeket egyáltalán nem fogom mutatni.', function () {
-        chips(App.ALLERGENS.map(function (a) { return [a.id, a.name]; }).concat([['_none', 'Nincs ilyen']]),
-          { pre: draft.allergies, none: '_none', emptyText: 'Nincs ilyen' }, function (v) { draft.allergies = v; stepDislike(); });
-      });
-    }
-    function stepDislike() {
-      step = 2; progress(2);
-      bot('És mit <b>nem szeretsz</b>? Ezekkel nem ajánlok ételt, csak ha elhagyható.', function () {
+    const STEPS = {
+      hello: function (pane) {
+        const picks = App.RECIPES.filter(function (r) { return !r.noSuggest && App.dishArt && App.dishArt(r, 10); });
+        const seed = Date.now() % 997, sample = [];
+        for (let k = 0; sample.length < 6 && k < 40; k++) { const r = picks[(seed + k * 53) % picks.length]; if (sample.indexOf(r) === -1) sample.push(r); }
+        pane.innerHTML = '<div class="onb-hero">' + sample.map(function (r, k) { return '<span class="onb-fl f' + k + '">' + ctx.plate(r, [92, 64, 74, 58, 70, 60][k]) + '</span>'; }).join('') +
+          '</div>' +
+          '<div class="onb-hello"><h1>Mit főzzek ma?<br><span>Megmondom.</span></h1>' +
+          '<p>Abból ajánlok, ami otthon van, és amit szeretsz. Lépésről lépésre végigvezetlek a főzésen.</p>' +
+          '<ul class="onb-pts"><li>' + ico('box', 18) + 'Hűtőből főz, kevesebb a kidobott étel</li><li>' + ico('sparkle', 18) + 'Az ízlésedhez igazodik</li><li>' + ico('timer', 18) + 'Főzés mód időzítőkkel</li></ul></div>' +
+          foot('Kezdjük', '<div class="onb-small">Kb. egy perc, bármelyik lépés kihagyható.</div>');
+        pane.querySelector('.onb-next').onclick = next;
+      },
+      name: function (pane) {
+        pane.innerHTML = head('smile', 'Hogy szólíthatlak?', 'Csak arra kell, hogy néven szólíthassalak. Nem kötelező.') +
+          '<form class="onb-name"><input type="text" id="onb-name" maxlength="24" placeholder="A neved" autocomplete="given-name" enterkeyhint="next" value="' + esc(draft.name) + '"></form>' +
+          '<div class="grow"></div>' + foot('Tovább');
+        const inp = pane.querySelector('input'), go = function () { draft.name = inp.value.trim().replace(/\s+/g, ' ').slice(0, 24); next(); };
+        pane.querySelector('form').onsubmit = function (e) { e.preventDefault(); go(); };
+        pane.querySelector('.onb-next').onclick = go;
+        setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) { /* */ } }, 350);
+      },
+      allergy: function (pane) {
+        pane.innerHTML = head('alert', (draft.name ? esc(draft.name) + ', van' : 'Van') + ' valami, amit <em>nem ehetsz</em>?', 'Ezeket az ételeket egyáltalán nem mutatom.') +
+          '<div class="onb-tiles"></div>' + foot('Tovább');
+        tiles(pane, App.ALLERGENS.map(function (a) { return [a.id, a.name]; }), draft.allergies, 'Nincs ilyen', function (v) { draft.allergies = v; });
+      },
+      dislike: function (pane) {
+        pane.innerHTML = head('x', 'És mit <em>nem szeretsz</em>?', 'Ilyennel csak akkor ajánlok ételt, ha elhagyható belőle.') +
+          '<div class="onb-tiles"></div>' + foot('Tovább');
         const opts = DISLIKE_KEYS.map(function (k) { const i = App.ingredientByKey ? App.ingredientByKey(k) : null; return i ? [k, i.name] : null; }).filter(Boolean);
-        chips(opts.concat([['_none', 'Mindent megeszem']]), { pre: draft.dislikes, none: '_none', emptyText: 'Mindent megeszem' }, function (v) { draft.dislikes = v; stepSkill(); });
-      });
-    }
-    function stepSkill() {
-      step = 3; progress(3);
-      bot('Mennyire érzed magad otthon a konyhában?', function () {
-        chips([['kezdo', 'Most tanulom, magyarázz'], ['halado', 'Magabiztosan főzök']], null, function (v) { draft.skill = v; stepPeople(); });
-      });
-    }
-    function stepPeople() {
-      step = 4; progress(4);
-      bot('Általában hány főre főzöl?', function () {
-        chips([['1', 'Csak magamra'], ['2', 'Ketten'], ['3', '3 fő'], ['4', '4 vagy több']], null, function (v) { draft.people = parseInt(v, 10); stepDeck(); });
-      });
-    }
-    // 5) ízlés-húzogatás
-    function stepDeck() {
-      step = 5; progress(5);
-      const deck = pickDeck(Object.assign({}, S.get().profile, { allergies: draft.allergies, dislikes: draft.dislikes }), String(Date.now()));
-      bot('Most jön a jó rész. Mutatok ' + deck.length + ' ételt: <b>húzd jobbra</b>, ha szívesen megennéd, <b>balra</b>, ha nem. Ha nem ismered, a középső gomb átugorja.', function () {
-        let i = 0;
-        dlg.classList.add('deckmode'); log.scrollTop = log.scrollHeight;
-        ans.innerHTML = '<div class="onb-deck"><div class="onb-cards"></div><div class="onb-dbtns">' +
-          '<button type="button" class="btn icon-btn onb-no" aria-label="Nem kérem">' + App.ico('x', 22) + '</button>' +
+        tiles(pane, opts, draft.dislikes, 'Mindent megeszem', function (v) { draft.dislikes = v; });
+      },
+      skill: function (pane) {
+        pane.innerHTML = head('chef', 'Mennyire vagy otthon a konyhában?', 'Ehhez igazítom, mennyit magyarázok a lépéseknél.') + '<div class="onb-choices"></div>';
+        choice(pane, [['kezdo', 'Most tanulom', 'leaf', 0, 'Részletes lépések, tippek, mit hogyan'], ['halado', 'Magabiztosan főzök', 'flame', 0, 'Tömör lépések, a lényeg']], draft.skill, function (v) { draft.skill = v; });
+      },
+      people: function (pane) {
+        pane.innerHTML = head('users', 'Hány főre főzöl általában?', 'A receptek mennyiségeit és a bevásárlólistát ehhez méretezem.') + '<div class="onb-choices two"></div>';
+        choice(pane, [['1', 'Csak magamra', '', '1'], ['2', 'Ketten', '', '2'], ['3', 'Hárman', '', '3'], ['4', 'Négyen vagy többen', '', '4+']], draft.people, function (v) { draft.people = parseInt(v, 10); });
+      },
+      deck: function (pane) {
+        const deck = pickDeck(Object.assign({}, S.get().profile, { allergies: draft.allergies, dislikes: draft.dislikes }), String(Date.now()));
+        draft.taste = { likes: [], dislikes: [], dish: {}, ctry: {} };
+        pane.innerHTML = head('heart', 'Mit ennél szívesen?', '<b>Jobbra</b> húzd, ha megennéd, <b>balra</b>, ha nem.') +
+          '<div class="onb-deck"><div class="onb-cards"></div><div class="onb-dbtns">' +
+          '<button type="button" class="btn icon-btn onb-no" aria-label="Nem kérem">' + ico('x', 24) + '</button>' +
           '<button type="button" class="btn onb-pass">Nem ismerem</button>' +
-          '<button type="button" class="btn icon-btn onb-yes" aria-label="Megenném">' + App.ico('heart', 22) + '</button></div>' +
+          '<button type="button" class="btn icon-btn onb-yes" aria-label="Megenném">' + ico('heart', 24) + '</button></div>' +
           '<div class="small muted onb-count"></div></div>';
-        const wrap = ans.querySelector('.onb-cards'), count = ans.querySelector('.onb-count');
+        let i = 0;
+        const wrap = pane.querySelector('.onb-cards'), count = pane.querySelector('.onb-count');
         function card(r, k) {
           const c = App.WORLD && App.WORLD.c[App.recipeCountry(r)];
           return '<article class="onb-card" style="z-index:' + (20 - k) + ';--k:' + k + '" data-id="' + r.id + '">' + ctx.plate(r, 150) +
@@ -169,7 +200,7 @@
         }
         function draw() {
           wrap.innerHTML = deck.slice(i, i + 3).map(function (r, k) { return card(r, k); }).reverse().join('');
-          count.textContent = (i + 1) + ' / ' + deck.length;
+          count.innerHTML = deck.map(function (_, k) { return '<i class="' + (k < i ? 'done' : k === i ? 'on' : '') + '"></i>'; }).join('');
           bindTop();
         }
         function vote(v) {
@@ -181,9 +212,9 @@
             draft.taste.ctry[c] = (draft.taste.ctry[c] || 0) + v;
           }
           const top = wrap.querySelector('.onb-card[data-id="' + r.id + '"]');
-          if (top) { top.classList.add(v > 0 ? 'out-r' : v < 0 ? 'out-l' : 'out-u'); }
+          if (top) top.classList.add(v > 0 ? 'out-r' : v < 0 ? 'out-l' : 'out-u');
           i++;
-          setTimeout(function () { if (i >= deck.length) done(); else draw(); }, reduce ? 0 : 260);
+          setTimeout(function () { if (i >= deck.length) { dlg.onkeydown = null; next(); } else draw(); }, reduce ? 0 : 260);
         }
         function bindTop() {
           const top = wrap.querySelector('.onb-card[data-id="' + (deck[i] && deck[i].id) + '"]'); if (!top) return;
@@ -196,40 +227,44 @@
           };
           top.onpointerup = top.onpointercancel = function () {
             if (sx === null) return; sx = null; top.classList.remove('drag');
-            if (Math.abs(dx) > 80) { top.style.transform = ''; vote(dx > 0 ? 1 : -1); }
-            else { top.style.transform = ''; top.style.setProperty('--yes', 0); top.style.setProperty('--no', 0); }
+            top.style.transform = '';
+            if (Math.abs(dx) > 80) vote(dx > 0 ? 1 : -1);
+            else { top.style.setProperty('--yes', 0); top.style.setProperty('--no', 0); }
           };
         }
-        ans.querySelector('.onb-yes').onclick = function () { vote(1); };
-        ans.querySelector('.onb-no').onclick = function () { vote(-1); };
-        ans.querySelector('.onb-pass').onclick = function () { vote(0); };
-        dlg.onkeydown = function (e) { if (!ans.querySelector('.onb-deck')) return; if (e.key === 'ArrowRight') vote(1); else if (e.key === 'ArrowLeft') vote(-1); else if (e.key === 'ArrowDown') vote(0); };
+        pane.querySelector('.onb-yes').onclick = function () { vote(1); };
+        pane.querySelector('.onb-no').onclick = function () { vote(-1); };
+        pane.querySelector('.onb-pass').onclick = function () { vote(0); };
+        dlg.onkeydown = function (e) { if (e.key === 'ArrowRight') vote(1); else if (e.key === 'ArrowLeft') vote(-1); else if (e.key === 'ArrowDown') vote(0); };
         draw();
-        function done() {
-          dlg.onkeydown = null; ans.innerHTML = ''; dlg.classList.remove('deckmode');
-          progress(6);
-          const ACC = { leves: 'levest', teszta: 'tésztát', egytal: 'egytálételt', hus: 'húsos fogást', rizs: 'rizses, curry-s ételt', salata: 'salátát', wrap: 'tacót, wrapet',
-            hal: 'halat', pizza: 'pizzát', tepsi: 'rakott, tepsis ételt', fozelek: 'főzeléket', burger: 'burgert', reggeli: 'tojásételt', edes: 'édességet', kence: 'krémeket', egyeb: 'különlegességet' };
-          const tn = function (ids) {
-            const m = []; ids.forEach(function (id) { const r = App.RECIPES.find(function (x) { return x.id === id; }); const a = r && ACC[App.dishType(r).id]; if (a && m.indexOf(a) === -1) m.push(a); });
-            return m;
-          };
-          const and = function (a) { return a.length > 1 ? a.slice(0, -1).join(', ') + ' és ' + a[a.length - 1] : a.join(''); };
-          const L = tn(draft.taste.likes).slice(0, 4), D = tn(draft.taste.dislikes).slice(0, 3);
-          me(draft.taste.likes.length + ' tetszett, ' + draft.taste.dislikes.length + ' nem');
-          bot((L.length ? 'Megjegyeztem: szívesen eszel <b>' + esc(and(L)) + '</b>' + (D.length ? ', ' + esc(and(D)) + ' kevésbé' : '') + '. '
-            : 'Rendben, akkor nyitottan, mindenfélét ajánlok. ') + 'Ezt bármikor finomíthatod: amit főzöl és értékelsz, abból is tanulok.', function () {
-            bot('Megmutassam 30 másodpercben, hol mit találsz az appban?', function () {
-              ans.innerHTML = '<div class="onb-end"><button type="button" class="btn primary block" id="onb-tour">Mutasd</button><button type="button" class="btn block" id="onb-later">Inkább felfedezem magam</button></div>';
-              ans.querySelector('#onb-tour').onclick = function () { finish(true, true); };
-              ans.querySelector('#onb-later').onclick = function () { finish(true, false); };
-            });
-          });
-        }
-      });
-    }
+      },
+      result: function (pane) {
+        const ACC = { leves: 'levest', teszta: 'tésztát', egytal: 'egytálételt', hus: 'húsos fogást', rizs: 'rizses, curry-s ételt', salata: 'salátát', wrap: 'tacót, wrapet',
+          hal: 'halat', pizza: 'pizzát', tepsi: 'rakott, tepsis ételt', fozelek: 'főzeléket', burger: 'burgert', reggeli: 'tojásételt', edes: 'édességet', kence: 'krémeket', egyeb: 'különlegességet' };
+        const byId = function (id) { return App.RECIPES.find(function (x) { return x.id === id; }); };
+        const tn = function (ids) { const m = []; ids.forEach(function (id) { const r = byId(id), a = r && ACC[App.dishType(r).id]; if (a && m.indexOf(a) === -1) m.push(a); }); return m; };
+        const and = function (a) { return a.length > 1 ? a.slice(0, -1).join(', ') + ' és ' + a[a.length - 1] : a.join(''); };
+        const L = tn(draft.taste.likes).slice(0, 4), liked = draft.taste.likes.map(byId).filter(Boolean).slice(0, 5);
+        const facts = [
+          [draft.allergies.length ? draft.allergies.length + ' dolgot kihagyok' : 'Nincs tiltott alapanyag', 'alert'],
+          [draft.skill === 'kezdo' ? 'Részletes lépések' : 'Tömör lépések', 'chef'],
+          [(draft.people >= 4 ? '4+' : draft.people) + ' főre méretezek', 'users']
+        ];
+        pane.innerHTML = '<div class="onb-done">' +
+          (liked.length ? '<div class="onb-liked">' + liked.map(function (r, k) { return '<span style="--k:' + k + '">' + ctx.plate(r, 64) + '</span>'; }).join('') + '</div>' : '<span class="onb-hico big">' + ico('check', 34) + '</span>') +
+          '<h2>' + (draft.name ? 'Kész is, ' + esc(draft.name) + '!' : 'Kész is!') + '</h2>' +
+          '<p>' + (L.length ? 'Megjegyeztem, hogy szívesen eszel <b>' + esc(and(L)) + '</b>. ' : 'Akkor nyitottan, mindenfélét ajánlok. ') + 'Amit főzöl és értékelsz, abból is tanulok.</p>' +
+          '<ul class="onb-facts">' + facts.map(function (x) { return '<li>' + ico(x[1], 16) + esc(x[0]) + '</li>'; }).join('') + '</ul></div>' +
+          '<div class="grow"></div><div class="onb-foot"><button type="button" class="btn primary block" id="onb-tour">Mutasd meg az appot · 30 mp</button>' +
+          '<button type="button" class="btn block onb-ghost" id="onb-later">Inkább felfedezem magam</button></div>';
+        pane.querySelector('#onb-tour').onclick = function () { finish(true, true); };
+        pane.querySelector('#onb-later').onclick = function () { finish(true, false); };
+      }
+    };
+    show(0, 1);
+
     function finish(save, tour) {
-      if (save || step > 0) {
+      if (save) {
         const t0 = S.get().profile.taste || {};
         const taste = draft.taste.likes.length || draft.taste.dislikes.length ? draft.taste : t0;
         S.setProfile({ name: draft.name, allergies: draft.allergies, dislikes: draft.dislikes, skill: draft.skill, people: draft.people, taste: taste, onboarded: true });

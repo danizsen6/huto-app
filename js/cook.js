@@ -135,7 +135,7 @@
       if (mk.s < pos) return;
       plainSeg(text.slice(pos, mk.s));
       const w = text.slice(mk.s, mk.e);
-      html += mk.t === 'i' ? '<mark class="cm-ing">' + ctx.esc(w) + '</mark>' : '<button class="cm-tlink" data-ct="' + mk.k + '">' + App.ico('timer', 15) + ctx.esc(w) + '</button>';
+      html += mk.t === 'i' ? '<mark class="cm-ing">' + ctx.esc(w) + '</mark>' : '<button class="cm-tlink" data-ct="' + mk.k + '" aria-label="Időzítő: ' + ctx.esc(w) + '">' + ctx.esc(w) + '<i class="cm-tl-ico" aria-hidden="true">' + App.ico('timer', 13) + '</i></button>';
       plain += w; pos = mk.e;
     });
     plainSeg(text.slice(pos));
@@ -171,10 +171,10 @@
       if (t.paused !== undefined && t.paused !== null) return;
       if (Date.now() >= t.end) { t.done = true; t.rang = t.last = Date.now(); save(); ring(t); }
     });
-    // amíg nem nyugtázod, 8 másodpercenként újra jelez (legfeljebb 2 percig); 10 perc után magától eltűnik
+    // V7.5: finom jelzés – egy halk hang és rövid rezgés; ha nem nyugtázod, 45 mp múlva még egyszer, aztán csend. 10 perc után magától eltűnik
     if (sess && sess.timers) sess.timers = sess.timers.filter(function (t) { return !(t.done && Date.now() - (t.rang || 0) > 600000); });
     (sess && sess.timers || []).forEach(function (t) {
-      if (t.done && !t.ack && Date.now() - t.last > 8000 && Date.now() - t.rang < 120000) { t.last = Date.now(); beep(2); if (navigator.vibrate) navigator.vibrate([400, 150, 400]); }
+      if (t.done && !t.ack && !t.rem && Date.now() - t.rang > 45000) { t.rem = true; beep(1); if (navigator.vibrate) navigator.vibrate(120); }
     });
     if (open) open.tick(); else pill();
     if (!running().length && !(sess && sess.timers || []).some(function (t) { return t.done && !t.ack; })) { clearInterval(ticker); ticker = null; pill(); }
@@ -187,22 +187,22 @@
       for (let k = 0; k < (times || 3); k++) {
         [0, 0.18].forEach(function (d) {
           const t0 = ac.currentTime + k * 0.9 + d;
-          const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = d ? 1175 : 880; o.connect(g); g.connect(ac.destination);
-          g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.3, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
-          o.start(t0); o.stop(t0 + 0.18);
+          const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = d ? 988 : 659; o.connect(g); g.connect(ac.destination);
+          g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.12, t0 + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.5);
+          o.start(t0); o.stop(t0 + 0.55);
         });
       }
     } catch (e) { /* hang nélkül is jó */ }
   }
   function ring(t) {
-    beep(4);
-    if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 400]);
+    beep(1);
+    if (navigator.vibrate) navigator.vibrate(180);
     const r = recipeOf(sess && sess.id);
     const msg = (t.step >= 0 ? (t.step + 1) + '. lépés: ' : '') + t.label;
     if (ctxLast && !open) ctxLast.toast('Lejárt az időzítő · ' + msg);
     if (document.hidden && 'Notification' in window && Notification.permission === 'granted' && navigator.serviceWorker) {
       navigator.serviceWorker.ready.then(function (reg) {
-        reg.showNotification('Lejárt az időzítő', { body: (r ? r.name + ' · ' : '') + msg, tag: 'cook-' + t.id, renotify: true, vibrate: [400, 150, 400], icon: 'icons/icon-192.png' });
+        reg.showNotification('Lejárt az időzítő', { body: (r ? r.name + ' · ' : '') + msg, tag: 'cook-' + t.id, renotify: true, vibrate: [180], icon: 'icons/icon-192.png' });
       }).catch(function () { /* */ });
     }
   }
@@ -285,7 +285,8 @@
 
     // --- rajzolás ---
     function timersHtml() {
-      const ts = (sess.timers || []).filter(function (t) { return !t.ack; });
+      // V7.5: felül csak a futó időzítők; a lejártak finom jelzésként alul jelennek meg (doneHtml)
+      const ts = (sess.timers || []).filter(function (t) { return !t.ack && !t.done; });
       if (!ts.length) return '';
       return '<div class="cm-timers" role="list">' + ts.map(function (t) {
         const l = left(t), done = t.done, paused = t.paused !== undefined && t.paused !== null;
@@ -298,6 +299,16 @@
             '<button class="cm-t-act" data-ta="plus" aria-label="Plusz egy perc">+1</button>' +
             '<button class="cm-t-act" data-ta="stop" aria-label="Leállítás">' + App.ico('x', 16) + '</button>') + '</div>';
       }).join('') + '</div>';
+    }
+    // lejárt időzítő: halk, alul megjelenő sáv; koppintásra a lépéshez ugrik, az x elrejti
+    function doneHtml() {
+      const ts = (sess.timers || []).filter(function (t) { return !t.ack && t.done; });
+      return ts.map(function (t) {
+        return '<div class="cm-dn" data-tid="' + t.id + '" role="status"><button class="cm-dn-main" data-ta="jumpack"><span class="cm-dn-ico">' + App.ico('timer', 16) + '</span>' +
+          '<span class="grow"><b>Lejárt az idő</b><small>' + (t.step >= 0 ? (t.step + 1) + '. lépés · ' : '') + ctx.esc(t.label) + '</small></span>' +
+          (t.step >= 0 && t.step !== sess.step ? '<span class="cm-dn-go">Ugrás ' + App.ico('arrowR', 13) + '</span>' : '') + '</button>' +
+          '<button class="cm-dn-x" data-ta="ack" aria-label="Rendben">' + App.ico('check', 16) + '</button></div>';
+      }).join('');
     }
     function ingChip(idx, have) {
       const i = r.ing[idx];
@@ -380,6 +391,7 @@
         '<div class="cm-dots"><i class="' + (sess.prep ? 'cur' : 'past') + '"></i>' + r.steps.map(function (_, k) { return '<i class="' + (sess.prep ? '' : k < sess.step ? 'past' : k === sess.step ? 'cur' : '') + '"></i>'; }).join('') + '</div>' +
         '<div class="cm-tslot">' + timersHtml() + '</div>' +
         (sess.prep ? prepHtml() : stepHtml(d)) +
+        '<div class="cm-dslot" data-sig="' + (sess.timers || []).filter(function (t) { return !t.ack && t.done; }).map(function (t) { return t.id; }).join() + '">' + doneHtml() + '</div>' +
         '<div class="cm-nav"><button class="btn" data-cm="prev"' + (sess.prep ? ' disabled' : '') + '>' + (sess.step === 0 && !sess.prep ? 'Előkészítés' : 'Előző') + '</button>' +
         (sess.prep ? '<button class="btn primary grow" data-cm="next">Kezdjük</button>' :
           sess.step < n - 1 ? '<button class="btn primary grow" data-cm="next">Következő</button>' : '<button class="btn primary grow" data-cm="done">' + App.ico('check', 18) + ' Kész, jó étvágyat</button>') + '</div>' +
@@ -388,7 +400,10 @@
     function tickView() {
       const slot = ov.querySelector('.cm-tslot');
       if (!slot) return;
-      const ts = (sess && sess.timers || []).filter(function (t) { return !t.ack; });
+      const ts = (sess && sess.timers || []).filter(function (t) { return !t.ack && !t.done; });
+      const dn = (sess && sess.timers || []).filter(function (t) { return !t.ack && t.done; }).map(function (t) { return t.id; }).join();
+      const ds = ov.querySelector('.cm-dslot');
+      if (ds && ds.getAttribute('data-sig') !== dn) { ds.innerHTML = doneHtml(); ds.setAttribute('data-sig', dn); }
       const els = slot.querySelectorAll('.cm-timer');
       // csak a számlálók frissülnek; ha változott a lista (lejárt, új), újrarajzoljuk a sávot
       const sig = ts.map(function (t) { return t.id + (t.done ? 'd' : '') + (t.paused != null ? 'p' : ''); }).join();
@@ -419,6 +434,7 @@
     }
     function timerAct(id, a) {
       const t = (sess.timers || []).find(function (x) { return x.id === id; }); if (!t) return;
+      if (a === 'jumpack') { t.ack = true; sess.timers = sess.timers.filter(function (x) { return !(x.ack && x.done); }); if (t.step < 0 || t.step === sess.step) { save(); tickView(); return; } a = 'jump'; }
       if (a === 'jump') { if (t.step >= 0) { sess.prep = false; const d = t.step - sess.step; sess.step = t.step; save(); draw(d > 0 ? 1 : d < 0 ? -1 : 0); } return; }
       if (a === 'ack' || a === 'stop') { if (a === 'stop') t.done = true; t.ack = true; if (navigator.vibrate) navigator.vibrate(0); }
       if (a === 'plus') { if (t.paused != null) t.paused += 60; else t.end += 60000; t.sec += 60; }

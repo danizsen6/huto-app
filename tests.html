@@ -16,6 +16,7 @@
 <script src="js/data/recipes-radnoti.js"></script>
 <script src="js/data/recipes-anya.js"></script>
 <script src="js/data/worldmap.js"></script>
+<script src="js/data/cuisine-info.js"></script>
 <script src="js/store.js"></script>
 <script src="js/receipt.js"></script>
 <script src="js/recommend.js"></script>
@@ -24,6 +25,7 @@
 <script src="js/today.js"></script>
 <script src="js/icons.js"></script>
 <script src="js/cookart.js"></script>
+<script src="js/dishart.js"></script>
 <script src="js/cookhelp.js"></script>
 <script src="js/cook.js"></script>
 <script>
@@ -288,7 +290,7 @@
   const covered = (function () { let all = 0, hit = 0; App.RECIPES.forEach(function (r) { const seen = {}; r.steps.forEach(function (s, i) { App.cookAnalyse(r, i, 1).ings.forEach(function (x) { seen[x] = 1; }); }); all += r.ing.length; hit += Object.keys(seen).length; }); return hit / all; })();
   t('főzés: a hozzávalók legalább 85%-a megtalálható a lépésekben', covered >= 0.85, Math.round(covered * 100) + '%');
   // V7.2: folyamat-rajzok a lépés szövegéből
-  [['A hagymát apróra vágjuk.', 'vag'], ['Süsd 180 fokon 25 percig.', 'suto'], ['Forrald fel a vizet, és főzd puhára.', 'labas'],
+  [['A hagymát apróra vágjuk.', 'vag'], ['Süsd 180 fokon 25 percig.', 'suto'], ['Forrald fel a vizet, és főzd puhára.', 'forral'],
     ['Pirítsd meg olajon a hagymát.', 'serpenyo'], ['Keverd simára a tojással.', 'tal'], ['Reszeld rá a sajtot.', 'reszel'],
     ['Nyújtsd ki a tésztát.', 'nyujt'], ['Hagyd pihenni 10 percig.', 'pihen'], ['Tálald friss petrezselyemmel.', 'talal'],
     ['Vagy tejföllel, vagy joghurttal.', 'labas']].forEach(function (x) {
@@ -325,6 +327,27 @@
   const olasz = App.chatReply('Milyen olasz kaják vannak?', { have: {}, daysLeft: function () { return null; } });
   const gyors = App.chatReply('Valami gyorsat', { have: {}, daysLeft: function () { return null; }, last: { pool: olasz.pool, shown: 4, query: olasz.query } });
   t('chat: „Valami gyorsat” az olasz kérdést szűkíti', /olasz/.test(gyors.text) && /gyors/.test(gyors.text), gyors.text.split('\n')[0]);
+  // V7.5: új főzés-rajzok, kevés tartalék, országleírások, ételrajzok név alapján
+  [['Felforralod a tejet.', 'forral'], ['Fedő alatt, kis lángon 40 percig párolod.', 'fedo'], ['Bő, forró olajban aranybarnára sütöd.', 'olaj'], ['Forró grillen oldalanként 6 percig sütöd.', 'grill'],
+   ['A rizst hideg vízben átöblíted.', 'mos'], ['A banánt villával pépesre töröd.', 'tor'], ['A fokhagymát mozsárban összezúzod.', 'mozsar'], ['A tetejére szórod a reszelt sajtot.', 'reteg'],
+   ['Megtöltöd a paprikákat a töltelékkel.', 'tolt'], ['Egy éjszakára hűtőbe teszed.', 'hut'], ['A húst bedörzsölöd a páccal.', 'pac'], ['A szeleteket kiklopfolod.', 'klopfol'],
+   ['Hozzáadod a krumplit és 20 percig főzöd.', 'hozzaad'], ['Egy serpenyőben olajon megpirítod a hagymát.', 'serpenyo']].forEach(function (x) {
+    t('főzés rajz V7.5: „' + x[0] + '” → ' + x[1], App.cookArtFor(x[0], null) === x[1], App.cookArtFor(x[0], null));
+  });
+  t('főzés rajz V7.5: legalább 38 jelenet', App.COOK_SCENES.length >= 38, App.COOK_SCENES.length);
+  t('főzés rajz V7.5: a lépések legalább 97%-a szövegből kap rajzot', (function () {
+    let a = 0, f = 0; const dt = App.dishType;
+    App.RECIPES.forEach(function (r) { r.steps.forEach(function (s) { a++; App.dishType = function () { return { id: 'tepsi' }; }; const x = App.cookArtFor(s, r); App.dishType = function () { return { id: 'salata' }; }; if (x !== App.cookArtFor(s, r)) f++; App.dishType = dt; }); });
+    return f / a <= 0.03;
+  })());
+  t('térkép V7.5: minden recept-országnak van leírása és zászlószíne', App.RECIPES.every(function (r) { const c = App.recipeCountry(r); return !c || (App.CTRY_INFO[c] && App.CTRY_INFO[c].d && App.CTRY_INFO[c].fl.c.length >= 1); }),
+    App.RECIPES.map(App.recipeCountry).filter(function (c) { return c && !App.CTRY_INFO[c]; }).join(','));
+  t('térkép V7.5: minden kontinensnek van leírása', ['EU', 'AS', 'AF', 'NA', 'SA'].every(function (k) { return typeof App.CONT_INFO[k] === 'string' && App.CONT_INFO[k].length > 40; }));
+  [['Palacsinta', 'palacsinta'], ['Túrógombóc', 'gomboc'], ['Rántott csirkemell krumplipürével', 'rantott'], ['Rántotta', 'reggeli'], ['Pho leves', 'tesztaleves']].forEach(function (x) {
+    const r = App.RECIPES.find(function (q) { return q.name === x[0]; });
+    t('ételrajz V7.5: ' + x[0] + ' → ' + x[1], r && App.dishArtKind(r) === x[1], r && App.dishArtKind(r));
+  });
+  t('ételrajz V7.5: minden recepthez van rajz vagy tányér', App.RECIPES.every(function (r) { const a = App.dishArt(r, 40); return a === null || a.indexOf('<svg') === 0; }));
   const sum = document.createElement('h2');
   sum.textContent = fail ? (fail + ' hiba, ' + pass + ' sikeres') : ('Minden teszt sikeres (' + pass + ')');
   sum.className = fail ? 'fail' : 'ok';
