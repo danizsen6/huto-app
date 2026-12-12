@@ -34,7 +34,7 @@
   }
   function bowl(fill) {
     return '<ellipse cx="100" cy="110" rx="62" ry="5" fill="#000" opacity=".12"/>' +
-      '<path d="M36 62h128c0 26-28 44-64 44S36 88 36 62z" fill="#EEF3F8"/><path d="M44 74c10 18 30 26 56 26" stroke="#fff" stroke-width="3" fill="none" opacity=".7" stroke-linecap="round"/>' +
+      '<path d="M36 62h128c0 26-28 44-64 44S36 88 36 62z" fill="#D5E0EC" stroke="#B9C8DA" stroke-width="1.5"/><path d="M44 74c10 18 30 26 56 26" stroke="#fff" stroke-width="3" fill="none" opacity=".7" stroke-linecap="round"/>' +
       '<ellipse cx="100" cy="62" rx="64" ry="10" fill="#DCE5EF"/><ellipse cx="100" cy="63" rx="58" ry="7.5" fill="' + fill + '"/>';
   }
   function pot(cx, fill) {
@@ -100,6 +100,13 @@
       return bowl('#F2D27A') +
         '<g class="ca-swirl2" fill="none" stroke="#E3B23C" stroke-width="2" stroke-linecap="round"><path d="M64 64c14 5 58 5 72 0"/><path d="M78 61c10 3 34 3 44 0"/></g>' +
         '<g class="ca-stir2"><path d="M100 62L128 8" stroke="' + WOOD2 + '" stroke-width="5" stroke-linecap="round"/><ellipse cx="100" cy="63" rx="7" ry="3.4" fill="' + WOOD2 + '"/></g>';
+    } },
+    // V7.4: kézi habverő – a drótkosár ide-oda csapkod a tálban, a massza habosodik (külön a fakanalas keveréstől és a mixertől)
+    habvero: { name: 'Habverés', svg: function () {
+      return bowl('#F8EBC8') +
+        '<g fill="#fff" opacity=".9">' + [[76, 0], [118, .5], [96, 1], [130, 1.3]].map(function (p) { return '<circle class="ca-foam" style="animation-delay:' + p[1] + 's" cx="' + p[0] + '" cy="62" r="3"/>'; }).join('') + '</g>' +
+        '<g class="ca-whisk"><rect x="96.5" y="4" width="7" height="26" rx="3.5" fill="' + INK + '"/><rect x="97.5" y="28" width="5" height="5" rx="1.5" fill="' + STEEL2 + '"/>' +
+        '<g fill="none" stroke="' + STEEL2 + '" stroke-width="1.8"><path d="M100 32C84 42 86 60 100 66C114 60 116 42 100 32z"/><path d="M100 32C91 44 92 60 100 66C108 60 109 44 100 32z"/><path d="M100 32V66"/></g></g>';
     } },
     // V7.3: kézi mixer – a két habverőszár pörög, a gép rezeg
     mixer: { name: 'Mixer', svg: function () {
@@ -259,10 +266,12 @@
     } },
     // pihentetés, hűtés, kelesztés: letakart tál, a tészta lélegzik, az óra mutatója forog
     pihen: { name: 'Pihentetés', svg: function () {
+      // V7.4: újrarajzolva: tál, rajta konyharuhával letakart, lassan emelkedő tészta, mellette óra
       return '<ellipse cx="80" cy="110" rx="52" ry="5" fill="#000" opacity=".12"/>' +
-        '<path class="ca-rise" d="M40 62c0-18 18-26 40-26s40 8 40 26z" fill="#F1E3C6"/>' +
-        '<path d="M36 60c6-8 20-10 28-4c8-8 26-8 32 0c8-4 20-2 24 4l-2 6H38z" fill="#8FC1FF"/><path d="M50 58l6 6M70 56l6 8M90 56l6 8M108 58l6 6" stroke="#fff" stroke-width="1.6" opacity=".6"/>' +
-        '<path d="M30 64h100c0 24-22 42-50 42S30 88 30 64z" fill="#EEF3F8"/><ellipse cx="80" cy="64" rx="50" ry="6" fill="#DCE5EF"/>' +
+        '<path d="M30 64h100c0 24-22 42-50 42S30 88 30 64z" fill="#D5E0EC" stroke="#B9C8DA" stroke-width="1.5"/><path d="M40 76c8 14 22 21 40 22" stroke="#fff" stroke-width="3" fill="none" opacity=".6" stroke-linecap="round"/>' +
+        '<g class="ca-rise"><path d="M36 64C38 44 56 34 80 34s42 10 44 30z" fill="#F1E3C6"/>' +
+        '<path d="M32 68C34 42 54 30 80 30s46 12 48 38l-3 9-7-6-7 6-7-6-7 6-7-6-7 6-7-6-7 6-7-6-7 6-7-6-7 6-3-9z" fill="#FBF1DE" stroke="#E3CFA8" stroke-width="1.2"/>' +
+        '<g stroke="#D9574A" stroke-width="2.6" opacity=".8" fill="none" stroke-linecap="round"><path d="M42 52c10-8 24-12 38-12s28 4 38 12"/><path d="M38 64c12-7 26-10 42-10s30 3 42 10"/></g></g>' +
         '<circle cx="156" cy="44" r="26" fill="#fff"/><circle cx="156" cy="44" r="26" fill="none" stroke="' + INK + '" stroke-width="4"/>' +
         [0, 90, 180, 270].map(function (a) { return '<path d="M156 22v4" stroke="' + INK + '" stroke-width="2.4" stroke-linecap="round" transform="rotate(' + a + ' 156 44)"/>'; }).join('') +
         '<path class="ca-hand-h" d="M156 44v-11" stroke="' + INK + '" stroke-width="3.4" stroke-linecap="round"/>' +
@@ -288,7 +297,9 @@
   const RULES = [
     ['mikro', 2, /(mikro)/],
     ['bor', 0, function (t, lo) { const m = /(^|[^a-záéíóöőúüű])(bor(t|ral|ban)?|vörösbor(ral|t|ban)?|fehérbor(ral|t|ban)?|borral|sake|mirin)(?![a-záéíóöőúüű])/.exec(lo); return m ? m.index : -1; }],
-    ['mixer', 1, function (t) { if (/villaval/.test(t)) return -1; const m = /(mixer|habver|habosra (ver|kever)|felver(ed|d|juk|ni)\b|kemeny habba|kikever(ed|d|juk)\b)/.exec(t); return m ? m.index : -1; }],
+    ['mixer', 1, function (t) { if (/(villaval|kanallal|fakanal|habverovel|botmixer)/.test(t)) return -1; const m = /(mixer|robotgep|habosra (ver|kever)|kemeny habba|habbava ver|gepp?el (fel)?ver)/.exec(t); return m ? m.index : -1; }],
+    ['habvero', 1, /(habvero|habverovel)/], // V7.4: csak ha tényleg gép kell; a sima keverés a tál
+    ['tal', 2, function (t) { if (/(serpeny|labas|fazek|\bwok|tepsi|edeny|\blab(a)?ban)/.test(t)) return -1; const m = /(\b(ossze|ki|el|bele|at|fel)?kever(ed|d|jed|juk|ni|ve)?\b|\bkavar|\bfelver(ed|d|jed|juk)\b|csomomentes)/.exec(t); return m ? m.index : -1; }],
     ['turmix', 1, /(turmix|botmixer|puresit|aprito(gep)?ben|robotgep|simara pepesit)/],
     ['panir', 1, /(panir|morzsaba|morzsaban|lisztbe, (felvert )?tojasba)/],
     ['tojas', 1, function (t) { if (!/tojas/.test(t)) return -1; const m = /(\b(fel|ra|bele)?(utod|usd|utjuk)\b|feltor(od|d|juk)\b)/.exec(t); return m ? m.index : -1; }],
@@ -314,7 +325,7 @@
   const BY_TYPE = { leves: 'labas', egytal: 'labas', fozelek: 'labas', teszta: 'teszta', rizs: 'labas', tepsi: 'suto', pizza: 'suto', edes: 'tal', kence: 'tal',
     salata: 'vag', wrap: 'vag', burger: 'serpenyo', reggeli: 'serpenyo', hus: 'serpenyo', hal: 'serpenyo' };
   // a rokon rajzok közös csoportja (a „Részletes” mód általános tanácsaihoz)
-  const GROUP = { kocka: 'vag', hus: 'vag', hamoz: 'vag', bor: 'serpenyo', fuszer: 'serpenyo', felont: 'labas', rizs: 'labas', teszta: 'labas', turmix: 'labas', szur: 'labas', mikro: 'suto' };
+  const GROUP = { habvero: 'tal', kocka: 'vag', hus: 'vag', hamoz: 'vag', bor: 'serpenyo', fuszer: 'serpenyo', felont: 'labas', rizs: 'labas', teszta: 'labas', turmix: 'labas', szur: 'labas', mikro: 'suto' };
   App.cookArtGroup = function (id) { return GROUP[id] || id; };
 
   App.cookArtFor = function (text, r) {
@@ -339,4 +350,6 @@
       svg: '<svg class="ca ca-' + id + '" viewBox="0 0 200 116" role="img" aria-label="' + s.name + '">' + s.svg() + '</svg>' };
   };
   App.COOK_SCENES = Object.keys(SCENES);
+  // egy jelenet név szerint (tesztekhez, áttekintő galériához)
+  App.cookArtScene = function (id) { const s = SCENES[id]; return s ? '<svg class="ca ca-' + id + '" viewBox="0 0 200 116" role="img" aria-label="' + s.name + '">' + s.svg() + '</svg>' : ''; };
 })();

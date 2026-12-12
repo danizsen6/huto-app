@@ -55,7 +55,7 @@ window.App = window.App || {};
     base = base || {}; remote = remote || {};
     const out = {};
     S.SHARED_KEYS.forEach(function (k) {
-      if (k === 'plan') out[k] = mergeValue(base[k], local[k], remote[k]) || null;
+      if (k === 'plan' || k === 'planNext') out[k] = mergeValue(base[k], local[k], remote[k]) || null;
       else if (Array.isArray(local[k]) || Array.isArray(remote[k])) out[k] = mergeList(base[k], local[k], remote[k]);
       else out[k] = mergeMap(base[k], local[k], remote[k]);
     });
@@ -202,7 +202,7 @@ window.App = window.App || {};
         if (!bring) { try { localStorage.setItem(SOLO_KEY, JSON.stringify(local)); } catch (e) {} }
         S.setHousehold({ mode: 'haztartas', me: me, code: r.code, members: r.members, size: r.size, name: r.name });
         // bring: üres ősből fésülünk (mindkettő megmarad); különben a közös felülírja a helyit
-        meta = { code: r.code, version: -1, base: bring ? { items: [], shopping: [], receipts: [], staples: {}, prices: {}, plan: null } : local };
+        meta = { code: r.code, version: -1, base: bring ? { items: [], shopping: [], receipts: [], staples: {}, prices: {}, plan: null, planNext: null } : local };
         writeMeta(meta);
         startPolling();
         return syncNow().then(function () { return r; });

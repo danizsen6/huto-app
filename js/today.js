@@ -114,19 +114,19 @@ window.App = window.App || {};
         .filter(function (r) { return r.meal.indexOf('ebed') !== -1 || r.meal.indexOf('vacsora') !== -1; })
         .filter(function (r) { return App.isBigMeal(r); }) // V7.1: a Ma oldalon csak rendes főétkezés
         .filter(function (r) { return passFilter(r, opts.forOthers ? 'mind' : filter); })
-        .filter(function (r) { return !beginner || !App.isHard(r); })
+        .filter(function (r) { return !beginner || wide || !App.isHard(r); }) // V7.4: egy konyhára szűrve kezdőnek is jöhet a nehezebb, ha kevés a jelölt
         // másnak főzésnél az alkalom a kategória: először csak ami tényleg illik hozzá
         .filter(function (r) { return !opts.forOthers || !opts.occasion || (strict ? occasionScore(r, opts.occasion) >= 1 : App.occasionOk(r, opts.occasion)); })
-        .filter(function (r) { return !opts.profile || App.recipeAllowed(r, opts.profile, opts).ok; })
+        .filter(function (r) { return !opts.profile || App.recipeAllowed(r, opts.profile, opts.forOthers && opts.ownTaste ? Object.assign({}, opts, { forOthers: false }) : opts).ok; })
         .map(function (r) { return App.scoreRecipe(r, have, daysLeftFn); })
-        .filter(function (s) { return wide || (strict ? (s.fridgeUsed > 0 && s.missing.length <= 1) : s.missing.length <= (creative ? 5 : 3)); })
+        .filter(function (s) { return wide || (strict ? (s.fridgeUsed > 0 && s.missing.length <= 1) : s.missing.length <= (opts.forOthers ? 9 : creative ? 5 : 3)); })
         .filter(function (s) { const st = stats[s.recipe.id]; return wide || !st || st.daysAgo > 3; });
     }
     // V5.6: alapból kreatív – nem csak abból, ami itthon van; a „Legkevesebb hiányzik” szűrő adja a régi, hűtőközeli sorrendet
-    const creative = filter !== 'itthon' && !opts.forOthers;
+    const creative = filter !== 'itthon' || opts.forOthers; // V7.4: másnak főzésnél a minél jobb recept számít, nem a hűtő
     let pool = creative ? base(false) : base(true), relaxed = false;
     if (!creative && pool.length < (opts.forOthers ? 5 : 3)) { pool = pool.concat(base(false).filter(function (s) { return pool.indexOf(s) === -1 && !pool.some(function (p) { return p.recipe.id === s.recipe.id; }); })); relaxed = true; }
-    if (opts.country && pool.length < 4) { wide = true; const more = base(false).filter(function (s) { return !pool.some(function (p) { return p.recipe.id === s.recipe.id; }); }); if (more.length) { pool = pool.concat(more); relaxed = true; } }
+    if (opts.country && pool.length < 8) { wide = true; const more = base(false).filter(function (s) { return !pool.some(function (p) { return p.recipe.id === s.recipe.id; }); }); if (more.length) { pool = pool.concat(more); relaxed = true; } }
 
     // pontszám: kevés hiány, hűtőürítés, sürgős tételek, alkalom; levonás, ha mostanában már láttad
     const seedStr = today + ':' + (opts.round || 0) + ':' + filter + ':' + (opts.occasion || '') + ':' + (opts.country || '');
@@ -135,7 +135,11 @@ window.App = window.App || {};
       let sc = creative
         ? 4 - s.missing.length * 0.55 + Math.min(s.fridgeUsed, 4) * 0.25 + s.urgent.length * 0.8 + (st ? 0 : 1.4) + (sn ? 0 : 1.2)
         : 4 - s.missing.length * 1.6 + Math.min(s.fridgeUsed, 4) * 0.5 + s.urgent.length * 1.2;
-      if (opts.forOthers) sc += occasionScore(r, opts.occasion) + (st && (st.avg || 0) >= 2 ? 1.5 : 0);
+      if (opts.forOthers) {
+        // V7.4: vendégnek a legjobb: alkalomhoz illik, nálad bevált (csillag), ne legyen túl egyszerű; a hiány alig számít
+        sc += 0.35 * s.missing.length + occasionScore(r, opts.occasion) * 1.8 + (st && st.avgStars ? (st.avgStars - 3) * 1.2 : st && (st.avg || 0) >= 2 ? 1.5 : 0) + (App.isHard(r) ? 0.3 : 0) + (r.time >= 40 ? 0.4 : 0);
+        if (opts.ownTaste && App.tasteScore) sc += App.tasteScore(r, opts.profile);
+      } else if (App.tasteScore && opts.profile) sc += App.tasteScore(r, opts.profile) * 0.8;
       if (sn && sn.d !== today) {
         const ago = daysBetween(sn.d, today);
         if (ago <= 2) sc -= 5; else if (ago <= 6) sc -= 2;
@@ -157,7 +161,7 @@ window.App = window.App || {};
       const c = App.recipeCountry(s.recipe); countryN[c] = (countryN[c] || 0) + 1;
     }
     // 1) ami romlik
-    push(pool.filter(function (s) { return s.urgent.length; }).sort(function (a, b) { return b.urgent.length - a.urgent.length || b.score - a.score; })[0], 'rescue');
+    if (!opts.forOthers) push(pool.filter(function (s) { return s.urgent.length; }).sort(function (a, b) { return b.urgent.length - a.urgent.length || b.score - a.score; })[0], 'rescue');
     // 2) bevált kedvenc
     push(pool.filter(function (s) { const st = stats[s.recipe.id]; return st && (st.lastRating || 0) >= 2 && !used[s.recipe.id]; })[0], 'favorite');
     // 3) új felfedezés
@@ -173,7 +177,7 @@ window.App = window.App || {};
     min = min || 5;
     const n = {};
     App.RECIPES.forEach(function (r) {
-      if (r.noSuggest || App.isSide(r) || !App.isBigMeal(r) || (r.meal.indexOf('ebed') === -1 && r.meal.indexOf('vacsora') === -1)) return;
+      if (r.noSuggest || App.isSide(r) || !App.isBigMeal(r) || App.isSoup(r) || (r.meal.indexOf('ebed') === -1 && r.meal.indexOf('vacsora') === -1)) return; // ugyanaz, amit a Ma pakli mutathat
       const c = App.recipeCountry(r); n[c] = (n[c] || 0) + 1;
     });
     const SHORT = { US: 'USA', KR: 'Korea', GB: 'Anglia', ZA: 'Dél-Afrika', AE: 'Emírségek', CZ: 'Csehország' };

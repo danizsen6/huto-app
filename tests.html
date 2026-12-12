@@ -308,6 +308,11 @@
   t('főzés rajz: a bors nem bor', App.cookArtFor('Sóval, borssal ízesíted.', null) !== 'bor', App.cookArtFor('Sóval, borssal ízesíted.', null));
   t('részletes: a rántást elmagyarázza', App.cookDetails('Világos rántást készítesz.', null).some(function (d) { return d.t === 'Rántás'; }));
   t('részletes: legfeljebb 3 magyarázat', App.RECIPES.every(function (r) { return r.steps.every(function (s) { return App.cookDetails(s, r).length <= 3; }); }));
+  // V7.4: a sima keverés tál, a habverő külön, a mixer csak gépnél
+  [['A lisztet a tojással egy tálban összekevered.', 'tal'], ['Habverővel csomómentesre kevered.', 'habvero'], ['A puha vajat a cukorral mixerrel habosra kevered.', 'mixer'], ['A tésztát alaposan kikevered.', 'tal']].forEach(function (x) {
+    t('főzés rajz V7.4: „' + x[0] + '” → ' + x[1], App.cookArtFor(x[0], null) === x[1], App.cookArtFor(x[0], null));
+  });
+  t('főzés rajz V7.4: minden jelenet kirajzolható', App.COOK_SCENES.every(function (id) { return App.cookArtScene(id).indexOf('<svg') === 0; }));
   const wl = App.wheelCountries(5);
   t('pörgető: legalább 5 ország, mind legalább 5 főétellel', wl.length >= 5 && wl.every(function (c) { return c.count >= 5; }), wl.length);
   t('pörgető: benne van Magyarország és Olaszország', wl.some(function (c) { return c.code === 'HU'; }) && wl.some(function (c) { return c.code === 'IT'; }));

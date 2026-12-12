@@ -25,7 +25,8 @@ window.App = window.App || {};
       chat: [],      // [{ from: 'me'|'bot', text, recipes, actions, at }]
       // V4
       prices: {},    // { key: { perUnit (Ft / alapegység), src: 'blokk'|'kezi', date } }
-      plan: null,    // { createdAt, slots: [{ date, recipeId, servings, leftoverOf }] }
+      plan: null,    // { createdAt, slots: [{ date, recipeId, servings, leftoverOf }] } – az aktuális hét (ma → vasárnap)
+      planNext: null, // V7.4: előre megtervezett jövő hét (hétfő → vasárnap), legfeljebb egy
       planSettings: { days: 7, people: 2, budget: 0, leftovers: true, quick: false, goal: 'mind' },
       // V4.2: Fűszereim ({ id: true }); null = még nem nyitotta meg
       spices: null,
@@ -37,7 +38,7 @@ window.App = window.App || {};
     };
   }
   // V6: a háztartásban közös mezők (a többi – ízlés, napló, chat – mindenkinek saját)
-  const SHARED_KEYS = ['items', 'shopping', 'receipts', 'staples', 'prices', 'plan'];
+  const SHARED_KEYS = ['items', 'shopping', 'receipts', 'staples', 'prices', 'plan', 'planNext'];
 
   function safeRead() {
     try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; }
@@ -273,20 +274,31 @@ window.App = window.App || {};
     },
     clearPrice: function (key) { delete state.prices[key]; persist(); },
     setPlanSettings: function (patch) { Object.assign(state.planSettings, patch); persist(); },
-    setPlan: function (slots) { state.plan = slots ? { createdAt: isoDate(new Date()), slots: slots } : null; persist(); },
+    setPlan: function (slots, which) { state[which === 'next' ? 'planNext' : 'plan'] = slots ? { createdAt: which === 'next' && slots.length ? slots[0].date : isoDate(new Date()), slots: slots } : null; persist(); },
+    // V7.4: ha elérkezett a jövő heti terv első napja, az lesz az aktuális terv
+    rollPlans: function () {
+      const t = isoDate(new Date());
+      if (state.planNext && state.planNext.slots.length && state.planNext.slots[0].date <= t) { state.plan = state.planNext; state.plan.createdAt = state.planNext.slots[0].date; state.planNext = null; persist(); return true; }
+      if (state.planNext && state.planNext.slots.length && state.planNext.slots[state.planNext.slots.length - 1].date < t) { state.planNext = null; persist(); }
+      return false;
+    },
     setPlanSlot: function (date, patch) {
-      if (!state.plan) return;
-      const s = state.plan.slots.find(function (x) { return x.date === date; });
+      const p = [state.plan, state.planNext].find(function (pl) { return pl && pl.slots.some(function (x) { return x.date === date; }); });
+      if (!p) return;
+      const s = p.slots.find(function (x) { return x.date === date; });
       if (s) { Object.assign(s, patch); persist(); }
     },
     // A tervből számolt tételek a listára: a korábbi, még meg nem vett „tervből” tételeket lecseréli
-    setPlanList: function (items) {
-      state.shopping = state.shopping.filter(function (s) { return s.done || !s.fromPlan; });
+    // V7.4: tag = 'next' a jövő heti tervhez; a két hét tételei külön sorok, és csak a saját hetük tételeit cserélik
+    setPlanList: function (items, tag) {
+      const nx = tag === 'next';
+      const mine = function (s) { return s.fromPlan && (s.fromPlan === 'next') === nx; };
+      state.shopping = state.shopping.filter(function (s) { return s.done || !mine(s); });
       let added = 0;
       items.forEach(function (it) {
-        const dup = state.shopping.find(function (s) { return !s.done && s.key && s.key === it.key; });
+        const dup = state.shopping.find(function (s) { return !s.done && s.key && s.key === it.key && (!s.fromPlan || mine(s)); });
         if (dup) { dup.amount = it.amount; dup.price = it.price; dup.qty = it.packs || 1; return; }
-        state.shopping.push({ id: uid(), name: it.name, key: it.key, done: false, recipeId: null, fromPlan: true, amount: it.amount, price: it.price, qty: it.packs || 1 });
+        state.shopping.push({ id: uid(), name: it.name, key: it.key, done: false, recipeId: null, fromPlan: nx ? 'next' : true, amount: it.amount, price: it.price, qty: it.packs || 1 });
         added++;
       });
       persist();
@@ -437,7 +449,7 @@ window.App = window.App || {};
       SHARED_KEYS.forEach(function (k) {
         if (!(k in doc)) return;
         const v = doc[k];
-        if (k === 'plan') state.plan = v || null;
+        if (k === 'plan' || k === 'planNext') state[k] = v || null;
         else if (Array.isArray(def[k])) state[k] = Array.isArray(v) ? v : [];
         else state[k] = v && typeof v === 'object' ? v : {};
       });

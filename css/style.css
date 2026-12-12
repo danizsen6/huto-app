@@ -1406,8 +1406,6 @@ dialog.onb.deckmode .onb-ans { background: none; border: 0; box-shadow: none; an
 .row.srv #srv-n { font-variant-numeric: tabular-nums; }
 
 /* ===== V7.3 – Ma: Előző / Másikat a pakli alatt, kiválasztott konyha ===== */
-.t-nav { display: flex; align-items: center; gap: 8px; margin: 6px 0 12px; }
-.t-nav + .t-hint { margin-top: -4px; }
 
 .t-navbtn { display: inline-flex; align-items: center; gap: 2px; height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); color: inherit; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: opacity .2s ease, transform .12s ease; }
 .t-navbtn svg { width: 18px; height: 18px; }
@@ -1470,3 +1468,75 @@ dialog.onb.deckmode .onb-ans { background: none; border: 0; box-shadow: none; an
 .ck-star.pop { animation: ckPop .35s cubic-bezier(.2,1.6,.4,1) both; }
 @keyframes ckPop { 0% { transform: scale(.6); } 100% { transform: scale(1); } }
 .ck-star-txt { text-align: center; min-height: 20px; margin: 2px 0 6px; font-weight: 600; }
+
+/* ===== V7.4 – Ma: szűrő legördülő, vissza gomb, nyertes ország ===== */
+.t-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; }
+.t-bar .t-switch { font-size: 14.5px; }
+.t-pick { position: relative; display: inline-flex !important; width: auto !important; flex: none; align-items: center; gap: 6px; height: 38px; padding: 0 12px; border-radius: 19px; background: var(--surface); border: 1px solid var(--line); font-weight: 600; font-size: 14.5px; color: var(--text); }
+.t-pick > svg:first-child { color: var(--accent); flex: none; }
+.t-pick > svg:last-child { opacity: .55; flex: none; pointer-events: none; }
+.t-pick select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; padding: 0; border: 0; cursor: pointer; font-size: 16px; }
+.t-pick:focus-within { border-color: var(--accent); }
+.t-bar .t-pick:last-child:not(:first-child) { margin-left: auto; }
+.t-own { margin: -2px 0 12px; font-size: 14px; }
+.t-backrow { display: flex; align-items: center; justify-content: center; min-height: 0; margin: 4px 0 10px; gap: 8px; }
+.t-back { display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 14px 0 8px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; animation: cmFade .25s ease both; }
+.t-back svg { width: 18px; height: 18px; color: var(--accent); }
+.t-back:active { transform: scale(.96); }
+.t-back[hidden] { display: none; }
+.t-backrow .t-hint { margin: 0; }
+.t-backrow + .t-hint { margin-top: -4px; }
+.t-back:not([hidden]) + .t-hint { display: none; }
+
+.tw-win { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 24px; background: rgba(6, 18, 34, .55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; transition: opacity .22s ease; }
+.tw-win.on { opacity: 1; }
+.tw-win-card { position: relative; width: min(340px, 100%); padding: 26px 22px 20px; border-radius: 26px; background: var(--surface-2, #fff); color: var(--text); text-align: center; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 24px 60px rgba(0,0,0,.35); transform: scale(.86) translateY(14px); transition: transform .4s cubic-bezier(.2,1.4,.4,1); }
+.tw-win.on .tw-win-card { transform: none; }
+.tw-win-card h2 { margin: 0; font-size: 26px; }
+.tw-win-card p { margin: 0 0 8px; }
+.tw-win-kicker { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.tw-win-flag { font-size: 64px; line-height: 1.1; animation: twFlag 1.2s ease .2s both; }
+@keyframes twFlag { 0% { transform: scale(.4) rotate(-12deg); opacity: 0; } 55% { transform: scale(1.12) rotate(4deg); opacity: 1; } 100% { transform: none; } }
+.tw-win-card .btn { width: 100%; justify-content: center; display: inline-flex; align-items: center; gap: 6px; }
+.tw-win-x { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--surface); color: inherit; display: grid; place-items: center; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .tw-win-flag { animation: none; } .tw-win-card { transition: none; } }
+
+/* ===== V7.4 – heti terv: hét-választó, országválasztó ===== */
+.p-weeks { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 0 0 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
+.p-weeks button { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 8px 6px; border: 0; border-radius: 12px; background: none; color: var(--text); font: inherit; cursor: pointer; transition: background .2s ease; }
+.p-weeks button b { display: inline-flex; align-items: center; gap: 4px; font-size: 14.5px; }
+.p-weeks button span { font-size: 12px; opacity: .65; }
+.p-weeks button.on { background: var(--accent); color: #fff; }
+.p-weeks button.on span { opacity: .85; }
+.p-ctry-btn { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 6px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.p-ctry-btn > svg:first-child { color: var(--accent); flex: none; }
+.p-ctry-btn .grow { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pc-cont { margin: 0 0 14px; }
+.pc-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 6px; }
+.pc-head .chip { padding: 4px 12px; font-size: 13px; }
+.pc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pc-item { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 9px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: 14px; text-align: left; cursor: pointer; transition: background .15s ease, border-color .15s ease; }
+.pc-item .grow { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pc-flag { font-size: 17px; flex: none; }
+.pc-n { font-size: 12px; opacity: .6; flex: none; }
+.pc-item.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); font-weight: 600; }
+.pc-foot { position: sticky; bottom: -1px; gap: 8px; padding: 10px 0 2px; margin-top: 6px; background: inherit; }
+
+/* ===== V7.4 – főzés mód: habverő rajz ===== */
+.ca-whisk { transform-box: view-box; transform-origin: 100px 60px; animation: caWhisk .7s ease-in-out infinite alternate; }
+@keyframes caWhisk { from { transform: rotate(-16deg) translateX(-4px); } to { transform: rotate(16deg) translateX(4px); } }
+.ca-foam { transform-box: fill-box; transform-origin: center; animation: caFoam 1.6s ease-in-out infinite; }
+@keyframes caFoam { 0%, 100% { transform: scale(.4); opacity: 0; } 40% { opacity: 1; } 60% { transform: scale(1.15); opacity: .9; } }
+@media (prefers-reduced-motion: reduce) { .ca-whisk, .ca-foam { animation: none; } }
+
+/* ===== V7.4 – Receptek térkép: recept-országok a világnézetben, nagyobb címkék, zászlók a csempéken ===== */
+.r-map .rc-w { pointer-events: none; stroke: rgba(255,255,255,.7); stroke-width: .2; stroke-linejoin: round; }
+.r-map .rc-w.l1 { fill: rgba(31, 111, 209, .30); }
+.r-map .rc-w.l2 { fill: rgba(31, 111, 209, .55); }
+.r-map .rc-w.l3 { fill: rgba(31, 111, 209, .85); }
+@media (prefers-color-scheme: dark) { .r-map .rc-w { stroke: rgba(11,26,46,.7); } .r-map .rc-w.l1 { fill: rgba(106,174,255,.32); } .r-map .rc-w.l2 { fill: rgba(106,174,255,.55); } .r-map .rc-w.l3 { fill: rgba(106,174,255,.85); } }
+.r-map .clabel text { font-size: 7.4px; }
+.r-map .clabel { filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.25)); }
+.rm-flags { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 6px; }
+.rm-flags i { font-style: normal; font-size: 15px; line-height: 1; }
+.rm-flags i.more { font-size: 11.5px; font-weight: 700; color: var(--muted); align-self: center; margin-left: 2px; }

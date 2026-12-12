@@ -411,7 +411,9 @@ window.App = window.App || {};
     const people = Math.max(1, opts.people || 2);
     const start = opts.start || iso(new Date());
     const keep = opts.keep || {};
-    const pool = App.planCandidates(opts);
+    let pool = App.planCandidates(opts);
+    // V7.4: a jövő heti terv ne ismételje a mostani hét ételeit (ha marad elég jelölt)
+    if (opts.avoid && opts.avoid.length) { const av = pool.filter(function (r) { return opts.avoid.indexOf(r.id) === -1; }); if (av.length >= 6) pool = av; }
 
     // szimulált hűtő
     const sim = { fridge: {}, staples: {}, bought: {} };
