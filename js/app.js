@@ -1863,7 +1863,7 @@
       '<div class="rv-tags"><span class="rv-type">' + App.ico(dt.icon, 15) + esc(dt.name) + '</span>' + (App.isHard(r) ? '<span class="badge">haladó</span>' : '') + '</div></div></div>' +
       '<div class="rv-facts">' + fact('clock', fmtTime(r.time), 'idő') + fact('users', r.servings, 'adag') +
       (cps ? fact('coins', '~' + App.fmtFt(cps).replace(/\s*Ft$/, ''), 'Ft / adag') : '') + (prot ? fact('dumbbell', prot + ' g', 'fehérje / adag') : '') + '</div>' +
-      (r.desc ? '<p class="rv-desc">' + esc(r.desc) + '</p>' : '') +
+      (r.desc || r.rank ? '<p class="rv-desc">' + (r.rank ? '<span class="rv-rank" title="' + esc(App.WORLD_RANK_SOURCE || '') + '">#' + r.rank + ' a világon</span>' : '') + esc(r.desc || '') + '</p>' : '') +
       (r.about ? '<div class="rv-about"><div class="kicker">' + ci.f + ' Honnan jön?</div><p>' + esc(r.about) + '</p></div>' : '') +
       (r.anya ? '<blockquote class="anya-quote">„' + esc(r.anya) + '” <span>– Anya</span></blockquote>' : '') +
       statHtml +

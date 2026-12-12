@@ -52,4 +52,29 @@ window.App = window.App || {};
     BO: { d: 'Andoki konyha: krumpli, quinoa, kukorica és csípős szószok.', fl: { t: 'h', c: ['#D52B1E', '#F9E300', '#007934'] } },
     PY: { d: 'Kukorica, manióka és sajt: laktató, sütőben sült ételek.', fl: { t: 'h', c: ['#D52B1E', '#FFFFFF', '#0038A8'] } }
   };
+  // V7.6: a top 100 és a TasteAtlas-receptek új országai
+  Object.assign(App.CTRY_INFO, {
+    AT: { d: 'Bécsi szelet, rétesek és gombócok: a Monarchia közös konyhájának vendéglői oldala.', fl: { t: 'h', c: ['#C8102E', '#FFFFFF', '#C8102E'] } },
+    CH: { d: 'Olvasztott sajt, krumpli és alpesi tészták: a hegyi tanyák laktató ételei.', fl: { t: 'h', c: ['#DA291C'], d: '#FFFFFF' } },
+    BE: { d: 'Kétszer sült hasábburgonya, kagyló, sörrel főtt raguk és csokoládé.', fl: { t: 'v', c: ['#000000', '#FDDA24', '#EF3340'] } },
+    IE: { d: 'Sörös raguk, bárány, krumpli és sok vaj: egyszerű, melegítő ételek.', fl: { t: 'v', c: ['#169B62', '#FFFFFF', '#FF883E'] } },
+    SE: { d: 'Húsgombóc áfonyalekvárral, krumpli, hal és ragadós csokitorta.', fl: { t: 'h', c: ['#006AA7', '#FECC00', '#006AA7'] } },
+    FI: { d: 'Lazac, krumpli, rozs és tejszín: tiszta, egyszerű északi ízek.', fl: { t: 'h', c: ['#FFFFFF', '#002F6C', '#FFFFFF'] } },
+    CZ: { d: 'Fokhagymás levesek, sült húsok mártással és gombócok.', fl: { t: 'h', c: ['#FFFFFF', '#D7141A'] } },
+    SK: { d: 'Juhtúrós galuska, savanyú káposztás levesek, hegyi konyha.', fl: { t: 'h', c: ['#FFFFFF', '#0B4EA2', '#EE1C25'] } },
+    RO: { d: 'Savanyított levesek (ciorbă), puliszka, grillezett húsok és tejföl.', fl: { t: 'v', c: ['#002B7F', '#FCD116', '#CE1126'] } },
+    BG: { d: 'Friss saláták fehérsajttal, joghurt, grillezett húsok és töltött zöldségek.', fl: { t: 'h', c: ['#FFFFFF', '#00966E', '#D62612'] } },
+    BA: { d: 'Burek, ćevapi és lassan főtt raguk: balkáni és oszmán ízek találkozása.', fl: { t: 'v', c: ['#002395', '#FECB00', '#002395'] } },
+    GE: { d: 'Sajtos kenyerek, húsos batyuk, dió és friss zöldfűszerek: a Kaukázus vendégszerető konyhája.', fl: { t: 'h', c: ['#FFFFFF', '#FF0000', '#FFFFFF'] } },
+    IR: { d: 'Sáfrányos rizs, gránátalmás-diós raguk és nyárson sült húsok.', fl: { t: 'h', c: ['#239F40', '#FFFFFF', '#DA0000'] } },
+    PK: { d: 'Fűszeres karahi, kebabok és kenyerek a tandoor kemencéből.', fl: { t: 'v', c: ['#FFFFFF', '#01411C', '#01411C', '#01411C'] } },
+    LK: { d: 'Rizs és sokféle kis curry, kókusz, chili és fahéj.', fl: { t: 'v', c: ['#FFBE29', '#00534E', '#EB7400', '#8D153A', '#8D153A'] } },
+    MY: { d: 'Maláj, kínai és indiai ízek: kókusztejes levesek, leveles lepények, sambal.', fl: { t: 'h', c: ['#CC0001', '#FFFFFF', '#CC0001', '#FFFFFF', '#CC0001'] } },
+    PH: { d: 'Savanykás, ecetes és tamarindos ételek, grillezett húsok és rizs.', fl: { t: 'h', c: ['#0038A8', '#CE1126'] } },
+    TW: { d: 'Éjszakai piacok, gőzölt batyuk, marhahúsos tésztaleves és közös forró edény.', fl: { t: 'h', c: ['#FE0000', '#FE0000', '#000095'] } },
+    CA: { d: 'Bőséges, laktató ételek: poutine, juharszirup, lazac és sajt.', fl: { t: 'v', c: ['#D80621', '#FFFFFF', '#FFFFFF', '#D80621'] } },
+    CU: { d: 'Fekete bab, rizs, citrusos pácban sült sertés és szendvicsek.', fl: { t: 'h', c: ['#002A8F', '#FFFFFF', '#002A8F', '#FFFFFF', '#002A8F'] } },
+    JM: { d: 'Csípős, füstös jerk fűszerezés, rizs babbal és trópusi gyümölcsök.', fl: { t: 'h', c: ['#009B3A', '#FED100', '#000000', '#FED100', '#009B3A'] } },
+    PR: { d: 'Fokhagymás sült sertés, rizs galambborsóval és főzőbanán.', fl: { t: 'h', c: ['#ED0000', '#FFFFFF', '#ED0000', '#FFFFFF', '#ED0000'] } }
+  });
 })(window.App);

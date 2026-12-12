@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Hűtő app · Recept-katalógus</title>
+  <style>
+    :root { --bg: #f6f8fb; --surface: #fff; --line: #e3e8ef; --text: #13233a; --muted: #6b7a90; --accent: #2a6fdb; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #0b1a2e; --surface: #11233b; --line: #23395a; --text: #e6eef8; --muted: #93a4bc; --accent: #7fb0ff; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+    header { padding: 24px 24px 8px; max-width: 1280px; margin: 0 auto; }
+    h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -.01em; }
+    .sub { color: var(--muted); margin: 0; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; max-width: 1280px; margin: 14px auto 10px; padding: 0 24px; }
+    .tabs button, .bar .btn { font: inherit; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: inherit; cursor: pointer; }
+    .tabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+    input[type=search] { font: inherit; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: inherit; min-width: 240px; }
+    .grow { flex: 1; }
+    .count { color: var(--muted); }
+    main { max-width: 1280px; margin: 0 auto; padding: 0 24px 40px; }
+    .wrap { overflow: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+    table { border-collapse: collapse; width: 100%; font-size: 13px; }
+    th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { position: sticky; top: 0; background: var(--surface); font-weight: 600; cursor: pointer; white-space: nowrap; user-select: none; }
+    th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr:last-child td { border-bottom: 0; }
+    td.id { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--muted); }
+    .pill { display: inline-block; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line); font-size: 12px; white-space: nowrap; }
+    .pill.new { border-color: var(--accent); color: var(--accent); }
+    .pill.skip { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Recept-katalógus</h1>
+    <p class="sub">Élőben a Hűtő app adatfájljaiból generálva: mindig azt mutatja, ami most be van töltve. Az „Excel” gomb pontosvesszős CSV-t ment, ami a magyar Excelben rögtön táblázatként nyílik.</p>
+  </header>
+  <div class="bar">
+    <div class="tabs"><button data-t="all" class="on">Összes recept</button> <button data-t="top">TasteAtlas top 100</button></div>
+    <input type="search" id="q" placeholder="Keresés névre, konyhára, országra, fájlra…">
+    <span class="grow"></span><span class="count" id="count"></span>
+    <button class="btn" id="dl" type="button">Excel (CSV) letöltése</button>
+  </div>
+  <main><div class="wrap"><table id="tbl"></table></div></main>
+
+  <script>window.App = window.App || {}; window.__SRC = {}; function __mark(f) { (App.RECIPES || []).forEach(function (r) { if (!__SRC[r.id]) __SRC[r.id] = f; }); }</script>
+  <script src="js/data/ingredients.js"></script>
+  <script src="js/data/recipes.js"></script><script>__mark('recipes.js')</script>
+  <script src="js/data/profile-data.js"></script>
+  <script src="js/data/recipes-world.js"></script><script>__mark('recipes-world.js')</script>
+  <script src="js/data/recipe-details.js"></script>
+  <script src="js/data/recipes-radnoti.js"></script><script>__mark('recipes-radnoti.js')</script>
+  <script src="js/data/recipes-anya.js"></script><script>__mark('recipes-anya.js')</script>
+  <script src="js/data/cuisines-world.js"></script>
+  <script src="js/data/recipes-europa.js"></script><script>__mark('recipes-europa.js')</script>
+  <script src="js/data/recipes-azsia.js"></script><script>__mark('recipes-azsia.js')</script>
+  <script src="js/data/recipes-amerika.js"></script><script>__mark('recipes-amerika.js')</script>
+  <script src="js/data/recipes-kozelkelet.js"></script><script>__mark('recipes-kozelkelet.js')</script>
+  <script src="js/data/recipes-top100.js"></script><script>__mark('recipes-top100.js')</script>
+  <script src="js/data/recipes-atlas.js"></script><script>__mark('recipes-atlas.js')</script>
+  <script src="js/data/worldmap.js"></script>
+  <script src="js/data/worldmap-extra.js"></script>
+  <script>
+  (function () {
+    // A TasteAtlas Awards 2025/26 „100 legjobb étel” listája. Ahol egy toplistás étel egy másik recept része lett,
+    // a recept azonosítója itt van megadva; a többi helyezést a recepteknél lévő rank mező adja.
+    const TOP = [
+      'Vori-vori|Paraguay', 'Pizza Napoletana|Olaszország', "Tajarin al tartufo bianco d'Alba|Olaszország", 'Sate kambing|Indonézia', 'Oltu cağ kebabı|Törökország',
+      'Kontosouvli|Görögország', 'Arroz tapado|Peru', 'Komplet lepinja|Szerbia', 'Quesabirria (birria tacos)|Mexikó', 'Pappardelle al cinghiale|Olaszország',
+      'Central Texas-style barbecue|USA', 'Bath kulu badhu (Srí Lanka-i rizs és curry)|Srí Lanka', 'Seco de cabrito|Peru', 'Beyran çorbası|Törökország', 'Picanha|Brazília',
+      'Siu mei|Kína', 'Amritsari kulcha|India', 'Bistecca alla Fiorentina|Olaszország', 'Pollo a la brasa|Peru', 'Empanadas Tucumanas|Argentína',
+      'Leitão da Bairrada|Portugália', 'Yokohama-style ramen|Japán', 'Cochinita pibil|Mexikó', 'Maguro nigiri sushi|Japán', 'Païdakia|Görögország',
+      'Beyti kebab|Törökország', 'Tibs|Etiópia', 'Cordero al palo|Chile', 'Soto Betawi|Indonézia', 'Phanaeng curry|Thaiföld',
+      'Khao soi|Thaiföld', 'Châteaubriand|Franciaország', 'Çökertme kebabı|Törökország', 'Costela|Brazília', 'Arroz con bogavante|Spanyolország',
+      'Tagliata di manzo|Olaszország', 'Tonkotsu ramen|Japán', 'Hünkar beğendi|Törökország', 'Bistec a lo pobre|Peru', 'Inasal na manok|Fülöp-szigetek',
+      'Ceviche de conchas negras|Peru', 'Sate Padang|Indonézia', 'Asado|Argentína', 'Tom kha gai|Thaiföld', 'Jalea|Peru',
+      'Maine-style lobster roll|USA', 'Hotate nigiri sushi|Japán', 'İskender kebap|Törökország', 'Parmigiana alla napoletana|Olaszország', 'Carne de porco à Alentejana|Portugália',
+      'Lohikeitto (lazacleves)|Finnország', 'Sinigang na baboy|Fülöp-szigetek', 'Kuzu şiş|Törökország', 'Strapatsada|Görögország', 'Camarones al mojo de ajo|Mexikó',
+      'Tagliatelle al ragù alla Bolognese|Olaszország', 'Adana kebap|Törökország', 'Giouvetsi|Görögország', 'Cordero asado|Spanyolország', 'Sinigang|Fülöp-szigetek',
+      'Alinazik kebab|Törökország', 'Sirnica|Bosznia-Hercegovina', 'Tajvani hot pot|Tajvan', 'Murgh karahi|Pakisztán', 'Tanjia|Marokkó',
+      'Murgh makhani (butter chicken)|India', 'Karē|Japán', 'Gambas al ajillo|Spanyolország', 'Sake nigiri sushi|Japán', 'Risotto ai funghi porcini|Olaszország',
+      'Linguine allo scoglio|Olaszország', 'Hyderabadi biryani|India', 'Galbi|Dél-Korea', 'Katsu karē|Japán', 'Pernil|Puerto Rico',
+      'Gunkanmaki|Japán', 'Fritto misto di pesce|Olaszország', 'Burnt ends|USA', 'Kabab torsh|Irán', 'Kalakeitto (finn halleves)|Finnország',
+      'Bún bò Nam Bộ|Vietnám', 'Pekingi kacsa|Kína', 'Phở bò|Vietnám', 'Lomo saltado|Peru', 'Shahi paneer|India',
+      'Mtsvadi|Grúzia', 'Paçanga böreği|Törökország', 'Memphis-style barbecue|USA', 'Carbonara|Olaszország', 'Lasagne alla Bolognese|Olaszország',
+      'Khachapuri|Grúzia', 'Phat kaphrao|Thaiföld', 'Polvo à Lagareiro|Portugália', 'Chtapodi sti schara (grillezett polip)|Görögország', 'Gambas a la plancha|Spanyolország',
+      'Samgyeopsal|Dél-Korea', 'Yóupō miàn|Kína', 'Moqueca baiana|Brazília', 'Sopa de lima|Mexikó', 'Sopa da pedra|Portugália'
+    ];
+    const MERGED = { 37: 'jp_ramen', 47: 'jp_nigiri', 60: 'ph_sinigang', 69: 'jp_nigiri', 74: 'jp_kare', 76: 'jp_nigiri', 80: 'fi_lohikeitto' };
+    const SKIPPED = { 41: 'kihagyva: a fekete kagyló itthon nem kapható' };
+    const NEW_FILES = { 'recipes-top100.js': 1, 'recipes-atlas.js': 1 };
+
+    const MEAL = { reggeli: 'reggeli', ebed: 'ebéd', vacsora: 'vacsora', desszert: 'desszert' };
+    const cuName = function (id) { const c = (App.CUISINES || []).find(function (x) { return x.id === id; }); return c ? c.name : id; };
+    const ctry = function (r) { const code = r.country || (App.CUISINE_COUNTRY || {})[r.cuisine] || 'HU'; return { code: code, n: App.WORLD && App.WORLD.c[code] ? App.WORLD.c[code].n : code }; };
+    const hard = function (r) { return (App.HARD_RECIPES || []).indexOf(r.id) >= 0; };
+    const byId = {}; App.RECIPES.forEach(function (r) { byId[r.id] = r; });
+
+    const ALL_COLS = [['id', 'Azonosító'], ['name', 'Név'], ['cuisine', 'Konyha'], ['country', 'Ország'], ['meal', 'Étkezés'], ['type', 'Fogás'],
+      ['time', 'Idő (perc)', 1], ['servings', 'Adag', 1], ['ing', 'Hozzávalók', 1], ['rank', 'TasteAtlas hely', 1], ['hard', 'Haladó'], ['file', 'Fájl']];
+    const allRows = App.RECIPES.map(function (r) {
+      return { id: r.id, name: r.name, cuisine: cuName(r.cuisine), country: ctry(r).n, meal: (r.meal || []).map(function (m) { return MEAL[m] || m; }).join(', '),
+        type: r.acat === 'leves' ? 'leves' : (r.meal || []).indexOf('desszert') >= 0 && (r.meal || []).length === 1 ? 'desszert' : '', time: r.time || '', servings: r.servings || '',
+        ing: (r.ing || []).length, rank: r.rank || '', hard: hard(r) ? 'igen' : '', file: __SRC[r.id] || '' };
+    });
+
+    const TOP_COLS = [['rank', 'Hely', 1], ['dish', 'Étel (TasteAtlas)'], ['land', 'Ország'], ['status', 'Állapot'], ['id', 'Recept azonosító'], ['name', 'Recept az appban']];
+    const topRows = TOP.map(function (s, i) {
+      const n = i + 1, p = s.split('|');
+      let r = App.RECIPES.find(function (x) { return x.rank === n; }) || (MERGED[n] && byId[MERGED[n]]);
+      const status = SKIPPED[n] ? SKIPPED[n] : !r ? 'hiányzik' : MERGED[n] ? 'összevonva (#' + r.rank + ' receptjében)' : NEW_FILES[__SRC[r.id]] ? 'új (V7.6)' : 'már bent volt';
+      return { rank: n, dish: p[0], land: p[1], status: status, id: r ? r.id : '', name: r ? r.name : '' };
+    });
+
+    let tab = 'all', sortK = null, sortDir = 1;
+    const esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    function current() {
+      const cols = tab === 'all' ? ALL_COLS : TOP_COLS, q = document.getElementById('q').value.trim().toLowerCase();
+      let rows = (tab === 'all' ? allRows : topRows).filter(function (r) { return !q || cols.some(function (c) { return String(r[c[0]]).toLowerCase().indexOf(q) >= 0; }); });
+      if (sortK) rows = rows.slice().sort(function (a, b) { const x = a[sortK], y = b[sortK]; return (x === '' ? 1 : y === '' ? -1 : typeof x === 'number' ? x - y : String(x).localeCompare(String(y), 'hu')) * sortDir; });
+      return { cols: cols, rows: rows };
+    }
+    function render() {
+      const cur = current();
+      document.getElementById('tbl').innerHTML = '<thead><tr>' + cur.cols.map(function (c) { return '<th data-k="' + c[0] + '"' + (c[2] ? ' class="num"' : '') + '>' + c[1] + (sortK === c[0] ? (sortDir > 0 ? ' ↑' : ' ↓') : '') + '</th>'; }).join('') + '</tr></thead><tbody>' +
+        cur.rows.map(function (r) { return '<tr>' + cur.cols.map(function (c) {
+          let v = esc(r[c[0]]);
+          if (c[0] === 'status') v = '<span class="pill' + (/^új/.test(r.status) ? ' new' : /kihagy|hiány/.test(r.status) ? ' skip' : '') + '">' + v + '</span>';
+          if (c[0] === 'rank' && r.rank && tab === 'all') v = '#' + v;
+          return '<td class="' + (c[0] === 'id' ? 'id' : '') + (c[2] ? ' num' : '') + '">' + v + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody>';
+      const tot = tab === 'all' ? allRows.length + ' recept' : topRows.filter(function (r) { return r.id; }).length + ' / 100 az appban';
+      document.getElementById('count').textContent = (cur.rows.length !== (tab === 'all' ? allRows : topRows).length ? cur.rows.length + ' találat · ' : '') + tot;
+      document.querySelectorAll('#tbl th').forEach(function (th) { th.onclick = function () { const k = th.getAttribute('data-k'); sortDir = sortK === k ? -sortDir : 1; sortK = k; render(); }; });
+    }
+    document.querySelectorAll('.tabs button').forEach(function (b) { b.onclick = function () { tab = b.getAttribute('data-t'); sortK = null;
+      document.querySelectorAll('.tabs button').forEach(function (x) { x.classList.toggle('on', x === b); }); render(); }; });
+    document.getElementById('q').oninput = render;
+    function csv(cols, rows) {
+      const cell = function (v) { v = String(v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+      return '﻿' + [cols.map(function (c) { return c[1]; }).join(';')].concat(rows.map(function (r) { return cols.map(function (c) { return cell(r[c[0]]); }).join(';'); })).join('\r\n');
+    }
+    window.katalogusCSV = function (which) { return which === 'top' ? csv(TOP_COLS, topRows) : csv(ALL_COLS, allRows); };
+    document.getElementById('dl').onclick = function () {
+      const cur = current(), a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv(cur.cols, cur.rows)], { type: 'text/csv;charset=utf-8' }));
+      a.download = tab === 'all' ? 'hutoapp-receptek.csv' : 'hutoapp-tasteatlas-top100.csv'; a.click();
+    };
+    render();
+  })();
+  </script>
+</body>
+</html>

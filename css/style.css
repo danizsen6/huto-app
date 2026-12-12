@@ -820,6 +820,8 @@ input::placeholder { text-overflow: ellipsis; }
 .rv-fact b { font-size: 15px; line-height: 1.15; white-space: nowrap; }
 .rv-fact span { font-size: 11px; color: var(--muted); line-height: 1.2; }
 .rv-desc { margin: 0 0 12px; line-height: 1.5; }
+.rv-rank { display: inline-block; margin-right: 8px; padding: 1px 9px 2px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: .02em; font-variant-numeric: tabular-nums; vertical-align: 1px; white-space: nowrap; }
 .rv-jump { position: sticky; top: -1px; z-index: 3; display: flex; gap: 6px; padding: 8px 0; margin: 4px 0 2px;
   background: linear-gradient(var(--surface) 75%, transparent); }
 .rv-jump button { flex: 1; font: inherit; font-size: 13px; font-weight: 600; padding: 8px 10px; border-radius: 999px; border: 1px solid var(--line);
