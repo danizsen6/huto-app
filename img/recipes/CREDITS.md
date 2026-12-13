@@ -1,4 +1,4 @@
-﻿# Receptfotók forrása
+# Receptfotók forrása
 
 A fotók szabad felhasználású (Creative Commons / közkincs) képek a Flickrről és a Wikimedia Commonsról, az Openverse keresőn keresztül. 800 px szélesre kicsinyítve; a CC BY-SA képek kicsinyített változata ugyanazon licenc alatt érhető el.
 
@@ -253,3 +253,133 @@ A fotók szabad felhasználású (Creative Commons / közkincs) képek a Flickrr
 | tr_tavuk_sis | Tavuk şiş or Şiş tavuk | E4024 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Tavuk_%C5%9Fi%C5%9F_or_%C5%9Ei%C5%9F_tavuk.jpg |
 | ma_kefta_tajine | Tajine kefta (8348397161) | Mzximvs VdB from Brussels, belgium | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Tajine_kefta_(8348397161).jpg |
 | mz_piri_piri | African Piri Piri Chicken | Valeva1010 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:African_Piri_Piri_Chicken.jpg |
+
+## V7.8: a TasteAtlas-receptek fotói
+
+Szabad felhasználású (Creative Commons / közkincs) képek a Wikimedia Commonsról és a Flickrről (Openverse-en keresztül), 800 px szélesre kicsinyítve.
+
+| Recept | Fotó címe | Szerző | Licenc | Forrás |
+|---|---|---|---|---|
+| py_vori_vori | Vorí_vorí_paraguay.jpg | Overkill53 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Vor%C3%AD_vor%C3%AD_paraguay.jpg |
+| it_tajarin | Tajarin - Boka | seligmanwaite | CC BY 2.0 | https://www.flickr.com/photos/47604303@N00/49662286946 |
+| id_sate_kambing | SATE KAMBING!! | mociman | CC BY-SA 2.0 | https://www.flickr.com/photos/72068603@N00/575070296 |
+| tr_cag_kebab | Cağkebabı5.jpg | Eaeeae | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Ca%C4%9Fkebab%C4%B15.jpg |
+| it_pappardelle_cinghiale | Delicious Pappardelle al Cinghiale 042920116179 | roland | CC BY 2.0 | https://www.flickr.com/photos/35034347371@N01/5670750879 |
+| us_texas_brisket | beef brisket at snow's bbq | sashafatcat | CC BY 2.0 | https://www.flickr.com/photos/91255327@N00/4678015610 |
+| lk_rice_curry | String hoppers with curries and sambol, Sri Lanka. | istolethetv | CC BY 2.0 | https://www.flickr.com/photos/44124401641@N01/8316102519 |
+| tr_beyran | Beyran_again.jpg | E4024 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Beyran_again.jpg |
+| cn_char_siu | Charsiu.jpg | Simon Shek | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Charsiu.jpg |
+| in_kulcha | Chole_Kulcha_Meal_-_Order_Food_Online_in_Mumbai_(31013272937).jpg | Gaurav Nemade | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Chole_Kulcha_Meal_-_Order_Food_Online_in_Mumbai_(31013272937).jpg |
+| it_bistecca | mario's bistecca fiorentina | thepinkpeppercorn | CC BY 2.0 | https://www.flickr.com/photos/33904751@N04/3828668697 |
+| jp_ramen | Tonkotsu Ramen - close-up - Momotaro Rahmen AUD11 | avlxyz | CC BY-SA 2.0 | https://www.flickr.com/photos/10559879@N00/4391449593 |
+| jp_nigiri | Toro Nigiri Sushi (Tuna Belly) | www.bluewaikiki.com | CC BY 2.0 | https://www.flickr.com/photos/85356407@N00/2389183088 |
+| cl_cordero_palo | 8 corderos al palo | matiasgt | CC0 | https://www.flickr.com/photos/53356374@N05/21458884951 |
+| th_panang | Panang_curry_(42943883862).jpg | Vee Satayamas from Bangkok, Thailand | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Panang_curry_(42943883862).jpg |
+| th_khao_soi | Khao_Soi_Northern_Thai_food_ข้าวซอย_ผักดอง.jpg | Chainwit. | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Khao_Soi_Northern_Thai_food_%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%A7%E0%B8%8B%E0%B8%AD%E0%B8%A2_%E0%B8%9C%E0%B8%B1%E0%B8%81%E0%B8%94%E0%B8%AD%E0%B8%87.jpg |
+| es_arroz_bogavante | Arroz con Bogavante | jlastras | CC BY 2.0 | https://www.flickr.com/photos/22662305@N04/3808655580 |
+| it_tagliata | Grilled Beef Tagliata, rucola and Parmigiano with aceto balsamico | arnold / inuyaki | CC BY 2.0 | https://www.flickr.com/photos/58819758@N00/2142711537 |
+| pe_bistec_pobre | Tacu Tacu con bistec a lo pobre | Chasqui (Luis Tamayo) | CC BY-SA 2.0 | https://www.flickr.com/photos/77887212@N00/16159490199 |
+| ph_inasal | Olympus_EP3_-_Mang_Inasal_Roasted_Chicken_(14456257212).jpg | michael reyes from Philippines | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Olympus_EP3_-_Mang_Inasal_Roasted_Chicken_(14456257212).jpg |
+| id_sate_padang | Sate_padang_Mak_Sharil_Yogyakarta.jpg | Sabjan Badio | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Sate_padang_Mak_Sharil_Yogyakarta.jpg |
+| ar_asado | Asado_2005.jpg |  | Attribution | https://commons.wikimedia.org/wiki/File:Asado_2005.jpg |
+| us_lobster_roll | Lobster_Roll.png | Maguy23 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Lobster_Roll.png |
+| tr_iskender | İskender_Kebap.jpg | Garrett Ziegler | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:%C4%B0skender_Kebap.jpg |
+| fi_lohikeitto | Project 365 #232: 200818 Souper | comedy_nose | CC BY 2.0 | https://www.flickr.com/photos/23408922@N07/42353524050 |
+| gr_strapatsada | strapatsada | Agnee eviasziget.hu | CC BY 2.0 | https://www.flickr.com/photos/18098958@N00/4878633061 |
+| tr_adana | Adana_kebab.jpg | Anatolianpride | Public domain | https://commons.wikimedia.org/wiki/File:Adana_kebab.jpg |
+| gr_giouvetsi | Giouvetsi.JPG | Robert Kindermann | CC BY-SA 2.5 | https://commons.wikimedia.org/wiki/File:Giouvetsi.JPG |
+| es_cordero_asado | Cocina_Palentina_-_Cordero_Asado_001.JPG | Valdavia | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Cocina_Palentina_-_Cordero_Asado_001.JPG |
+| tr_alinazik | start im hasir mit raki, kuttelsuppe, extraknoblauch und ali nazik #ttdqdr | horax zeigt hier | CC BY-SA 2.0 | https://www.flickr.com/photos/22384617@N08/4444014892 |
+| tw_hot_pot | taiwanese hot pot | ayustety | CC BY-SA 2.0 | https://www.flickr.com/photos/25368895@N00/5983411 |
+| pk_karahi | Chicken Karahi in Pakistan | Kskhh | CC BY-SA 4.0 | https://commons.wikimedia.org/w/index.php?curid=114995569 |
+| jp_kare | Japanese curry rice in Ho Chi Minh City | pelican | CC BY-SA 2.0 | https://www.flickr.com/photos/85936780@N00/23973213292 |
+| kr_galbi | Raw cut up - So Galbi Marinated Beef Ribs - Sydney Madang Restaurant AUD19 | avlxyz | CC BY-SA 2.0 | https://www.flickr.com/photos/10559879@N00/3901246067 |
+| pr_pernil | Pernil.1.jpg | Ekem | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Pernil.1.jpg |
+| us_burnt_ends | Burnt Ends at Smoking Pig BBQ, San Jose | Jun Seita | CC BY 2.0 | https://www.flickr.com/photos/90454079@N00/16098848072 |
+| ir_kabab_torsh | Kebab_torsh.jpg | Rye-96 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Kebab_torsh.jpg |
+| vn_bun_bo_nam_bo | Bun bo nam bo | byzantiumbooks | CC BY 2.0 | https://www.flickr.com/photos/10688882@N00/51431492506 |
+| cn_peking_duck | Peking Duck pancakes | TheGirlsNY | CC BY-SA 2.0 | https://www.flickr.com/photos/55768440@N00/3278300544 |
+| in_shahi_paneer | Shahi Paneer garnished with fresh mint | yadavop | CC BY 2.0 | https://www.flickr.com/photos/30915555@N00/305491525 |
+| ge_mtsvadi | Mtsvadi | shioshvili | CC BY-SA 2.0 | https://www.flickr.com/photos/70601645@N00/186239365 |
+| us_memphis_ribs | Central BBQ (6) - Rack of Ribs | jbcurio | CC BY 2.0 | https://www.flickr.com/photos/69131582@N00/2758359353 |
+| pt_polvo_lagareiro |  | ampersandyslexia | CC BY-SA 2.0 | https://www.flickr.com/photos/88916555@N00/9346459980 |
+| gr_chtapodi | Grilled Octopus | arnold / inuyaki | CC BY 2.0 | https://www.flickr.com/photos/58819758@N00/3027873194 |
+| es_gambas_plancha | Gambas a la plancha | Jen SFO-BCN | CC BY 2.0 | https://www.flickr.com/photos/22148389@N00/3107750216 |
+| kr_samgyeopsal | Samgyeopsal-gui.jpg | jinsoo jang | CC0 | https://commons.wikimedia.org/wiki/File:Samgyeopsal-gui.jpg |
+| it_piadina | Piadina | truth82 | CC BY 2.0 | https://www.flickr.com/photos/28461647@N06/2697114514 |
+| it_amatriciana | bucatini al' amatriciana | stu_spivack | CC BY-SA 2.0 | https://www.flickr.com/photos/35034346243@N01/4156425620 |
+| it_vongole | Spaghetti alle vongole | Richard, enjoy my life! | CC BY-SA 2.0 | https://www.flickr.com/photos/87807876@N00/6219420829 |
+| it_norma | Pasta_alla_Norma_(2563876877).jpg | Paoletta S. | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Pasta_alla_Norma_(2563876877).jpg |
+| it_puttanesca | Spaghetti puttanesca | Diego Cosmo | CC BY 2.0 | https://www.flickr.com/photos/15411709@N00/754339936 |
+| it_caponata | Caponata siciliana di melanzane | emanuele73 | CC BY 2.0 | https://www.flickr.com/photos/28891199@N05/3771727188 |
+| it_vitello_tonnato | Vitello_tonnato.jpg | jules | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Vitello_tonnato.jpg |
+| it_tiramisu | Mango Tiramisu 5 | Key West Wedding Photography | CC BY 2.0 | https://www.flickr.com/photos/58003213@N00/52154674165 |
+| it_panna_cotta | Panna Cotta | Sebastian Mary | CC BY-SA 2.0 | https://www.flickr.com/photos/58862846@N00/353420626 |
+| mx_al_pastor | Tacos al Pastor | Ari Helminen | CC BY 2.0 | https://www.flickr.com/photos/36093266@N06/4401140214 |
+| mx_gringas | File:Gringas - Tamaulipas, Mexico.jpg | MX | CC BY-SA 4.0 | https://commons.wikimedia.org/w/index.php?curid=71829925 |
+| mx_gobernador | Cockteleria La Playita | y6y6y6 | CC BY 2.0 | https://www.flickr.com/photos/10951712@N08/3842744851 |
+| mx_carne_asada | Carne Asada Taco | get directly down | CC BY 2.0 | https://www.flickr.com/photos/65172294@N00/3639027428 |
+| mx_chilaquiles | Chilaquiles verde | T.Tseng | CC BY 2.0 | https://www.flickr.com/photos/68147320@N02/42315000854 |
+| mx_tacos_pescado | baja fish tacos | Stacy Spensley | CC BY 2.0 | https://www.flickr.com/photos/21001756@N06/4519568860 |
+| mx_pozole | Pozole rojo | marthax | CC BY-SA 2.0 | https://www.flickr.com/photos/58067336@N00/7429752278 |
+| ar_provoleta | Queso Provoleta a la Parilla | jlastras | CC BY 2.0 | https://www.flickr.com/photos/22662305@N04/3476356479 |
+| ve_tequenos | Tequeños_vénézuéliens_à_Arepado_(Lyon),_avril_2019_(2).jpg | Benoît Prieur | CC0 | https://commons.wikimedia.org/wiki/File:Teque%C3%B1os_v%C3%A9n%C3%A9zu%C3%A9liens_%C3%A0_Arepado_(Lyon),_avril_2019_(2).jpg |
+| pe_anticuchos | Anticuchos y mollejitas | morrissey | CC BY 2.0 | https://www.flickr.com/photos/44124369279@N01/3221199042 |
+| br_feijao_tropeiro | Feijao Tropeiro | Jdorbrazil | CC BY-SA 4.0 | https://commons.wikimedia.org/w/index.php?curid=125747068 |
+| cu_cubano | Tampa Cuban sandwich | Zeng8r | CC BY-SA 4.0 | https://commons.wikimedia.org/w/index.php?curid=46502293 |
+| us_gumbo | Chicken and Sausage Gumbo | johl | CC BY-SA 2.0 | https://www.flickr.com/photos/37996627153@N01/3239073479 |
+| us_jambalaya | Chicken and andouille sausage jambalaya | Burger Baroness | CC BY-SA 2.0 | https://www.flickr.com/photos/66787975@N00/100975516 |
+| us_cheesesteak | PatsCheesesteak.jpg |  | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:PatsCheesesteak.jpg |
+| us_brownie | Chocolatebrownie.JPG | Ɱ | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Chocolatebrownie.JPG |
+| ca_poutine | Poutine! | Joe Shlabotnik | CC BY 2.0 | https://www.flickr.com/photos/40646519@N00/422692736 |
+| at_schnitzel | Wiener Schnitzel | tribp | CC BY 2.0 | https://www.flickr.com/photos/82088316@N05/9299930183 |
+| at_apfelstrudel | Wiener Apfelstrudel | Burkhard Mücke | CC BY-SA 4.0 | https://commons.wikimedia.org/w/index.php?curid=37232256 |
+| at_kaiserschmarrn | Kaiserschmarrn mit Johannisbeerkonfitüre | Seph Swain | CC BY 2.0 | https://www.flickr.com/photos/23149749@N08/2223774449 |
+| ch_raclette | Raclette 20040817 140816 | Ka23 13 | CC BY-SA 4.0 | https://commons.wikimedia.org/w/index.php?curid=106541820 |
+| ch_rosti | Sweet potato rosti | SaucyGlo | CC BY 2.0 | https://www.flickr.com/photos/67238971@N04/6918057275 |
+| be_frites | French_Fries.JPG | StockSnap | CC0 | https://commons.wikimedia.org/wiki/File:French_Fries.JPG |
+| be_moules_frites | Moules Frites | dennis and aimee jonez | CC BY-SA 2.0 | https://commons.wikimedia.org/w/index.php?curid=2795352 |
+| se_hasselback | Hasselback_Potatoes.jpg | Aurus Sy | CC0 | https://commons.wikimedia.org/wiki/File:Hasselback_Potatoes.jpg |
+| se_kladdkaka | Kladdkaka-med-vispgradde.jpg | Andreas Ivarsson | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Kladdkaka-med-vispgradde.jpg |
+| sk_halusky | Bryndzove Halusky - Koliba AUD17.90 | avlxyz | CC BY-SA 2.0 | https://www.flickr.com/photos/10559879@N00/4567416647 |
+| sk_kapustnica | Kapustnica | Dushan and Miae | CC BY-SA 2.0 | https://www.flickr.com/photos/97304820@N00/2180545646 |
+| ro_ciorba_radauteana | Ciorba radauteana | Romaniancook | CC BY-SA 4.0 | https://commons.wikimedia.org/w/index.php?curid=105195020 |
+| bg_shopska | Shopska salad | Alesist | CC BY-SA 2.0 | https://www.flickr.com/photos/21829280@N02/3681892869 |
+| ba_burek | босански бурек со сирење (Bosnian burek with cheese), Ohrid, North Macedonia | Sharon Hahn Darlin | CC BY 2.0 | https://www.flickr.com/photos/41980486@N07/52424750296 |
+| ge_khinkali | Khinkali | salvagekat | CC BY-SA 2.0 | https://www.flickr.com/photos/10579374@N05/5602754542 |
+| ge_tabaka | Цыпленок_табака.jpg | Pannet | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:%D0%A6%D1%8B%D0%BF%D0%BB%D0%B5%D0%BD%D0%BE%D0%BA_%D1%82%D0%B0%D0%B1%D0%B0%D0%BA%D0%B0.jpg |
+| ie_guinness_stew | Irish_Beef_Stew_(34046928633).jpg | A Healthier Michigan from Detroit, United States | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Irish_Beef_Stew_(34046928633).jpg |
+| gb_crumble | Vegan_apple_crumble_(8293111737).jpg | Suzette - www.suzette.nu from Arnhem, Netherlands | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Vegan_apple_crumble_(8293111737).jpg |
+| gb_banoffee | banoffee pie | Eljay | CC BY 2.0 | https://www.flickr.com/photos/74534949@N00/12089509136 |
+| hu_langos | Langos_Eger_Hungary.jpg | sikeri | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Langos_Eger_Hungary.jpg |
+| tr_manti |  | thebittenword.com | CC BY 2.0 | https://www.flickr.com/photos/22198928@N00/2240168020 |
+| tr_gozleme | Turkish Cheese and Spinach Gozleme - Boorondara Farmers Market AUD7 | avlxyz | CC BY-SA 2.0 | https://www.flickr.com/photos/10559879@N00/2986596248 |
+| tr_kisir | Kisir | Noumenon | CC BY-SA 3.0 | https://commons.wikimedia.org/w/index.php?curid=7413055 |
+| tr_baklava | Baklava(1).png | Sakaman | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Baklava(1).png |
+| tr_kunefe | Künefe.jpg | elif ayse | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:K%C3%BCnefe.jpg |
+| gr_saganaki | Flaming Saganaki Cheese | arnold / inuyaki | CC BY 2.0 | https://www.flickr.com/photos/58819758@N00/3027039659 |
+| gr_bougatsa | Bougatsa.png | avlxyz | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Bougatsa.png |
+| gr_dakos | Koukouvagia.jpg | Frente | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Koukouvagia.jpg |
+| pl_zurek | Zurek | KLMircea | CC BY-SA 2.0 | https://www.flickr.com/photos/23317598@N05/4296779797 |
+| pl_sernik | Sernik | secretlondon123 | CC BY-SA 2.0 | https://www.flickr.com/photos/25834786@N03/4349749530 |
+| pl_zapiekanka | Polish 'Zapiekanka' | Myslnik | CC BY-SA 4.0 | https://commons.wikimedia.org/w/index.php?curid=34611158 |
+| pt_ameijoas | Ameijoas_à_bulhão_Pato.jpg | Mariana Aurelio | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Ameijoas_%C3%A0_bulh%C3%A3o_Pato.jpg |
+| fr_aligot | Bol_d'aligot.jpg | Slastic | Public domain | https://commons.wikimedia.org/wiki/File:Bol_d%27aligot.jpg |
+| fr_steak_poivre | Steak au poivre (2010) | jeffreyw | CC BY 2.0 | https://commons.wikimedia.org/w/index.php?curid=35198363 |
+| fr_flammkuchen | Flameukeusche_2.jpg | Photograph taken by Rama | CeCILL | https://commons.wikimedia.org/wiki/File:Flameukeusche_2.jpg |
+| fr_vichyssoise | / Vichyssoise / | arquera | CC BY 2.0 | https://www.flickr.com/photos/34145688@N00/238217039 |
+| fr_creme_brulee | Creme Brulee Tart - Sugardough | avlxyz | CC BY-SA 2.0 | https://www.flickr.com/photos/10559879@N00/2476030384 |
+| fr_mousse | chocolate mousse-9 | jules:stonesoup | CC BY 2.0 | https://www.flickr.com/photos/58367355@N00/4253492522 |
+| fr_tarte_tatin | Tarte Tatin - Laurent, Chadstone | avlxyz | CC BY-SA 2.0 | https://www.flickr.com/photos/10559879@N00/564786837 |
+| es_huevos_rotos | Huevos rotos con Jamón Ibérico | jlastras | CC BY 2.0 | https://www.flickr.com/photos/22662305@N04/2682778232 |
+| es_tarta_santiago | Tarta de Santiago | jlastras | CC BY 2.0 | https://www.flickr.com/photos/22662305@N04/4697842330 |
+| es_churros | Churros & Chocolate | chrisoakley | CC BY 2.0 | https://www.flickr.com/photos/35313497@N05/8355657874 |
+| my_roti_canai | YosriRotiCanai.jpg | Yosri at ms.wikipedia | GFDL | https://commons.wikimedia.org/wiki/File:YosriRotiCanai.jpg |
+| my_laksa | Curry Laksa - Laksa King | avlxyz | CC BY-SA 2.0 | https://www.flickr.com/photos/10559879@N00/2597729514 |
+| id_bubur_ayam | Bubur_ayam_chicken_porridge.JPG | Sakurai Midori | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Bubur_ayam_chicken_porridge.JPG |
+| jp_karaage | Chicken_karaage_003.jpg | Ocdp | CC0 | https://commons.wikimedia.org/wiki/File:Chicken_karaage_003.jpg |
+| jp_gyudon | Gyuu-don_001.jpg | Ocdp | CC0 | https://commons.wikimedia.org/wiki/File:Gyuu-don_001.jpg |
+| jp_onigiri | Onigiri | joo0ey | CC BY 2.0 | https://www.flickr.com/photos/37238219@N00/4421835992 |
+| jp_omurice | Insides - Omurice - Satsuki | avlxyz | CC BY-SA 2.0 | https://www.flickr.com/photos/10559879@N00/2407237880 |
+| kr_sundubu | sundubu-jjigae, Spicy Soft Tofu Stew | KOREA.NET - Official page of the Republic of Korea | CC BY-SA 2.0 | https://www.flickr.com/photos/42438955@N05/4556151465 |
+| in_tandoori | tandoori chicken | stu_spivack | CC BY-SA 2.0 | https://www.flickr.com/photos/35034346243@N01/14636456528 |
