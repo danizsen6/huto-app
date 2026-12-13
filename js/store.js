@@ -224,7 +224,7 @@ window.App = window.App || {};
         let key = o.key || null;
         if (!key) { const c = App.classifyLine ? App.classifyLine(name, state.aliases) : { kind: 'unknown' }; key = c.kind === 'item' ? c.key : null; }
         const ing = key ? byKey[key] : null;
-        const label = ing && (o.key || App.normalize(ing.name) === App.normalize(name)) ? ing.name : name.charAt(0).toUpperCase() + name.slice(1);
+        const label = o.label ? o.label : ing && (o.key || App.normalize(ing.name) === App.normalize(name)) ? ing.name : name.charAt(0).toUpperCase() + name.slice(1);
         const fmt = function (q, u) { return App.fmtQty ? App.fmtQty(q, u === 'kg' ? 'kg' : 'db') : String(q); };
         const dup = state.shopping.find(function (s) { return !s.done && ((key && s.key === key) || App.normalize(s.name) === App.normalize(label)); });
         if (dup) {

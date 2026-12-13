@@ -162,7 +162,7 @@
         setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) { /* */ } }, 350);
       },
       allergy: function (pane) {
-        pane.innerHTML = head('alert', (draft.name ? esc(draft.name) + ', van' : 'Van') + ' valami, amit <em>nem ehetsz</em>?', 'Ezeket az ételeket egyáltalán nem mutatom.') +
+        pane.innerHTML = head('alert', (draft.name ? esc(draft.name) + ', van' : 'Van') + ' valami, amit <em>nem ehetsz</em>?', 'Ezeket az ételeket nem mutatom. Tej / laktóz esetén laktózmentes alternatívát javaslok.') +
           '<div class="onb-tiles"></div>' + foot('Tovább');
         tiles(pane, App.ALLERGENS.map(function (a) { return [a.id, a.name]; }), draft.allergies, 'Nincs ilyen', function (v) { draft.allergies = v; });
       },

@@ -43,12 +43,17 @@ window.App = window.App || {};
     const banned = {};
     (profile.allergies || []).forEach(function (id) {
       const a = (App.ALLERGENS || []).find(function (x) { return x.id === id; });
-      if (a) a.keys.forEach(function (k) { banned[k] = a.name; });
+      if (a && id !== 'laktoz') a.keys.forEach(function (k) { banned[k] = a.name; });
     });
     const disliked = {};
     if (!opts.forOthers) (profile.dislikes || []).forEach(function (k) { disliked[k] = true; });
 
+    // V7.8: tej / laktóz esetén a receptet nem rejtjük el, hanem laktózmentes alternatívát mutatunk
+    const swaps = {};
     const warnings = [];
+    if ((profile.allergies || []).indexOf('laktoz') !== -1) {
+      for (let j = 0; j < recipe.ing.length; j++) { const alt = App.lactoseAlt(recipe.ing[j].k); if (alt) swaps[recipe.ing[j].k] = alt; }
+    }
     for (let i = 0; i < recipe.ing.length; i++) {
       const ing = recipe.ing[i];
       if (banned[ing.k]) {
@@ -59,7 +64,21 @@ window.App = window.App || {};
         warnings.push('kihagyható: ' + ((App.ingredientByKey(ing.k) || {}).name || ing.k));
       }
     }
-    return { ok: true, reason: null, warnings: warnings };
+    return { ok: true, reason: null, warnings: warnings, swaps: swaps };
+  };
+
+  // V7.8: tejtermék → laktózmentes megfelelő (csak azokra az alapanyagokra, amelyek a „Tej / laktóz” allergénben vannak)
+  const LACTOSE_ALT = {
+    tej: 'laktózmentes tej', vaj: 'laktózmentes vaj', sajt: 'laktózmentes sajt', feta: 'laktózmentes feta',
+    turo: 'laktózmentes túró', tejfol: 'laktózmentes tejföl', tejszin: 'laktózmentes tejszín', joghurt: 'laktózmentes joghurt',
+    suritett_tej: 'laktózmentes sűrített tej'
+  };
+  App.lactoseAlt = function (key) {
+    const a = (App.ALLERGENS || []).find(function (x) { return x.id === 'laktoz'; });
+    if (!a || a.keys.indexOf(key) === -1) return null;
+    if (LACTOSE_ALT[key]) return LACTOSE_ALT[key];
+    const ing = App.ingredientByKey ? App.ingredientByKey(key) : null;
+    return 'laktózmentes ' + (ing ? ing.name.toLowerCase() : key);
   };
 
   App.isHard = function (recipe) { return (App.HARD_RECIPES || []).indexOf(recipe.id) !== -1; };

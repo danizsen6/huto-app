@@ -133,6 +133,13 @@
   t('másnak főzésnél az allergia továbbra is számít', !App.recipeAllowed(carbonara, { allergies: ['tojas'] }, { forOthers: true }).ok);
   const veg = App.recommend({ csirkemell: { key: 'csirkemell' }, tojas: { key: 'tojas' }, krumpli: { key: 'krumpli' }, so: { key: 'so', staple: true } }, () => 10, { maxMissing: 5, profile: { allergies: ['hus'] } });
   t('vegetáriánus profil: nincs húsos kötelező hozzávaló', veg.every(s => !s.recipe.ing.some(i => !i.opt && ['csirkemell','csirkecomb','daralthus','sertes','marha','kolbasz','szalonna','sonka','hal','tonhalkonzerv'].includes(i.k))));
+  // V7.8: tej / laktóz: a recept marad, laktózmentes alternatívával
+  const tejes = App.RECIPES.find(r => r.ing.some(i => !i.opt && i.k === "tejszin"));
+  const lak = App.recipeAllowed(tejes, { allergies: ["laktoz"] });
+  t("laktózérzékenység nem rejti el a tejes receptet", lak.ok);
+  t("laktózmentes alternatívát mutat a tejszínre", lak.swaps && lak.swaps.tejszin === "laktózmentes tejszín");
+  t("laktóz nélküli profilnál nincs csere", Object.keys(App.recipeAllowed(tejes, { allergies: [] }).swaps).length === 0);
+  t("a tojásallergia továbbra is kizár", !App.recipeAllowed(carbonara, { allergies: ["tojas", "laktoz"] }).ok);
 
   // --- V2: Mit egyek ma? ---
   const full = {};
