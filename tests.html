@@ -298,7 +298,7 @@
   t('főzés: a hozzávalók legalább 85%-a megtalálható a lépésekben', covered >= 0.85, Math.round(covered * 100) + '%');
   // V7.2: folyamat-rajzok a lépés szövegéből
   [['A hagymát apróra vágjuk.', 'vag'], ['Süsd 180 fokon 25 percig.', 'suto'], ['Forrald fel a vizet, és főzd puhára.', 'forral'],
-    ['Pirítsd meg olajon a hagymát.', 'serpenyo'], ['Keverd simára a tojással.', 'tal'], ['Reszeld rá a sajtot.', 'reszel'],
+    ['Pirítsd meg olajon a gombát.', 'serpenyo'], ['Keverd simára a tojással.', 'tal'], ['Reszeld rá a sajtot.', 'reszel'],
     ['Nyújtsd ki a tésztát.', 'nyujt'], ['Hagyd pihenni 10 percig.', 'pihen'], ['Tálald friss petrezselyemmel.', 'talal'],
     ['Vagy tejföllel, vagy joghurttal.', 'labas']].forEach(function (x) {
     t('főzés rajz: „' + x[0] + '” → ' + x[1], App.cookArtFor(x[0], { meal: ['ebed'], ing: [], name: 'gulyás' }) === x[1], App.cookArtFor(x[0], null));
@@ -338,7 +338,7 @@
   [['Felforralod a tejet.', 'forral'], ['Fedő alatt, kis lángon 40 percig párolod.', 'fedo'], ['Bő, forró olajban aranybarnára sütöd.', 'olaj'], ['Forró grillen oldalanként 6 percig sütöd.', 'grill'],
    ['A rizst hideg vízben átöblíted.', 'mos'], ['A banánt villával pépesre töröd.', 'tor'], ['A fokhagymát mozsárban összezúzod.', 'mozsar'], ['A tetejére szórod a reszelt sajtot.', 'reteg'],
    ['Megtöltöd a paprikákat a töltelékkel.', 'tolt'], ['Egy éjszakára hűtőbe teszed.', 'hut'], ['A húst bedörzsölöd a páccal.', 'pac'], ['A szeleteket kiklopfolod.', 'klopfol'],
-   ['Hozzáadod a krumplit és 20 percig főzöd.', 'hozzaad'], ['Egy serpenyőben olajon megpirítod a hagymát.', 'serpenyo']].forEach(function (x) {
+   ['Hozzáadod a krumplit és 20 percig főzöd.', 'hozzaad'], ['Egy serpenyőben olajon megpirítod a gombát.', 'serpenyo']].forEach(function (x) {
     t('főzés rajz V7.5: „' + x[0] + '” → ' + x[1], App.cookArtFor(x[0], null) === x[1], App.cookArtFor(x[0], null));
   });
   t('főzés rajz V7.5: legalább 38 jelenet', App.COOK_SCENES.length >= 38, App.COOK_SCENES.length);
@@ -365,6 +365,42 @@
     S.addToList([{ name: 'teszt-alma-x', key: null }], r0.id);
     const k = S.removeRecipeFromList(r0.id, []);
     t('lista V7.7: a recepthez felírt tétel visszavonható', k >= 1 && S.get().shopping.length === before, S.get().shopping.length + ' / ' + before);
+  })();
+  // V7.11: a gyűjtőrajzok szétbontva, új jelenetek, szűkebb szabályok
+  [['A hagymát üvegesre párolod.', 'dinszt'], ['Pirítsd meg olajon a hagymát.', 'dinszt'], ['A szeleteket oldalanként 3 percig sütöd.', 'fordit'], ['Wokban erős lángon megpirítod.', 'wok'],
+   ['A tortillákat száraz serpenyőben átmelegíted.', 'lepeny'], ['A vajat felolvasztod.', 'olvaszt'], ['Rántást készítesz, és besűríted vele a főzeléket.', 'surit'],
+   ['Fedő alatt, kis lángon 2 órát párolod.', 'lassu'], ['Megkóstolod, és ha kell, utánasózod.', 'kostol'], ['Lehúzod a tűzről, és belekevered a pirospaprikát.', 'paprika'],
+   ['A gombócokat gőzölőkosárban 12 percig gőzölöd.', 'gozol'], ['A sütőt 200 fokra előmelegíted.', 'elomelegit'], ['A krumplit sütőpapíros tepsibe teszed.', 'tepsi'],
+   ['Grill fokozaton 5 percig sütöd, amíg a sajt megolvad.', 'gratin'], ['Ráfacsarod a citrom levét.', 'facsar'], ['Olívaolajjal meglocsolod.', 'locsol'],
+   ['A salátát óvatosan összeforgatod az öntettel.', 'osszeforgat'], ['Az öntethez összekevered az olajat, az ecetet és a mustárt.', 'ontet'], ['Diónyi golyókat formázol.', 'formaz'],
+   ['A lisztet összekevered a sóval, és sima tésztává dagasztod.', 'dagaszt'], ['A paprikát kimagozod.', 'magoz'], ['Pogácsaszaggatóval köröket szaggatsz.', 'szaggat'],
+   ['Bő, 170 °C-os olajban aranybarnára sütöd.', 'olaj'], ['220 fokos sütőben 10 percig sütöd.', 'suto']].forEach(function (x) {
+    t('főzés rajz V7.11: „' + x[0] + '” → ' + x[1], App.cookArtFor(x[0], null) === x[1], App.cookArtFor(x[0], null));
+  });
+  t('főzés rajz V7.11: a „csokireszelékbe forgatod” nem serpenyő', App.cookArtFor('Csokireszelékbe forgatod.', null) !== 'serpenyo', App.cookArtFor('Csokireszelékbe forgatod.', null));
+  t('főzés rajz V7.11: a hideg szósz sűrűsége nem habarás', App.cookArtFor('A tahinit összekevered a citromlével és annyi hideg vízzel, hogy besűrűsödjön.', null) !== 'surit');
+  t('főzés rajz V7.11: a tálaláskor említett serpenyő nem pirítás', App.cookArtFor('Megszórod petrezselyemmel, és a serpenyőből tálalod.', null) !== 'serpenyo', App.cookArtFor('Megszórod petrezselyemmel, és a serpenyőből tálalod.', null));
+  const pre = App.cookArt('A sütőt 200 °C-ra melegíted. A krumplit cikkekre vágod.', null);
+  t('főzés rajz V7.11: előmelegítés mellékjelvényként, a fő a vágás', pre.id === 'vag' && pre.also === 'elomelegit' && /200°/.test(pre.alsoName), pre.id + ' + ' + pre.also + ' ' + pre.alsoName);
+  t('főzés rajz V7.11: a sütő a lépés fokát mutatja', /220°/.test(App.cookArt('220 fokos sütőben 10 percig sütöd.', null).svg));
+  t('főzés rajz V7.11: a mikró a lépés idejét mutatja', />3:00</.test(App.cookArt('Mikróban 3 percig melegíted.', null).svg));
+  t('főzés rajz V7.11: a lábas az étel színét kapja (paradicsom)', /#D9542F/.test(App.cookArt('Felöntöd a paradicsomlével, és 10 percig főzöd.', null).svg));
+  t('főzés rajz V7.11: legalább 55 jelenet, mind kirajzolható, fent ráhagyással', App.COOK_SCENES.length >= 55 && App.COOK_SCENES.every(function (id) { const s = App.cookArtScene(id); return s.indexOf('<svg') === 0 && s.indexOf('viewBox="0 -10 200 126"') !== -1; }), App.COOK_SCENES.length);
+  t('főzés rajz V7.11: a négy gyűjtőrajz (serpenyő, tál, lábas, sütő) a lépések legfeljebb 35%-a', (function () {
+    let a = 0, b = 0; App.RECIPES.forEach(function (r) { r.steps.forEach(function (s) { a++; if (['serpenyo', 'tal', 'labas', 'suto'].indexOf(App.cookArtFor(s, r)) !== -1) b++; }); }); return b / a <= 0.35;
+  })());
+  t('főzés rajz V7.11: mellékjelvény a lépések legfeljebb 20%-án (ne legyen zaj)', (function () {
+    let a = 0, b = 0; App.RECIPES.forEach(function (r) { r.steps.forEach(function (s) { a++; if (App.cookArtPair(s, r).also) b++; }); }); return b / a <= 0.2;
+  })());
+  (function () {
+    // a V7.10-ben a style.css végén újradefiniált caDip elrontotta a panírozást: minden @keyframes csak egyszer legyen
+    const txt = ['css/style.css', 'css/cookart.css'].map(function (u) { try { const x = new XMLHttpRequest(); x.open('GET', u, false); x.send(); return x.responseText; } catch (e) { return ''; } }).join('\n');
+    const names = (txt.match(/@keyframes\s+[\w-]+/g) || []).map(function (s) { return s.replace(/@keyframes\s+/, ''); });
+    const dup = names.filter(function (n, i) { return names.indexOf(n) !== i; });
+    t('főzés rajz V7.11: nincs kétszer definiált @keyframes a CSS-ben', txt.length > 1000 && !dup.length, dup.join(', '));
+    const cls = (txt.match(/\n\.ca-[\w-]+ \{/g) || []).map(function (s) { return s.trim(); });
+    const dupc = cls.filter(function (n, i) { return cls.indexOf(n) !== i; });
+    t('főzés rajz V7.11: minden .ca- osztály egyszer kap animációt', !dupc.length, dupc.join(', '));
   })();
   const sum = document.createElement('h2');
   sum.textContent = fail ? (fail + ' hiba, ' + pass + ' sikeres') : ('Minden teszt sikeres (' + pass + ')');

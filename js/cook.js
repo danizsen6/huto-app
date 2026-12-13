@@ -352,7 +352,7 @@
       const coach = detailOn() && App.cookCoach ? App.cookCoach(r.steps[i], r) : [];
       const parts = detailOn() && App.cookSentences ? App.cookSentences(a.html) : [];
       return '<div class="cm-card' + (d > 0 ? ' in-r' : d < 0 ? ' in-l' : '') + '">' +
-        (art ? '<div class="cm-art" aria-hidden="true">' + art.svg + '<span class="ca-cap">' + art.name + '</span></div>' : '') +
+        (art ? '<div class="cm-art" aria-hidden="true">' + art.svg + '<span class="ca-cap">' + art.name + '</span>' + (art.alsoName ? '<span class="ca-also">+ ' + art.alsoName + '</span>' : '') + '</div>' : '') +
         '<div class="cm-num">' + (i + 1) + '. lépés <span>/ ' + n + '</span></div>' +
         (parts.length > 1 ? '<ol class="cm-txt cm-sub">' + parts.map(function (p) { return '<li data-sub role="checkbox" aria-checked="false" tabindex="0"><i>' + App.ico('check', 13) + '</i><span>' + p + '</span></li>'; }).join('') + '</ol>' : '<p class="cm-txt">' + a.html + '</p>') +
         // V7.3: az időzítő közvetlenül a szöveg alatt, nagy gombként (eddig a hozzávalók alá csúszott)

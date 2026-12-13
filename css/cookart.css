@@ -1,0 +1,257 @@
+/* ============================================================
+   Főzés mód: mozgó folyamat-rajzok (js/cookart.js)
+   V7.11: minden rajz-stílus ebben az egy fájlban (korábban a style.css
+   több pontján, egymást felülíró @keyframes-ekkel). Nyugodtabb ütem:
+   a nagy mozdulatok 2–4 mp-esek, a gépek (mixer, turmix) szakaszosan zúgnak.
+   ============================================================ */
+.cm-art { position: relative; margin: -4px -4px 10px; height: 124px; border-radius: 22px; overflow: hidden;
+  background: linear-gradient(180deg, #F6F9FD 0%, #E4EDF7 100%); box-shadow: inset 0 0 0 1px rgba(14,37,64,.06); }
+.cookmode .cm-card > .cm-art:first-child { margin-top: -4px; }
+.cm-art svg.ca { display: block; width: 100%; height: 100%; animation: caIn .35s ease-out both; }
+@keyframes caIn { from { opacity: 0; transform: translateY(4px); } }
+.cm-art .ca-cap { position: absolute; left: 12px; top: 10px; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  background: #fff; color: #1F6FD1; padding: 3px 9px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.10); }
+/* a lépés második, más fajta művelete (pl. „+ Darabolás”, „+ Sütő 200°”) */
+.cm-art .ca-also { position: absolute; right: 10px; bottom: 9px; font-size: 11px; font-weight: 700; letter-spacing: .02em;
+  background: rgba(255,255,255,.88); color: #3f5d7d; padding: 2px 9px; border-radius: 999px; }
+
+/* sötét mód: meleg-sötét, nem vakító kártya; a sötét edények egy árnyalattal világosabbak, hogy kirajzolódjanak */
+@media (prefers-color-scheme: dark) {
+  .cm-art { background: linear-gradient(180deg, #1B2D46 0%, #13233A 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+  .cm-art .ca-cap { background: rgba(255,255,255,.08); color: #8FC1FF; box-shadow: none; }
+  .cm-art .ca-also { background: rgba(255,255,255,.08); color: #9db6d1; }
+  .ca .ca-sh { opacity: .32; }
+  .ca [fill="#3E4B5E"] { fill: #62728A; } .ca [stroke="#3E4B5E"] { stroke: #62728A; }
+  .ca [fill="#2F3A4A"] { fill: #4C5A70; } .ca [stroke="#2F3A4A"] { stroke: #4C5A70; }
+  .ca [fill="#56657A"] { fill: #7D8EA6; }
+  .ca [fill="#5C6B80"] { fill: #6E7F97; }
+  .ca [fill="#1E2733"] { fill: #0D1520; }
+}
+
+.ca * { transform-box: view-box; }
+
+/* ---- lángok, gőz, buborék ---- */
+.ca-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: caFlame 1.1s ease-in-out infinite alternate; }
+.ca-low .ca-flame { animation-duration: 1.8s; }
+@keyframes caFlame { from { transform: scaleY(.8) scaleX(1.04); opacity: .8; } to { transform: scaleY(1.1) scaleX(.94); opacity: 1; } }
+.ca-steam path, .ca-heat path, .ca-sizzle path { animation: caSteam 2.8s ease-out infinite; opacity: 0; }
+@keyframes caSteam { 0% { transform: translateY(6px); opacity: 0; } 30% { opacity: .85; } 100% { transform: translateY(-14px); opacity: 0; } }
+.ca-bub { transform-box: fill-box; transform-origin: center; animation: caBub 1.8s ease-in infinite; opacity: 0; }
+.ca-bub.ca-slow { animation-duration: 3.4s; }
+@keyframes caBub { 0% { transform: scale(.2); opacity: 0; } 30% { opacity: 1; } 80% { transform: scale(1.2); opacity: .9; } 100% { transform: scale(1.5); opacity: 0; } }
+.ca-ripple { transform-box: fill-box; transform-origin: 50% 50%; animation: caRipple 1.6s ease-out infinite; }
+@keyframes caRipple { 0% { transform: scale(.4); opacity: 1; } 100% { transform: scale(1.8); opacity: 0; } }
+
+/* ---- vágódeszka ---- */
+.ca-knife { transform-origin: 184px 55px; animation: caChop 1.4s cubic-bezier(.5,0,.3,1) infinite; }
+@keyframes caChop { 0%, 100% { transform: translateY(-14px) rotate(-6deg); } 45%, 55% { transform: translateY(14px) rotate(0); } }
+.ca-slice { animation: caSlice 2.1s ease-out infinite; opacity: 0; }
+@keyframes caSlice { 0% { opacity: 0; transform: translateX(-10px); } 20% { opacity: 1; } 70% { opacity: 1; transform: translateX(10px) rotate(8deg); } 100% { opacity: 0; transform: translateX(16px) rotate(12deg); } }
+.ca-hop { transform-box: fill-box; transform-origin: 50% 100%; animation: caHop 1.4s ease-in-out infinite; }
+@keyframes caHop { 0%, 100% { transform: translateY(0) rotate(0); } 40% { transform: translateY(-7px) rotate(14deg); } 60% { transform: translateY(-5px) rotate(20deg); } }
+.ca-saw { animation: caSaw 1.4s ease-in-out infinite; }
+@keyframes caSaw { 0%, 100% { transform: translate(-6px, -4px); } 50% { transform: translate(6px, 6px); } }
+.ca-slide { animation: caSlide 2.1s ease-out infinite; }
+@keyframes caSlide { 0% { transform: translateX(-6px); opacity: 0; } 25% { opacity: 1; } 80% { opacity: 1; transform: translateX(10px) rotate(6deg); } 100% { transform: translateX(14px) rotate(8deg); opacity: 0; } }
+.ca-patch { transform-box: fill-box; transform-origin: 0 50%; animation: caSpread 3.4s ease-in-out infinite; }
+.ca-peel { animation: caPeelMove 1.6s ease-in-out infinite; }
+@keyframes caPeelMove { 0%, 100% { transform: translate(-30px, 0) rotate(0); } 50% { transform: translate(0, 6px) rotate(-4deg); } }
+.ca-curl { animation: caFall 2.4s ease-in infinite; }
+.ca-scoop { transform-origin: 146px 34px; animation: caScoop 2.4s ease-in-out infinite; }
+@keyframes caScoop { 0%, 100% { transform: translate(0, 0) rotate(0); } 30% { transform: translate(-14px, 2px) rotate(-4deg); } 50% { transform: translate(-10px, -8px) rotate(6deg); } 70% { transform: translate(0, -4px) rotate(2deg); } }
+.ca-seed { animation: caSeed 2.4s ease-out infinite; opacity: 0; }
+@keyframes caSeed { 0%, 30% { transform: translate(0, 0); opacity: 0; } 38% { opacity: 1; } 58% { transform: translate(28px, -20px); opacity: 1; } 86% { transform: translate(56px, 10px); opacity: 1; } 100% { transform: translate(58px, 10px); opacity: 0; } }
+.ca-cheese { animation: caGrate 1.6s ease-in-out infinite; }
+@keyframes caGrate { 0%, 100% { transform: translateY(-8px); } 50% { transform: translateY(16px); } }
+.ca-shred { animation: caFall 1.8s ease-in infinite; opacity: 0; }
+@keyframes caFall { 0% { transform: translateY(-4px); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(26px) rotate(30deg); opacity: 0; } }
+.ca-spread { transform-box: fill-box; transform-origin: 0 50%; animation: caSpread 2.8s ease-in-out infinite; }
+@keyframes caSpread { 0% { transform: scaleX(.1); } 70%, 100% { transform: scaleX(1); } }
+.ca-swipe { animation: caSwipe 1.8s ease-in-out infinite; }
+@keyframes caSwipe { 0%, 100% { transform: translate(-34px, 18px); } 50% { transform: translate(0, 14px); } }
+
+/* ---- tészta: nyújtás, dagasztás, formázás, szaggatás, töltés ---- */
+.ca-roll { animation: caRoll 2.6s ease-in-out infinite; }
+@keyframes caRoll { 0%, 100% { transform: translateX(-22px); } 50% { transform: translateX(22px); } }
+.ca-dough { transform-origin: 100px 84px; animation: caDough 2.6s ease-in-out infinite; }
+@keyframes caDough { 0%, 100% { transform: scaleX(.92); } 50% { transform: scaleX(1.08); } }
+.ca-flour circle { animation: caSteam 2.4s ease-out infinite; opacity: 0; }
+.ca-knead { transform-origin: 100px 80px; animation: caKnead 2.6s ease-in-out infinite; }
+@keyframes caKnead { 0%, 100% { transform: scale(1, 1); } 30%, 42% { transform: scale(1.16, .74); } 70% { transform: scale(.95, 1.06); } }
+.ca-crease { transform-box: fill-box; transform-origin: 50% 50%; animation: caCrease 2.6s ease-in-out infinite; }
+@keyframes caCrease { 0%, 100% { transform: translateY(0) scaleX(1); opacity: .9; } 35% { transform: translateY(6px) scaleX(1.2); opacity: .3; } }
+.ca-orbitpath { transform-box: fill-box; transform-origin: center; animation: caSpin 8s linear infinite; }
+.ca-orbit { animation: caOrbit 2.4s linear infinite; }
+@keyframes caOrbit { 0%, 100% { transform: translate(0, -6px); } 25% { transform: translate(8px, -2px); } 50% { transform: translate(0, 2px); } 75% { transform: translate(-8px, -2px); } }
+.ca-cut { animation: caCut 2.2s cubic-bezier(.5,0,.3,1) infinite; }
+@keyframes caCut { 0%, 100% { transform: translateY(-14px); } 40%, 55% { transform: translateY(12px); } }
+.ca-cutmark { animation: caMark 2.2s ease infinite; opacity: 0; }
+@keyframes caMark { 0%, 45% { opacity: 0; } 55%, 85% { opacity: 1; } 100% { opacity: 0; } }
+.ca-flapl, .ca-flapr { animation: caFold 4.4s ease-in-out infinite; }
+.ca-flapl { transform-origin: 71px 73px; }
+.ca-flapr { transform-origin: 129px 73px; animation-delay: .5s; }
+@keyframes caFold { 0%, 15% { transform: scaleX(1); } 40%, 80% { transform: scaleX(-1); } 95%, 100% { transform: scaleX(1); } }
+
+/* ---- tál: keverés, habverés, mixer, összeforgatás, öntet ---- */
+.ca-stir { transform-origin: 100px 56px; animation: caStir 2.6s ease-in-out infinite; }
+.ca-stir2 { transform-origin: 100px 63px; animation: caStir 2.4s ease-in-out infinite; }
+@keyframes caStir { 0%, 100% { transform: translate(-16px, 0) rotate(-14deg); } 25% { transform: translate(0, 3px) rotate(0); } 50% { transform: translate(16px, 0) rotate(14deg); } 75% { transform: translate(0, -2px) rotate(0); } }
+.ca-swirl2 path { stroke-dasharray: 10 8; animation: caDash 1.6s linear infinite; }
+.ca-swirl2 path:nth-child(2) { animation-duration: 1.2s; animation-direction: reverse; }
+@keyframes caDash { to { stroke-dashoffset: -36; } }
+.ca-whisk { transform-origin: 100px 60px; animation: caWhisk 1s ease-in-out infinite alternate; }
+@keyframes caWhisk { from { transform: rotate(-16deg) translateX(-4px); } to { transform: rotate(16deg) translateX(4px); } }
+.ca-foam { transform-box: fill-box; transform-origin: center; animation: caFoam 1.8s ease-in-out infinite; }
+@keyframes caFoam { 0%, 100% { transform: scale(.4); opacity: 0; } 40% { opacity: 1; } 60% { transform: scale(1.15); opacity: .9; } }
+/* a gépek szakaszosan zúgnak: ~1,3 mp járás, ~0,9 mp szünet */
+.ca-buzz { animation: caBuzz 2.2s linear infinite; }
+@keyframes caBuzz { 0%, 60%, 100% { transform: translate(0, 0); } 6% { transform: translate(.8px, -.6px); } 12% { transform: translate(-.6px, .5px); } 18% { transform: translate(.5px, .7px); } 24% { transform: translate(-.7px, -.4px); } 30% { transform: translate(.6px, .5px); } 36% { transform: translate(-.5px, -.6px); } 42% { transform: translate(.7px, .3px); } 48% { transform: translate(-.6px, .6px); } 54% { transform: translate(.4px, -.5px); } }
+.ca-beat { transform-box: fill-box; transform-origin: 50% 50%; animation: caBeat 2.2s linear infinite; }
+@keyframes caBeat { 0%, 60%, 100% { transform: scaleX(1); } 5%, 15%, 25%, 35%, 45%, 55% { transform: scaleX(-1); } 10%, 20%, 30%, 40%, 50% { transform: scaleX(1); } }
+.ca-splat { animation: caSplat 1.6s ease-out infinite; opacity: 0; }
+@keyframes caSplat { 0% { transform: translateY(6px); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(-12px); opacity: 0; } }
+.ca-egg-l, .ca-egg-r { animation: caEggL 2.8s ease-in-out infinite; transform-origin: 92px 43px; }
+.ca-egg-r { animation-name: caEggR; transform-origin: 108px 43px; }
+@keyframes caEggL { 0%, 20%, 100% { transform: rotate(0); } 45%, 75% { transform: rotate(-28deg) translateX(-4px); } }
+@keyframes caEggR { 0%, 20%, 100% { transform: rotate(0); } 45%, 75% { transform: rotate(28deg) translateX(4px); } }
+.ca-yolk { animation: caYolk 2.8s ease-in infinite; opacity: 0; }
+@keyframes caYolk { 0%, 35% { transform: translateY(0); opacity: 0; } 45% { opacity: 1; } 80% { transform: translateY(16px); opacity: 1; } 100% { transform: translateY(18px); opacity: 0; } }
+.ca-press { transform-origin: 112px 50px; animation: caPress 1.6s ease-in-out infinite; }
+@keyframes caPress { 0%, 100% { transform: translate(6px, -8px); } 50% { transform: translate(0, 2px); } }
+.ca-tumble { transform-box: fill-box; transform-origin: center; animation: caTumble 2.6s ease-in-out infinite; }
+@keyframes caTumble { 0%, 100% { transform: translateY(0) rotate(0); } 40% { transform: translateY(-14px) rotate(40deg); } 60% { transform: translateY(-4px) rotate(70deg); } }
+.ca-servl { transform-origin: 44px -4px; animation: caServL 2.6s ease-in-out infinite; }
+.ca-servr { transform-origin: 156px -4px; animation: caServR 2.6s ease-in-out infinite; }
+@keyframes caServL { 0%, 100% { transform: rotate(0); } 40% { transform: rotate(-8deg) translateY(-6px); } }
+@keyframes caServR { 0%, 100% { transform: rotate(0); } 40% { transform: rotate(8deg) translateY(-6px); } }
+.ca-jar { transform-origin: 100px 60px; animation: caJar 2.8s ease-in-out infinite; }
+@keyframes caJar { 0%, 55%, 100% { transform: rotate(0); } 8% { transform: rotate(-12deg) translateY(-3px); } 16% { transform: rotate(10deg) translateY(-1px); } 24% { transform: rotate(-10deg) translateY(-3px); } 32% { transform: rotate(8deg); } 40% { transform: rotate(-5deg); } 48% { transform: rotate(2deg); } }
+.ca-emul { animation: caEmul 2.8s ease-in-out infinite; opacity: 0; }
+@keyframes caEmul { 0% { opacity: 0; } 20%, 50% { opacity: .92; } 100% { opacity: 0; } }
+.ca-soak { transform-origin: 100px 60px; animation: caSoak 2.6s ease-in-out infinite; }
+@keyframes caSoak { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(2px) rotate(2deg); } }
+.ca-squeeze { transform-origin: 100px 34px; animation: caSqueeze 1.6s ease-in-out infinite; }
+@keyframes caSqueeze { 0%, 100% { transform: scale(1, 1); } 35%, 55% { transform: scale(1.08, .78); } }
+.ca-ldrop { animation: caLDrop 1.6s ease-in infinite; opacity: 0; }
+@keyframes caLDrop { 0%, 30% { transform: translateY(0); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateY(18px); opacity: 0; } }
+
+/* ---- lábas ---- */
+.ca-lid { transform-origin: 100px 52px; animation: caLid 2.4s ease-in-out infinite; }
+.ca-lid2 { transform-origin: 100px 20px; animation: caLid 2.6s ease-in-out infinite; }
+@keyframes caLid { 0%, 60%, 100% { transform: translateY(0) rotate(0); } 70% { transform: translateY(-4px) rotate(-2deg); } 80% { transform: translateY(0) rotate(0); } 88% { transform: translateY(-2px) rotate(1.5deg); } }
+.ca-clock { transform-box: fill-box; transform-origin: 50% 100%; animation: caSpin 8s linear infinite; }
+.ca-stream { stroke-dasharray: 7 5; animation: caDash 1.1s linear infinite; }
+.ca-thin { stroke-dasharray: 5 4; }
+.ca-pour { animation: caPour 3s ease-in-out infinite; }
+@keyframes caPour { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-4deg); } }
+.ca-taste { transform-origin: 150px 0; animation: caTaste 3.6s ease-in-out infinite; }
+@keyframes caTaste { 0%, 100% { transform: translate(0, 0) rotate(0); } 30%, 62% { transform: translate(-4px, -26px) rotate(-6deg); } }
+.ca-grain { animation: caGrain 1.4s ease-in infinite; opacity: 0; }
+@keyframes caGrain { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(30px); opacity: 0; } }
+.ca-offheat { animation: caOffHeat 5s ease-in-out infinite; }
+@keyframes caOffHeat { 0%, 10% { opacity: 1; } 26%, 90% { opacity: 0; } 100% { opacity: 1; } }
+.ca-potoff { animation: caPotOff 5s ease-in-out infinite; }
+@keyframes caPotOff { 0%, 8% { transform: translateX(-66px); } 26%, 90% { transform: translateX(0); } 100% { transform: translateX(-66px); } }
+.ca-later { animation: caLater 5s ease infinite; }
+@keyframes caLater { 0%, 26% { opacity: 0; } 32%, 86% { opacity: 1; } 92%, 100% { opacity: 0; } }
+.ca-pgrain { animation: caGrain 1.4s ease-in infinite; opacity: 0; }
+.ca-tint { animation: caTint 5s ease-in-out infinite; opacity: 0; }
+@keyframes caTint { 0%, 35% { opacity: 0; } 70%, 88% { opacity: .75; } 100% { opacity: 0; } }
+.ca-melt { transform-box: fill-box; transform-origin: 50% 100%; animation: caMelt 5s ease-in-out infinite; }
+@keyframes caMelt { 0% { transform: scale(1, 1); opacity: 0; } 8% { opacity: 1; } 80% { transform: scale(.7, .2); opacity: .9; } 92%, 100% { transform: scale(.6, .1); opacity: 0; } }
+.ca-puddle { transform-box: fill-box; transform-origin: center; animation: caPuddle 5s ease-in-out infinite; }
+@keyframes caPuddle { 0% { transform: scale(.2); opacity: 0; } 12% { opacity: .5; } 85% { transform: scale(1); opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
+.ca-lift { animation: caLift 2.2s ease-in-out infinite; }
+@keyframes caLift { 0%, 100% { transform: translateY(4px); } 50% { transform: translateY(-8px); } }
+.ca-drip { animation: caDrip 1.6s ease-in infinite; opacity: 0; }
+@keyframes caDrip { 0% { transform: translateY(-2px); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(12px); opacity: 0; } }
+.ca-drop { animation: caDrop 1.2s ease-in infinite; opacity: 0; }
+@keyframes caDrop { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(26px); opacity: 0; } }
+.ca-float { transform-box: fill-box; transform-origin: center; animation: caFloat 2s ease-in-out infinite; }
+@keyframes caFloat { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-2px) rotate(3deg); } }
+
+/* ---- serpenyő, wok ---- */
+.ca-toss { transform-box: fill-box; transform-origin: center; animation: caToss 1.6s cubic-bezier(.3,.6,.4,1) infinite; }
+@keyframes caToss { 0%, 100% { transform: translateY(0) rotate(0); } 40% { transform: translateY(-22px) rotate(160deg); } 60% { transform: translateY(-16px) rotate(220deg); } }
+.ca-spat { transform-origin: 128px 24px; animation: caSpat 1.6s ease-in-out infinite; }
+.ca-push { transform-origin: 134px 30px; animation: caSpat 2.8s ease-in-out infinite; }
+@keyframes caSpat { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(14deg); } }
+.ca-flip { transform-box: fill-box; transform-origin: center; animation: caFlip 4.4s ease-in-out infinite; }
+@keyframes caFlip { 0%, 18% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-30px) rotate(90deg); } 42%, 68% { transform: translateY(0) rotate(180deg); } 80% { transform: translateY(-30px) rotate(270deg); } 92%, 100% { transform: translateY(0) rotate(360deg); } }
+.ca-turner { transform-origin: 156px 34px; animation: caTurner 4.4s ease-in-out infinite; }
+@keyframes caTurner { 0%, 10%, 42%, 60%, 92%, 100% { transform: translate(0, 0) rotate(0); } 18%, 68% { transform: translate(-10px, 2px) rotate(0); } 28%, 78% { transform: translate(-10px, -6px) rotate(-10deg); } }
+.ca-glassy { animation: caGlassy 6s ease-in-out infinite alternate; }
+@keyframes caGlassy { 0%, 15% { fill: #F6F1E2; fill-opacity: 1; } 100% { fill: #EBC86E; fill-opacity: .85; } }
+.ca-wokrock { transform-origin: 30px 54px; animation: caWokRock 2s ease-in-out infinite; }
+@keyframes caWokRock { 0%, 60%, 100% { transform: rotate(0); } 30% { transform: translateX(-3px) rotate(-3deg); } 45% { transform: translateX(3px) rotate(2.4deg); } }
+.ca-wokfly { transform-box: fill-box; transform-origin: center; animation: caWokFly 2s ease-in-out infinite; }
+@keyframes caWokFly { 0%, 25%, 100% { transform: translate(0, 0) rotate(0); } 42% { transform: translate(10px, -34px) rotate(150deg); } 58% { transform: translate(18px, -20px) rotate(240deg); } 70% { transform: translate(12px, 0) rotate(330deg); } 85% { transform: translate(4px, 0) rotate(360deg); } }
+.ca-spot { animation: caSpot 4s ease-in-out infinite; opacity: 0; }
+@keyframes caSpot { 0%, 20% { opacity: 0; } 60%, 90% { opacity: .8; } 100% { opacity: 0; } }
+.ca-puff { transform-box: fill-box; transform-origin: 50% 100%; animation: caPuff 3.2s ease-in-out infinite; }
+@keyframes caPuff { 0%, 100% { transform: scale(.2, .2); opacity: 0; } 20% { opacity: 1; } 55% { transform: scale(1, 1.2); opacity: 1; } 80% { transform: scale(1.05, .6); opacity: .6; } }
+.ca-shake { transform-origin: 128px 40px; animation: caShake 1.2s ease-in-out infinite; }
+@keyframes caShake { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg) translateY(3px); } }
+.ca-mill { transform-origin: 65px 26px; animation: caMill 1.4s ease-in-out infinite; }
+@keyframes caMill { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+.ca-pound { transform-origin: 100px 64px; animation: caPound 1.8s ease-in-out infinite; }
+@keyframes caPound { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg) translateY(2px); } }
+/* panírozás: a szelet a lisztből a tojásba, onnan a morzsába mártózik (csak ez a jelenet használja a caDip-et) */
+.ca-dip, .ca-fork { animation: caDip 4.2s ease-in-out infinite; }
+@keyframes caDip { 0%, 100% { transform: translate(0, 0); } 10% { transform: translate(0, 18px); } 22% { transform: translate(28px, -10px); } 33%, 40% { transform: translate(56px, 18px); } 55% { transform: translate(84px, -10px); } 66%, 75% { transform: translate(112px, 18px); } 88% { transform: translate(56px, -16px); } }
+.ca-mallet { transform-origin: 150px 20px; animation: caMallet 1.4s cubic-bezier(.5,0,.3,1) infinite; }
+@keyframes caMallet { 0%, 100% { transform: translateY(-18px) rotate(-8deg); } 45%, 55% { transform: translateY(14px) rotate(0); } }
+.ca-flat { transform-origin: 100px 74px; animation: caFlat 1.4s ease-in-out infinite; }
+@keyframes caFlat { 0%, 40%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.04, .9); } }
+.ca-turn { animation: caTurn 3.2s ease-in-out infinite; }
+@keyframes caTurn { 0%, 100% { transform: translateX(-9px); } 50% { transform: translateX(9px); } }
+
+/* ---- sütő, mikró ---- */
+.ca-glow { animation: caGlow 2.8s ease-in-out infinite; }
+@keyframes caGlow { 0%, 100% { opacity: .32; } 50% { opacity: .62; } }
+.ca-glowtop { animation: caGlowTop 2.8s ease-in-out infinite; }
+@keyframes caGlowTop { 0%, 100% { opacity: .1; } 50% { opacity: .26; } }
+.ca-dial { transform-origin: 58px 25px; animation: caSpin 10s linear infinite; }
+@keyframes caSpin { to { transform: rotate(360deg); } }
+.ca-preheat { animation: caPreheat 3.2s ease-in-out infinite alternate; }
+@keyframes caPreheat { from { opacity: .05; } to { opacity: .55; } }
+.ca-coil { animation: caCoil 3.2s ease-in-out infinite alternate; }
+@keyframes caCoil { from { stroke: #8B98AA; } to { stroke: #FF7A3C; } }
+.ca-coil.ca-hot { animation: caCoilHot 1.6s ease-in-out infinite alternate; }
+@keyframes caCoilHot { from { stroke: #D9582A; } to { stroke: #FFB07A; } }
+.ca-heatbar { transform-box: fill-box; transform-origin: 0 50%; animation: caBar 3.2s ease-in-out infinite alternate; }
+@keyframes caBar { from { transform: scaleX(.08); } to { transform: scaleX(1); } }
+.ca-place { animation: caPlace 4s ease-out infinite; opacity: 0; }
+@keyframes caPlace { 0% { transform: translateY(-24px); opacity: 0; } 10% { transform: translateY(0); opacity: 1; } 82% { opacity: 1; } 92%, 100% { opacity: 0; } }
+.ca-layer { animation: caLayer 5s ease-out infinite; opacity: 0; }
+@keyframes caLayer { 0% { transform: translateY(-16px); opacity: 0; } 8% { transform: translateY(0); opacity: 1; } 86% { opacity: 1; } 96%, 100% { opacity: 0; } }
+.ca-cheesefall { animation: caCheeseFall 5s ease-in infinite; opacity: 0; }
+@keyframes caCheeseFall { 0% { transform: translateY(0); opacity: 0; } 4% { opacity: 1; } 16% { transform: translateY(34px); opacity: 1; } 20%, 100% { transform: translateY(34px); opacity: 0; } }
+.ca-glow2 { animation: caGlow2 2.4s ease-in-out infinite; }
+@keyframes caGlow2 { 0%, 100% { opacity: .55; } 50% { opacity: .85; } }
+.ca-blink { animation: caBlink 1.6s steps(2) infinite; }
+@keyframes caBlink { 50% { opacity: .35; } }
+
+/* ---- pihentetés, hűtés, tálalás ---- */
+.ca-rise { transform-origin: 80px 62px; animation: caRise 3.6s ease-in-out infinite; }
+@keyframes caRise { 0%, 100% { transform: scaleY(.85); } 50% { transform: scaleY(1.08); } }
+.ca-hand-m { transform-origin: 156px 44px; animation: caSpin 4s linear infinite; }
+.ca-hand-h { transform-origin: 156px 44px; animation: caSpin 48s linear infinite; }
+.ca-frost { transform-box: fill-box; transform-origin: center; animation: caSpin 8s linear infinite; }
+.ca-herb { animation: caHerb 2.2s ease-in infinite; opacity: 0; }
+@keyframes caHerb { 0% { transform: translateY(-6px) rotate(0); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(36px) rotate(120deg); opacity: 0; } }
+.ca-spark path { transform-box: fill-box; transform-origin: center; animation: caTwinkle 2s ease-in-out infinite; }
+.ca-spark path:nth-child(2) { animation-delay: 1s; }
+@keyframes caTwinkle { 0%, 100% { transform: scale(.4); opacity: .3; } 50% { transform: scale(1.1); opacity: 1; } }
+.ca-zig { stroke-dasharray: 110; stroke-dashoffset: 110; animation: caZig 3.6s ease-in-out infinite; }
+@keyframes caZig { 0% { stroke-dashoffset: 110; opacity: 1; } 60%, 85% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+.ca-drizzle { animation: caDrizzle 3.6s ease-in-out infinite; }
+@keyframes caDrizzle { 0% { transform: translateX(-56px); } 60%, 85% { transform: translateX(0); } 100% { transform: translateX(-56px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ca *, .cm-art, .cm-art svg.ca { animation: none !important; }
+  .ca-slice, .ca-bub, .ca-shred, .ca-herb, .ca-steam path, .ca-heat path, .ca-sizzle path, .ca-flour circle, .ca-grain, .ca-drip, .ca-drop,
+  .ca-yolk, .ca-splat, .ca-seed, .ca-ldrop, .ca-pgrain, .ca-place, .ca-layer, .ca-spot, .ca-puff, .ca-cheesefall, .ca-later { opacity: .85; }
+  .ca-emul, .ca-tint, .ca-cutmark, .ca-offheat { opacity: 0; }
+  .ca-zig { stroke-dashoffset: 0; }
+}

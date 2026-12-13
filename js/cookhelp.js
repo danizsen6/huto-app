@@ -81,7 +81,14 @@
     reteg: 'tűzálló tál vagy tepsi', forral: 'lábas fedővel', labas: 'lábas, fakanál', hozzaad: 'lábas, fakanál', felont: 'lábas, mérőpohár', fedo: 'lábas fedővel',
     rizs: 'lábas szorosan záródó fedővel', teszta: 'nagy fazék, szűrő', szur: 'szűrő vagy szűrőkanál', bor: 'lábas vagy serpenyő, fakanál', serpenyo: 'serpenyő, fakanál vagy spatula',
     olaj: 'mély serpenyő, szűrőkanál, papírtörlő', grill: 'grill vagy grillserpenyő, csipesz', suto: 'tepsi vagy tűzálló tál, edényfogó kesztyű', mikro: 'mikrózható edény',
-    pihen: 'konyharuha vagy fólia a letakaráshoz', hut: 'fedett doboz vagy fólia', talal: 'előmelegített tányérok'
+    pihen: 'konyharuha vagy fólia a letakaráshoz', hut: 'fedett doboz vagy fólia', talal: 'előmelegített tányérok',
+    // V7.11: az új rajzokhoz
+    fordit: 'serpenyő, széles lapát vagy csipesz', dinszt: 'serpenyő vagy lábas, fakanál', wok: 'wok vagy nagy, magas falú serpenyő, lapát',
+    lepeny: 'lapos serpenyő, széles lapát', olvaszt: 'kis lábas', surit: 'lábas, habverő, kis tál a habaráshoz', lassu: 'vastag aljú lábas, fakanál',
+    kostol: 'tiszta kiskanál', paprika: 'lábas, fakanál', gozol: 'gőzölőkosár vagy szűrő a lábasra, fedő', elomelegit: 'sütő, rács a középső szinten',
+    tepsi: 'tepsi, sütőpapír', gratin: 'tűzálló tál, sütő grill fokozaton', facsar: 'citromfacsaró vagy villa', locsol: 'kiskanál vagy kiöntő',
+    osszeforgat: 'nagy tál, két kanál vagy salátacsipesz', ontet: 'csavaros üveg vagy kis tál, habverő', formaz: 'nedves kéz, tálca a kész golyóknak',
+    dagaszt: 'tiszta, lisztezett munkalap', magoz: 'kis kés, kiskanál', szaggat: 'pogácsaszaggató vagy pohár, lisztezett munkalap'
   };
   const HEAT = [
     [/(eros langon|nagy langon|erosen felhevit|lobog)/, 'Erős láng: villany- vagy indukciós lapon kb. 8–9 a 9-ből, gáznál a láng érje el az edény alját.'],
