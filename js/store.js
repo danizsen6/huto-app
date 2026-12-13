@@ -250,6 +250,24 @@ window.App = window.App || {};
       if (s) { s.done = !s.done; persist(); }
     },
     removeListItem: function (id) { state.shopping = state.shopping.filter(function (x) { return x.id !== id; }); persist(); },
+    // V7.7: visszavonás – a recepthez felírt (még nem megvett) tételek lekerülnek; amit más recept is kért, csak a hivatkozás törlődik
+    removeRecipeFromList: function (recipeId, entries) {
+      let removed = 0;
+      const sub = {}; (entries || []).forEach(function (e) { if (e && e.key && e.q) sub[e.key] = e.q; });
+      state.shopping = state.shopping.filter(function (s) {
+        if (s.done || s.fromPlan) return true;
+        const rs = s.recipes || (s.recipeId ? [s.recipeId] : []);
+        if (rs.indexOf(recipeId) === -1) return true;
+        removed++;
+        if (rs.length <= 1) return false;
+        s.recipes = rs.filter(function (x) { return x !== recipeId; });
+        if (s.recipeId === recipeId) s.recipeId = s.recipes[0];
+        if (sub[s.key] && s.need) { s.need = Math.max(0, s.need - sub[s.key]); s.amount = App.fmtQty ? App.fmtQty(s.need, s.unit === 'kg' ? 'kg' : 'db') : String(s.need); }
+        return true;
+      });
+      persist();
+      return removed;
+    },
     // A bepipált tételek: ami alapanyag (és nem nasi), a hűtőbe kerül; a lista ezekből kiürül
     boughtToFridge: function () {
       const done = state.shopping.filter(function (s) { return s.done; });

@@ -309,7 +309,7 @@
   t('főzés rajz: legalább 24 féle', App.COOK_SCENES.length >= 24, App.COOK_SCENES.length);
   t('főzés rajz: a bors nem bor', App.cookArtFor('Sóval, borssal ízesíted.', null) !== 'bor', App.cookArtFor('Sóval, borssal ízesíted.', null));
   t('részletes: a rántást elmagyarázza', App.cookDetails('Világos rántást készítesz.', null).some(function (d) { return d.t === 'Rántás'; }));
-  t('részletes: legfeljebb 3 magyarázat', App.RECIPES.every(function (r) { return r.steps.every(function (s) { return App.cookDetails(s, r).length <= 3; }); }));
+  t('részletes: legfeljebb 4 magyarázat', App.RECIPES.every(function (r) { return r.steps.every(function (s) { return App.cookDetails(s, r).length <= 4; }); }));
   // V7.4: a sima keverés tál, a habverő külön, a mixer csak gépnél
   [['A lisztet a tojással egy tálban összekevered.', 'tal'], ['Habverővel csomómentesre kevered.', 'habvero'], ['A puha vajat a cukorral mixerrel habosra kevered.', 'mixer'], ['A tésztát alaposan kikevered.', 'tal']].forEach(function (x) {
     t('főzés rajz V7.4: „' + x[0] + '” → ' + x[1], App.cookArtFor(x[0], null) === x[1], App.cookArtFor(x[0], null));
@@ -348,6 +348,17 @@
     t('ételrajz V7.5: ' + x[0] + ' → ' + x[1], r && App.dishArtKind(r) === x[1], r && App.dishArtKind(r));
   });
   t('ételrajz V7.5: minden recepthez van rajz vagy tányér', App.RECIPES.every(function (r) { const a = App.dishArt(r, 40); return a === null || a.indexOf('<svg') === 0; }));
+  // V7.7: kezdőknek részekre bontott lépés, eszköz/láng/mikor kész; lista visszavonás
+  t('főzés V7.7: mondatokra bont, a kb. után nem vág', App.cookSentences('A hagymát kb. 5 percig pirítod. Hozzáadod a húst. Megsózod.').length === 3, App.cookSentences('A hagymát kb. 5 percig pirítod. Hozzáadod a húst. Megsózod.'));
+  t('főzés V7.7: „amíg” → mikor kész', App.cookCoach('Közepes lángon pirítod, amíg üveges lesz.', null).some(function (x) { return x.k === 'until' && /üveges/.test(x.x); }));
+  t('főzés V7.7: láng magyarázat', App.cookCoach('Kis lángon 20 percig főzöd.', null).some(function (x) { return x.k === 'heat'; }));
+  t('főzés V7.7: minden lépéshez van eszköz vagy magyarázat', App.RECIPES.every(function (r) { return r.steps.every(function (s) { return App.cookCoach(s, r).length + App.cookDetails(s, r).length > 0; }); }));
+  (function () {
+    const S = App.store, r0 = App.RECIPES[0], before = S.get().shopping.length;
+    S.addToList([{ name: 'teszt-alma-x', key: null }], r0.id);
+    const k = S.removeRecipeFromList(r0.id, []);
+    t('lista V7.7: a recepthez felírt tétel visszavonható', k >= 1 && S.get().shopping.length === before, S.get().shopping.length + ' / ' + before);
+  })();
   const sum = document.createElement('h2');
   sum.textContent = fail ? (fail + ' hiba, ' + pass + ' sikeres') : ('Minden teszt sikeres (' + pass + ')');
   sum.className = fail ? 'fail' : 'ok';

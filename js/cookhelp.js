@@ -72,10 +72,63 @@
     suto: { t: 'Sütő', x: 'Az előmelegített sütőben a középső rácson sül a legegyenletesebben. Nyitogasd minél kevesebbet, mert minden nyitással sokat hűl.' }
   };
 
+  // V7.7: kezdőknek bővebb magyarázat minden lépéshez: eszközök, láng, „mikor kész?”, és a hosszabb lépés részekre bontva
+  const TOOLS = {
+    vag: 'vágódeszka, éles kés', kocka: 'vágódeszka, éles kés', hus: 'vágódeszka (húshoz külön), éles kés', hamoz: 'zöldséghámozó vagy kis kés', reszel: 'reszelő',
+    mos: 'szűrő, hideg víz', klopfol: 'húsklopfoló, folpack', pac: 'tál vagy zacskó a pácoláshoz', fuszer: 'kanál, a fűszerek kéznél', mozsar: 'mozsár vagy kés lapja',
+    tor: 'villa vagy krumplinyomó, tál', tal: 'keverőtál, fakanál vagy habverő', habvero: 'keverőtál, habverő', mixer: 'mély tál, kézi mixer', turmix: 'botmixer vagy turmixgép',
+    tojas: 'kis tál a tojásnak', panir: 'három lapos tányér: liszt, tojás, morzsa', nyujt: 'nagy tál vagy tiszta munkalap; tésztánál lisztezett felület és sodrófa', ken: 'ecset vagy kés', tolt: 'kanál a töltelékhez',
+    reteg: 'tűzálló tál vagy tepsi', forral: 'lábas fedővel', labas: 'lábas, fakanál', hozzaad: 'lábas, fakanál', felont: 'lábas, mérőpohár', fedo: 'lábas fedővel',
+    rizs: 'lábas szorosan záródó fedővel', teszta: 'nagy fazék, szűrő', szur: 'szűrő vagy szűrőkanál', bor: 'lábas vagy serpenyő, fakanál', serpenyo: 'serpenyő, fakanál vagy spatula',
+    olaj: 'mély serpenyő, szűrőkanál, papírtörlő', grill: 'grill vagy grillserpenyő, csipesz', suto: 'tepsi vagy tűzálló tál, edényfogó kesztyű', mikro: 'mikrózható edény',
+    pihen: 'konyharuha vagy fólia a letakaráshoz', hut: 'fedett doboz vagy fólia', talal: 'előmelegített tányérok'
+  };
+  const HEAT = [
+    [/(eros langon|nagy langon|erosen felhevit|lobog)/, 'Erős láng: villany- vagy indukciós lapon kb. 8–9 a 9-ből, gáznál a láng érje el az edény alját.'],
+    [/(kozepesen eros|kozepes-eros)/, 'Közepesen erős láng: kb. 6–7 a 9-ből.'],
+    [/(kozepes langon|kozepes ho)/, 'Közepes láng: kb. 5–6 a 9-ből. Halkan sistereg, de nem füstöl.'],
+    [/(kis langon|alacsony langon|takarek|gyongyoztet|lassu tuz)/, 'Kis láng: kb. 2–3 a 9-ből. Csak egy-egy apró buborék jön fel.'],
+    [/(\d{3}) ?(°|fok)/, null]
+  ];
+  // mondatokra bontás (HTML-en is működik); a rövidítések (kb., ek., pl.) után nem vág
+  function sentences(text) {
+    const parts = [];
+    let last = 0;
+    String(text).replace(/([.!?])\s+(?=[A-ZÁÉÍÓÖŐÚÜŰ<])/g, function (m, p, idx, all) {
+      const before = all.slice(Math.max(0, idx - 6), idx).replace(/<[^>]*$/, '');
+      if (/(^|[\s(>])(kb|ek|tk|kk|dkg|dl|db|pl|ill|stb|cca|min|max|kg|gr|ld|v\.ö)$/i.test(before)) return m;
+      parts.push(all.slice(last, idx + 1)); last = idx + m.length; return m;
+    });
+    parts.push(String(text).slice(last));
+    return parts.map(function (s) { return s.trim(); }).filter(Boolean);
+  }
+  App.cookSentences = sentences;
+  App.cookCoach = function (text, r) {
+    const f = fold(text), out = [];
+    const id = App.cookArtFor ? App.cookArtFor(text, r) : '';
+    const tool = TOOLS[id];
+    if (tool) out.push({ k: 'tool', t: 'Ehhez kell', x: tool.charAt(0).toUpperCase() + tool.slice(1) + '.' });
+    for (let i = 0; i < HEAT.length; i++) {
+      const m = f.match(HEAT[i][0]);
+      if (!m) continue;
+      if (HEAT[i][1]) out.push({ k: 'heat', t: 'Láng', x: HEAT[i][1] });
+      else out.push({ k: 'heat', t: 'Sütő', x: 'Kapcsold be időben: a sütőnek kb. 10–15 perc kell, amíg felmelegszik ' + m[1] + ' fokra. Légkeveréses sütőnél 10–20 fokkal kevesebb is elég.' });
+      break;
+    }
+    // „amíg …” → mikor kész
+    const um = String(text).match(/\b(amíg|ameddig|míg)\s+([^.;]+)/i);
+    if (um) {
+      let c = um[2].replace(/\s*,?\s*(majd|aztán|utána)\b.*$/i, '').trim();
+      if (c.length > 4) out.push({ k: 'until', t: 'Mikor kész?', x: 'Akkor, amikor ' + c + '.' });
+    } else if (/(puhara|puha|atsul|megpuhul)/.test(f)) {
+      out.push({ k: 'until', t: 'Mikor kész?', x: 'Szúrj bele egy villát vagy kés hegyét: ha könnyen, ellenállás nélkül belecsúszik, puha.' });
+    }
+    return out;
+  };
   App.cookDetails = function (text, r) {
     const f = fold(text);
     const out = [];
-    D.forEach(function (d) { if (out.length < 3 && d.re.test(f) && !out.some(function (o) { return o.t === d.t; })) out.push({ t: d.t, x: d.x }); });
+    D.forEach(function (d) { if (out.length < 4 && d.re.test(f) && !out.some(function (o) { return o.t === d.t; })) out.push({ t: d.t, x: d.x }); });
     if (!out.length) {
       const id = App.cookArtFor ? App.cookArtFor(text, r) : '';
       const g = BY_ART[id] || (App.cookArtGroup ? BY_ART[App.cookArtGroup(id)] : null);

@@ -348,13 +348,17 @@
       const art = App.cookArt ? App.cookArt(r.steps[i], r) : null;
       // V7.3: „Részletes” mód – a lépésben előforduló fogások kezdőknek is érthető magyarázata
       const det = detailOn() && App.cookDetails ? App.cookDetails(r.steps[i], r) : [];
+      // V7.7: kezdőknek bővebben: eszközök, láng, mikor kész, és a hosszú lépés részekre bontva
+      const coach = detailOn() && App.cookCoach ? App.cookCoach(r.steps[i], r) : [];
+      const parts = detailOn() && App.cookSentences ? App.cookSentences(a.html) : [];
       return '<div class="cm-card' + (d > 0 ? ' in-r' : d < 0 ? ' in-l' : '') + '">' +
         (art ? '<div class="cm-art" aria-hidden="true">' + art.svg + '<span class="ca-cap">' + art.name + '</span></div>' : '') +
         '<div class="cm-num">' + (i + 1) + '. lépés <span>/ ' + n + '</span></div>' +
-        '<p class="cm-txt">' + a.html + '</p>' +
+        (parts.length > 1 ? '<ol class="cm-txt cm-sub">' + parts.map(function (p) { return '<li data-sub role="checkbox" aria-checked="false" tabindex="0"><i>' + App.ico('check', 13) + '</i><span>' + p + '</span></li>'; }).join('') + '</ol>' : '<p class="cm-txt">' + a.html + '</p>') +
         // V7.3: az időzítő közvetlenül a szöveg alatt, nagy gombként (eddig a hozzávalók alá csúszott)
         (tm ? '<div class="cm-tbtns">' + tm + '</div>' : '') +
-        (det.length ? '<div class="cm-detail-box"><div class="cm-lab">' + App.ico('bulb', 14) + ' Részletesen</div>' + det.map(function (x) {
+        (coach.length ? '<div class="cm-coach">' + coach.map(function (x) { return '<div class="cm-co cm-co-' + x.k + '">' + App.ico({ tool: 'cutlery', heat: 'flame', until: 'check' }[x.k], 16) + '<span><b>' + ctx.esc(x.t) + '</b>' + ctx.esc(x.x) + '</span></div>'; }).join('') + '</div>' : '') +
+        (det.length ? '<div class="cm-detail-box"><div class="cm-lab">' + App.ico('bulb', 14) + ' Hogyan csináld?</div>' + det.map(function (x) {
           return '<p>' + (x.t ? '<b>' + ctx.esc(x.t) + ':</b> ' : '') + ctx.esc(x.x) + '</p>';
         }).join('') + '</div>' : '') +
         (a.ings.length ? '<div class="cm-need"><div class="cm-lab">Kell hozzá</div><div class="cm-chips">' + a.ings.map(function (idx) { return ingChip(idx, have); }).join('') + '</div></div>' : '') +
@@ -449,6 +453,8 @@
       if (ta) { timerAct(ta.closest('[data-tid]').getAttribute('data-tid'), ta.getAttribute('data-ta')); return; }
       const ct = e.target.closest('[data-ct]');
       if (ct) { startStepTimer(+ct.getAttribute('data-ct')); return; }
+      const sb = e.target.closest('[data-sub]');
+      if (sb) { sb.classList.toggle('done'); sb.setAttribute('aria-checked', sb.classList.contains('done')); return; }
       const gt = e.target.closest('[data-goto]');
       if (gt) { const k = +gt.getAttribute('data-goto'); drawer = false; if (k < 0) { sess.prep = true; } else { sess.prep = false; sess.step = k; } save(); draw(1); return; }
       const b = e.target.closest('[data-cm]'); if (!b) return;

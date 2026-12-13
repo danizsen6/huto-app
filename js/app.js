@@ -188,9 +188,17 @@
         e.stopPropagation();
         const r = App.RECIPES.find(function (x) { return x.id === b.getAttribute('data-cart'); });
         const miss = App.scoreRecipe(r, S.haveKeys(), S.daysLeft).missing;
-        if (b.classList.contains('done')) { toast('Már a listán: ' + miss.map(ingName).join(', ')); return; }
+        if (b.classList.contains('done')) {
+          // V7.7: újra koppintva visszavonja
+          const k = S.removeRecipeFromList(r.id, listEntries(r, miss));
+          if (!k) { toast('Ezeket kézzel írtad fel, a listán maradnak'); return; }
+          b.classList.remove('done'); b.classList.add('pop'); b.innerHTML = CART + '<span>' + miss.length + '</span>';
+          b.setAttribute('aria-label', miss.length + ' hiányzó a bevásárlólistára');
+          toast('Levettem a listáról');
+          return;
+        }
         const n = S.addToList(listEntries(r, miss), r.id);
-        b.classList.add('done', 'pop'); b.innerHTML = '✓<span>listán</span>';
+        b.classList.add('done', 'pop'); b.innerHTML = '✓<span>listán</span>'; b.setAttribute('aria-label', 'A listán, koppints a visszavonáshoz');
         toast(n ? n + ' tétel a listán: ' + miss.map(ingName).join(', ') : 'Már mind a listán van');
       };
     });
@@ -1397,7 +1405,7 @@
       h += '<path class="cont-bg" d="' + W.k[ui.rCont].d + '"/>';
       const codes = Object.keys(W.c).filter(function (c) { return W.c[c].k === ui.rCont && counts.ctry[c]; });
       // V7.5: a receptes országok a saját zászlójuk színeivel kitöltve; a kiválasztott kiemelve, a többi halványabb
-      h += '<defs>' + codes.map(flagPattern).join('') + '</defs>';
+      h += '<defs><linearGradient id="fl-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient>' + codes.map(flagPattern).join('') + '</defs>';
       codes.forEach(function (c) {
         const fl = App.CTRY_INFO && App.CTRY_INFO[c];
         h += '<path class="rc' + (fl ? ' flag' : '') + (ui.rCtry === c ? ' on' : ui.rCtry ? ' dim' : '') + '" data-ctry="' + c + '"' + (fl ? ' style="fill:url(#fl-' + c + ')"' : '') +
@@ -1411,18 +1419,34 @@
     }
     return h;
   }
-  // egyszerűsített zászló mintának: csíkok (vízszintes vagy függőleges) és egy korong középen, az ország befoglaló dobozára
+  // V7.7: a minta az ország saját befoglaló dobozához igazodik (objectBoundingBox), így nem csúszik és nem ismétlődik;
+  // a címer csak kis korong, fölötte enyhe fényes réteg, hogy ne legyen rikító
   function flagPattern(c) {
     const fl = App.CTRY_INFO && App.CTRY_INFO[c] && App.CTRY_INFO[c].fl, b = App.WORLD.c[c].b;
-    if (!fl || !b) return '';
-    const x = b[0], y = b[1], w = Math.max(b[2] - b[0], .5), hh = Math.max(b[3] - b[1], .5), n = fl.c.length;
-    let s = '<pattern id="fl-' + c + '" patternUnits="userSpaceOnUse" x="' + x.toFixed(2) + '" y="' + y.toFixed(2) + '" width="' + w.toFixed(2) + '" height="' + hh.toFixed(2) + '">';
+    if (!fl) return '';
+    const n = fl.c.length;
+    let s = '<pattern id="fl-' + c + '" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1">';
     fl.c.forEach(function (col, i) {
-      s += fl.t === 'v' ? '<rect x="' + (w * i / n).toFixed(3) + '" y="0" width="' + (w / n + .02).toFixed(3) + '" height="' + hh.toFixed(3) + '" fill="' + col + '"/>'
-        : '<rect x="0" y="' + (hh * i / n).toFixed(3) + '" width="' + w.toFixed(3) + '" height="' + (hh / n + .02).toFixed(3) + '" fill="' + col + '"/>';
+      s += fl.t === 'v' ? '<rect x="' + (i / n).toFixed(4) + '" y="0" width="' + (1 / n + .002).toFixed(4) + '" height="1" fill="' + col + '"/>'
+        : '<rect x="0" y="' + (i / n).toFixed(4) + '" width="1" height="' + (1 / n + .002).toFixed(4) + '" fill="' + col + '"/>';
     });
-    if (fl.d) s += '<circle cx="' + (w / 2).toFixed(3) + '" cy="' + (hh / 2).toFixed(3) + '" r="' + (Math.min(w, hh) * .2).toFixed(3) + '" fill="' + fl.d + '"/>';
-    return s + '</pattern>';
+    if (fl.d) {
+      // a címer egy kis négyzetben (0..1), az ország arányaihoz igazítva, hogy kör maradjon a kör
+      const w = b ? Math.max(b[2] - b[0], .5) : 1, hh = b ? Math.max(b[3] - b[1], .5) : 1, S = Math.min(w, hh) * (c === 'JP' || c === 'KR' ? .34 : .26);
+      const sx = S / w, sy = S / hh, bg = fl.c[0];
+      const STAR = 'M.5 .08L.62 .38L.94 .38L.68 .58L.78 .9L.5 .7L.22 .9L.32 .58L.06 .38L.38 .38Z';
+      const shape = {
+        CN: '<path d="' + STAR + '" fill="' + fl.d + '"/>', VN: '<path d="' + STAR + '" fill="' + fl.d + '"/>',
+        MA: '<path d="' + STAR + '" fill="none" stroke="' + fl.d + '" stroke-width=".08" stroke-linejoin="round"/>',
+        CH: '<path d="M.38 .12h.24v.26h.26v.24h-.26v.26h-.24v-.26h-.26v-.24h.26z" fill="' + fl.d + '"/>',
+        BR: '<path d="M.5 .1L.95 .5L.5 .9L.05 .5Z" fill="' + fl.d + '"/><circle cx=".5" cy=".5" r=".2" fill="#002776"/>',
+        TR: '<circle cx=".44" cy=".5" r=".32" fill="' + fl.d + '"/><circle cx=".52" cy=".5" r=".26" fill="' + bg + '"/><path d="M.84 .5l-.16 .06l.1-.14v.16l-.1-.14z" fill="' + fl.d + '"/>',
+        TN: '<circle cx=".5" cy=".5" r=".42" fill="' + fl.d + '"/><circle cx=".46" cy=".5" r=".26" fill="' + bg + '"/><circle cx=".52" cy=".5" r=".2" fill="' + fl.d + '"/>',
+        LB: '<path d="M.5 .12L.78 .78H.22Z" fill="' + fl.d + '"/><rect x=".46" y=".74" width=".08" height=".16" fill="#8B5A2B"/>'
+      }[c] || '<circle cx=".5" cy=".5" r=".42" fill="' + fl.d + '"/>';
+      s += '<g transform="translate(' + (.5 - sx / 2).toFixed(4) + ' ' + (.5 - sy / 2).toFixed(4) + ') scale(' + sx.toFixed(4) + ' ' + sy.toFixed(4) + ')">' + shape + '</g>';
+    }
+    return s + '<rect width="1" height="1" fill="url(#fl-gloss)"/></pattern>';
   }
   // V7.5: kontinensnél és országnál pillek helyett pár mondat a konyháról
   function rmapInfo(counts) {
@@ -1823,6 +1847,12 @@
       return '<p class="small muted" style="margin:6px 0 0">' + App.ico('coins', 14) + ' Becsült ár ' + srv + ' főre: <b>~' + App.fmtFt(App.roundFt(c.total)) + '</b> (~' +
         App.fmtFt(App.roundFt(c.perServing)) + '/adag)' + (c.ownPrices ? ', ' + c.ownPrices + ' hozzávaló a blokkjaid áraival' : ', becsült bolti árakkal') + '.</p>';
     }
+    function listBtnHtml() {
+      const all = s.missing.every(onList), names = s.missing.map(ingName).map(esc).join(', ');
+      return all
+        ? '<button class="rv-listbtn on" id="rv-list" aria-label="A hiányzók a listán, koppints a visszavonáshoz">' + App.ico('check', 18) + '<span><b>A listán van</b><small>' + names + '</small></span><i class="rv-lx">' + App.ico('x', 16) + '</i></button>'
+        : '<button class="rv-listbtn" id="rv-list">' + App.ico('cart', 18) + '<span><b>' + s.missing.length + ' hiányzó a listára</b><small>' + names + '</small></span><i class="rv-lx">' + App.ico('plus', 16) + '</i></button>';
+    }
     function bindServings(srv) {
       function set(n) {
         ui.servings[r.id] = n;
@@ -1859,28 +1889,25 @@
     const pct = Math.round(haveN / Math.max(1, needed.length) * 100);
     const fact = function (icon, val, lab) { return '<div class="rv-fact">' + App.ico(icon, 18) + '<b>' + val + '</b><span>' + lab + '</span></div>'; };
     const ring = '<span class="rv-ring" style="--p:' + pct + '" title="' + haveN + '/' + needed.length + ' alapanyag megvan"><b>' + haveN + '/' + needed.length + '</b></span>';
-    openModal(recipePhoto(r) + '<div class="rv-hero' + (r.photo ? ' with-photo' : '') + '">' + plate(r, 112) + '<div class="rv-head"><div class="kicker">' + kicker + '</div><h2>' + esc(r.name) + '</h2>' +
+    const wished = S.isWished(r.id);
+    openModal('<div class="rv-topbtns"><button class="rv-tb" id="rv-close" aria-label="Bezár">' + ICON.close + '</button></div>' + recipePhoto(r) + '<div class="rv-hero' + (r.photo ? ' with-photo' : '') + '">' + plate(r, 112) + '<div class="rv-head"><div class="kicker">' + kicker + '</div><div class="rv-titlerow"><h2>' + esc(r.name) + '</h2><button class="rv-fav" id="rv-wish" aria-pressed="' + wished + '" aria-label="' + (wished ? 'Kedvenc, koppints az eltávolításhoz' : 'Kedvencekhez') + '">' + App.ico(wished ? 'starFill' : 'star', 22) + '</button></div>' +
       '<div class="rv-tags"><span class="rv-type">' + App.ico(dt.icon, 15) + esc(dt.name) + '</span>' + (App.isHard(r) ? '<span class="badge">haladó</span>' : '') + '</div></div></div>' +
       '<div class="rv-facts">' + fact('clock', fmtTime(r.time), 'idő') + fact('users', r.servings, 'adag') +
       (cps ? fact('coins', '~' + App.fmtFt(cps).replace(/\s*Ft$/, ''), 'Ft / adag') : '') + (prot ? fact('dumbbell', prot + ' g', 'fehérje / adag') : '') + '</div>' +
       (r.desc || r.rank ? '<p class="rv-desc">' + (r.rank ? '<span class="rv-rank" title="' + esc(App.WORLD_RANK_SOURCE || '') + '">#' + r.rank + ' a világon</span>' : '') + esc(r.desc || '') + '</p>' : '') +
       (r.about ? '<div class="rv-about"><div class="kicker">' + ci.f + ' Honnan jön?</div><p>' + esc(r.about) + '</p></div>' : '') +
       (r.anya ? '<blockquote class="anya-quote">„' + esc(r.anya) + '” <span>– Anya</span></blockquote>' : '') +
+      '<button class="rv-askrow" id="rv-ask">' + App.ico('chat', 20) + '<span><b>Kérdezz erről a receptről</b><small>Mivel helyettesíthetem? Mit igyak mellé? Meddig tart?</small></span>' + App.ico('arrowR', 18) + '</button>' +
       statHtml +
       (allow.warnings.length ? '<p class="small" style="color:var(--warn)">' + App.ico('alert', 14) + ' ' + esc(allow.warnings.join(' · ')) + '</p>' : '') +
       '<nav class="rv-jump"><button data-jump="rv-sec-ing">Hozzávalók</button><button data-jump="rv-sec-steps">Elkészítés · ' + r.steps.length + ' lépés</button></nav>' +
-      '<div class="rv-sec-h" id="rv-sec-ing"><h3>Hozzávalók</h3>' + ring + '</div><div id="rv-ings">' + ingsBlock(srv0) + '</div>' +
-      (s.missing.length ? '<p class="small">' + App.ico('cart', 14) + ' Vásárolni kell: <b>' + s.missing.map(ingName).map(esc).join(', ') + '</b></p>' : '') +
-      '<div class="rv-sec-h" id="rv-sec-steps"><h3>Elkészítés</h3><button class="chip on" id="rv-cookmode">' + App.ico('chef', 15) + ' Főzés mód</button></div>' +
+      '<div class="rv-sec-h" id="rv-sec-ing"><h3>Hozzávalók</h3>' + ring + '</div>' + (s.missing.length ? '<div id="rv-listslot">' + listBtnHtml() + '</div>' : '') + '<div id="rv-ings">' + ingsBlock(srv0) + '</div>' +
+      '<div class="rv-sec-h" id="rv-sec-steps"><h3>Elkészítés</h3></div>' +
+      '<button class="btn primary block rv-cookbtn" id="rv-cookmode">' + App.ico('chef', 18) + ' Főzés mód indítása</button>' +
       '<p class="small muted" style="margin:-4px 0 8px">Koppints egy lépésre, ha megvan.</p><ol class="steps rv-steps">' + steps + '</ol>' +
       (r.tip ? '<div class="rv-tip"><b>' + App.ico('bulb', 15) + ' Tipp:</b> ' + esc(r.tip) + '</div>' : '') +
       (r.src ? '<p class="small"><a href="' + esc(r.src) + '" target="_blank" rel="noopener">' + App.ico('heart', 14) + ' Az eredeti recept anya blogján ↗</a></p>' : '') +
-      '<div class="rv-bar">' +
-      '<button class="btn icon-btn" id="rv-close" aria-label="Bezár">' + ICON.close + '</button>' +
-      '<button class="btn icon-btn' + (S.isWished(r.id) ? ' on' : '') + '" id="rv-wish" aria-label="' + (S.isWished(r.id) ? 'Mentve' : 'Mentés') + '">' + App.ico(S.isWished(r.id) ? 'starFill' : 'star', 20) + '</button>' +
-      (s.missing.length ? '<button class="btn icon-btn" id="rv-list" aria-label="Hiányzók listára"' + (s.missing.every(onList) ? ' disabled' : '') + '>' + App.ico(s.missing.every(onList) ? 'check' : 'cart', 20) + (s.missing.every(onList) ? '' : '<i class="nb">' + s.missing.length + '</i>') + '</button>' : '') +
-      '<button class="btn icon-btn" id="rv-ask" aria-label="Kérdezek">' + App.ico('chat', 20) + '</button>' +
-      '<button class="btn primary grow" id="rv-cook">Főzés mód</button></div>', keepScroll);
+      '', keepScroll);
     modalBody.querySelectorAll('[data-jump]').forEach(function (b) { b.onclick = function () { const t = document.getElementById(b.getAttribute('data-jump')); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
     modalBody.querySelectorAll('.rv-steps [data-step]').forEach(function (li) {
       li.onclick = function (e) { if (e.target.closest('a')) return; li.classList.toggle('done'); };
@@ -1896,12 +1923,23 @@
       } else { S.addWish({ recipeId: r.id }); toast('Kívánságlistára téve'); }
       showRecipe(r.id, true);
     };
-    const lb = document.getElementById('rv-list');
-    if (lb) lb.onclick = function () {
-      const n = S.addToList(listEntries(r, s.missing, ui.servings[r.id]), r.id);
-      toast(n ? n + ' tétel felkerült a bevásárlólistára' : 'Már mind a listán van');
-      lb.innerHTML = App.ico('check', 20); lb.disabled = true;
-    };
+    // V7.7: a bevásárlólista gomb az összetevők fölött; ha mind a listán van, x-szel visszavonható
+    function bindListBtn() {
+      const lb = document.getElementById('rv-list'); if (!lb) return;
+      lb.onclick = function () {
+        const entries = listEntries(r, s.missing, ui.servings[r.id]);
+        if (s.missing.every(onList)) {
+          const k = S.removeRecipeFromList(r.id, entries);
+          toast(k ? 'Levettem a listáról' : 'Ezeket kézzel írtad fel, a listán maradnak');
+        } else {
+          const n = S.addToList(entries, r.id);
+          toast(n ? n + ' tétel felkerült a bevásárlólistára' : 'Már mind a listán van');
+        }
+        document.getElementById('rv-listslot').innerHTML = listBtnHtml();
+        bindListBtn();
+      };
+    }
+    bindListBtn();
     // V7.3: a chat gomb bemutatja a receptet (honnan jön, miért jó most), utána lehet róla kérdezni
     document.getElementById('rv-ask').onclick = function () {
       closeModal(); unlockScroll(); // a bezárás ne ugorjon vissza a régi görgetési helyre
@@ -1919,7 +1957,6 @@
         if (ui.tab === 'chat') render();
       }, 600);
     };
-    document.getElementById('rv-cook').onclick = function () { cookMode(r); };
   }
 
   // V7: főzés mód – a js/cook.js-ben (előkészítés, lépésenkénti mennyiségek, időzítők, felolvasás, hangvezérlés)
