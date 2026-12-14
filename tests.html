@@ -356,6 +356,7 @@
   });
   t('ételrajz V7.5: minden recepthez van rajz vagy tányér', App.RECIPES.every(function (r) { const a = App.dishArt(r, 40); return a === null || a.indexOf('<svg') === 0; }));
   // V7.7: kezdőknek részekre bontott lépés, eszköz/láng/mikor kész; lista visszavonás
+  t('főzés V7.12: a „Ha leragad…” mondat az előzőhöz tartozik', App.cookSentences('A hagymát 20 percig párolod, amíg aranybarna lesz. Ha leragad, adj hozzá egy kanál vizet. Hozzáadod a húst.').length === 2, App.cookSentences('A hagymát 20 percig párolod, amíg aranybarna lesz. Ha leragad, adj hozzá egy kanál vizet. Hozzáadod a húst.'));
   t('főzés V7.7: mondatokra bont, a kb. után nem vág', App.cookSentences('A hagymát kb. 5 percig pirítod. Hozzáadod a húst. Megsózod.').length === 3, App.cookSentences('A hagymát kb. 5 percig pirítod. Hozzáadod a húst. Megsózod.'));
   t('főzés V7.7: „amíg” → mikor kész', App.cookCoach('Közepes lángon pirítod, amíg üveges lesz.', null).some(function (x) { return x.k === 'until' && /üveges/.test(x.x); }));
   t('főzés V7.7: láng magyarázat', App.cookCoach('Kis lángon 20 percig főzöd.', null).some(function (x) { return x.k === 'heat'; }));

@@ -107,8 +107,15 @@
       parts.push(all.slice(last, idx + 1)); last = idx + m.length; return m;
     });
     parts.push(String(text).slice(last));
-    return parts.map(function (s) { return s.trim(); }).filter(Boolean);
+    // V7.12: a kiegészítő mondat (ha…, közben…, így…) az előzőhöz tartozik, nem külön kipipálandó lépés
+    const out = [];
+    parts.map(function (s) { return s.trim(); }).filter(Boolean).forEach(function (s) {
+      const plain = s.replace(/<[^>]*>/g, '');
+      if (out.length && SUPPLEMENT.test(plain)) out[out.length - 1] += ' ' + s; else out.push(s);
+    });
+    return out;
   }
+  const SUPPLEMENT = /^(ha|közben|eközben|így|ettől|ekkor|akkor|vigyázz|figyelj|ne |nem baj|különben|ez|ezzel|ilyenkor|addig|persze|nyugodtan|tipp)\b/i;
   App.cookSentences = sentences;
   App.cookCoach = function (text, r) {
     const f = fold(text), out = [];

@@ -329,8 +329,9 @@
         '<button class="btn" data-cm="srv+" aria-label="Több adag"' + (sess.srv >= 30 ? ' disabled' : '') + '>+</button></div>' +
         '<ul class="cm-mise">' + r.ing.map(function (i, idx) {
           const on = checked.indexOf(idx) !== -1, ok = have[i.k];
-          return '<li><label><input type="checkbox" data-chk="' + idx + '"' + (on ? ' checked' : '') + '><span class="grow">' + ctx.esc(names[idx]) +
-            (i.opt ? ' <small>elhagyható</small>' : '') + (!ok && !i.opt ? ' <small class="cm-miss">nincs itthon</small>' : '') + '</span><b data-amt="' + idx + '">' + ctx.esc(App.scaleAmount(i.a, factor())) + '</b></label></li>';
+          const amt = App.scaleAmount(i.a, factor()), cls = [!ok && !i.opt ? 'cm-nohave' : '', String(amt).length > 14 ? 'long' : ''].filter(Boolean).join(' ');
+          return '<li' + (cls ? ' class="' + cls + '"' : '') + '><label><input type="checkbox" data-chk="' + idx + '"' + (on ? ' checked' : '') + '><span class="grow">' + ctx.esc(names[idx]) +
+            (i.opt ? ' <small>elhagyható</small>' : '') + '</span><b data-amt="' + idx + '">' + ctx.esc(App.scaleAmount(i.a, factor())) + '</b></label></li>';
         }).join('') + '</ul>' +
         '<div class="cm-meta">' + App.ico('clock', 15) + ' kb. ' + ctx.esc(ctx.fmtTime ? ctx.fmtTime(r.time) : r.time + ' perc') + ' · ' + n + ' lépés' + (allTimes ? ' · ' + allTimes + ' időzítő' : '') +
         (missing ? ' · <span class="cm-miss">' + missing + ' hozzávaló hiányzik</span>' : '') + '</div>' +
