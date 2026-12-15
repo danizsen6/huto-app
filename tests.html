@@ -15,6 +15,7 @@
 <script src="js/data/recipe-details.js"></script>
 <script src="js/data/recipes-radnoti.js"></script>
 <script src="js/data/recipes-anya.js"></script>
+<script src="js/data/recipes-detailed-hazai.js"></script>
 <script src="js/data/worldmap.js"></script>
 <script src="js/data/cuisine-info.js"></script>
 <script src="js/store.js"></script>
@@ -402,6 +403,40 @@
     const cls = (txt.match(/\n\.ca-[\w-]+ \{/g) || []).map(function (s) { return s.trim(); });
     const dupc = cls.filter(function (n, i) { return cls.indexOf(n) !== i; });
     t('főzés rajz V7.11: minden .ca- osztály egyszer kap animációt', !dupc.length, dupc.join(', '));
+  })();
+  (function () {
+    // V7.13: részletes lépésleírások – ugyanannyi lépés, ugyanazok az időtartamok (sorrendben) és mennyiségek, mint az egyszerűben
+    const AMT = /(\d+(?:[.,]\d+)?|[½¼¾])(?:\s*[–-]\s*(\d+(?:[.,]\d+)?))?\s*(dkg|kg|g|dl|ml|l|ek|tk|db|gerezd|csésze|bögre|szelet|fej|marék)(?![a-záéíóöőúüű])/g;
+    const amts = function (x) { return (x.match(AMT) || []).map(function (m) { return m.replace(/\s+/g, ' '); }).sort().join(' | '); };
+    const secs = function (x) { return App.cookFindTimes(x).map(function (t) { return t.sec; }).join(','); };
+    const D = App.RECIPE_DETAILED || {}, ids = Object.keys(D);
+    const missing = [], count = [], time = [], amt = [], empty = [];
+    ids.forEach(function (id) {
+      const r = App.RECIPES.find(function (x) { return x.id === id; });
+      if (!r) { missing.push(id); return; }
+      if (D[id].length !== r.steps.length) { count.push(id + ' (' + D[id].length + ' / ' + r.steps.length + ')'); return; }
+      D[id].forEach(function (d, i) {
+        if (!d || !String(d.t || '').trim()) { empty.push(id + ' ' + (i + 1)); return; }
+        if (secs(d.t) !== secs(r.steps[i])) time.push(id + ' ' + (i + 1) + '. lépés: ' + secs(r.steps[i]) + ' ≠ ' + secs(d.t));
+        if (amts(d.t) !== amts(r.steps[i])) amt.push(id + ' ' + (i + 1) + '. lépés: ' + amts(r.steps[i]) + ' ≠ ' + amts(d.t));
+      });
+    });
+    t('részletes V7.13: van részletes leírás (legalább 20 recept)', ids.length >= 20, ids.length);
+    t('részletes V7.13: minden azonosítóhoz van recept (új konyhánál a receptfájlt is töltsd be ide)', !missing.length, missing.join(', '));
+    t('részletes V7.13: a lépésszám egyezik az egyszerű változattal', !count.length, count.join(', '));
+    t('részletes V7.13: nincs üres részletes lépés', !empty.length, empty.join(', '));
+    t('részletes V7.13: ugyanazok az időtartamok, ugyanabban a sorrendben (időzítők)', !time.length, time.join(' · '));
+    t('részletes V7.13: ugyanazok a mennyiségek (adagszámolás)', !amt.length, amt.join(' · '));
+    // visszaesés: hiányzó vagy rossz lépésszámú részletes leírásnál az egyszerű szöveg jön, nem törik el semmi
+    const r0 = App.RECIPES.find(function (x) { return !D[x.id]; });
+    t('részletes V7.13: részletes leírás nélkül az egyszerű marad', r0 && App.detailedSteps(r0) === null && !App.hasDetailed(r0));
+    const fake = { id: '__teszt', steps: ['Egy.', 'Kettő.'] };
+    D.__teszt = [{ t: 'Csak egy lépés.' }];
+    const bad = App.detailedSteps(fake) === null;
+    D.__teszt = [{ t: 'Egy, részletesen.' }, { t: 'Kettő, részletesen.' }];
+    const ok = App.hasDetailed(fake);
+    delete D.__teszt;
+    t('részletes V7.13: eltérő lépésszámnál az egyszerű szöveg jön', bad && ok);
   })();
   const sum = document.createElement('h2');
   sum.textContent = fail ? (fail + ' hiba, ' + pass + ' sikeres') : ('Minden teszt sikeres (' + pass + ')');

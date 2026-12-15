@@ -60,6 +60,7 @@
   <script src="js/data/recipes-kozelkelet.js"></script><script>__mark('recipes-kozelkelet.js')</script>
   <script src="js/data/recipes-top100.js"></script><script>__mark('recipes-top100.js')</script>
   <script src="js/data/recipes-atlas.js"></script><script>__mark('recipes-atlas.js')</script>
+  <script src="js/data/recipes-detailed-hazai.js"></script>
   <script src="js/data/worldmap.js"></script>
   <script src="js/data/worldmap-extra.js"></script>
   <script>
@@ -99,11 +100,11 @@
     const byId = {}; App.RECIPES.forEach(function (r) { byId[r.id] = r; });
 
     const ALL_COLS = [['id', 'Azonosító'], ['name', 'Név'], ['cuisine', 'Konyha'], ['country', 'Ország'], ['meal', 'Étkezés'], ['type', 'Fogás'],
-      ['time', 'Idő (perc)', 1], ['servings', 'Adag', 1], ['ing', 'Hozzávalók', 1], ['rank', 'TasteAtlas hely', 1], ['hard', 'Haladó'], ['file', 'Fájl']];
+      ['time', 'Idő (perc)', 1], ['servings', 'Adag', 1], ['ing', 'Hozzávalók', 1], ['rank', 'TasteAtlas hely', 1], ['hard', 'Haladó'], ['detailed', 'Részletes leírás'], ['file', 'Fájl']];
     const allRows = App.RECIPES.map(function (r) {
       return { id: r.id, name: r.name, cuisine: cuName(r.cuisine), country: ctry(r).n, meal: (r.meal || []).map(function (m) { return MEAL[m] || m; }).join(', '),
         type: r.acat === 'leves' ? 'leves' : (r.meal || []).indexOf('desszert') >= 0 && (r.meal || []).length === 1 ? 'desszert' : '', time: r.time || '', servings: r.servings || '',
-        ing: (r.ing || []).length, rank: r.rank || '', hard: hard(r) ? 'igen' : '', file: __SRC[r.id] || '' };
+        ing: (r.ing || []).length, rank: r.rank || '', hard: hard(r) ? 'igen' : '', detailed: (App.RECIPE_DETAILED || {})[r.id] && App.RECIPE_DETAILED[r.id].length === (r.steps || []).length ? 'igen' : '', file: __SRC[r.id] || '' };
     });
 
     const TOP_COLS = [['rank', 'Hely', 1], ['dish', 'Étel (TasteAtlas)'], ['land', 'Ország'], ['status', 'Állapot'], ['id', 'Recept azonosító'], ['name', 'Recept az appban']];

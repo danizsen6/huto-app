@@ -113,8 +113,8 @@
   const AMT_RE = /(\d+(?:[.,]\d+)?|[½¼¾])(?:\s*[–-]\s*(\d+(?:[.,]\d+)?))?\s*(dkg|kg|g|dl|ml|l|ek|tk|db|gerezd|csésze|bögre|szelet|fej|marék)(?![a-záéíóöőúüű])/g;
 
   // lépés → { html, plain, ings:[idx], times:[...] }
-  function analyse(r, i, factor, ctx, names) {
-    const text = r.steps[i];
+  function analyse(r, i, factor, ctx, names, alt) {
+    const text = alt || r.steps[i];
     const ings = findIngs(text, r, names);
     const times = findTimes(text);
     const marks = ings.map(function (h) { return { s: h.s, e: h.e, t: 'i', idx: h.idx }; })
@@ -149,6 +149,27 @@
     return analyse(r, i, factor || 1, ctx, names);
   };
   App.cookFindTimes = findTimes;
+
+  // ---------- V7.13: részletes lépésleírások (js/data/recipes-detailed-*.js) ----------
+  // A részletes változat csak akkor él, ha pontosan annyi lépése van, mint az egyszerűnek; különben az egyszerű szöveg jön.
+  App.detailedSteps = function (r) {
+    const d = r && App.RECIPE_DETAILED && App.RECIPE_DETAILED[r.id];
+    if (!d || !r.steps || d.length !== r.steps.length) return null;
+    return d.every(function (x) { return x && typeof x.t === 'string' && x.t.trim(); }) ? d : null;
+  };
+  App.hasDetailed = function (r) { return !!App.detailedSteps(r); };
+  // a Részletes kapcsoló állása közös a főzés módban és a receptablakban; ha még nem állítottad, kezdő szinten be van kapcsolva
+  App.cookDetailOn = function (beginner) { return pref.detail === undefined ? !!beginner : !!pref.detail; };
+  App.setCookDetail = function (on) { pref.detail = !!on; savePref(); };
+  // az „Ehhez kell · Láng · Mikor kész?” sor a részletes adatból (ahol nincs megadva, a becslés marad)
+  function coachFrom(d, est) {
+    const out = [];
+    const pick = function (k) { return est.filter(function (x) { return x.k === k; })[0]; };
+    if (d.eszkoz) out.push({ k: 'tool', t: 'Ehhez kell', x: d.eszkoz }); else if (pick('tool')) out.push(pick('tool'));
+    if (d.lang) out.push({ k: 'heat', t: /^Sütő/.test(d.lang) ? 'Sütő' : 'Láng', x: d.lang.replace(/^Sütő:\s*/, '') }); else if (pick('heat')) out.push(pick('heat'));
+    if (d.kesz) out.push({ k: 'until', t: 'Mikor kész?', x: d.kesz }); else if (pick('until')) out.push(pick('until'));
+    return out;
+  }
 
   // ---------- Időzítők ----------
   function fmtClock(sec) { const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s2 = sec % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s2).padStart(2, '0'); }
@@ -340,7 +361,9 @@
     }
     function stepHtml(d) {
       const i = sess.step;
-      const a = analyse(r, i, factor(), ctx, names);
+      // V7.13: ha van részletes leírás, bekapcsolt Részletesnél az jön (ugyanazok az idők és mennyiségek, így az időzítők is ugyanazok)
+      const dd = detailOn() && App.detailedSteps(r) ? App.detailedSteps(r)[i] : null;
+      const a = analyse(r, i, factor(), ctx, names, dd ? dd.t : null);
       const have = ctx.have();
       const tips = (ctx.tips || []).filter(function (t) { return t.re.test(r.steps[i]); });
       const nextTxt = i < n - 1 ? r.steps[i + 1] : '';
@@ -348,14 +371,16 @@
       // V7.2: a lépés műveletét mutató kis mozgó rajz (vágás, főzés, pirítás, sütés…)
       const art = App.cookArt ? App.cookArt(r.steps[i], r) : null;
       // V7.3: „Részletes” mód – a lépésben előforduló fogások kezdőknek is érthető magyarázata
-      const det = detailOn() && App.cookDetails ? App.cookDetails(r.steps[i], r) : [];
+      // (a részletes szöveg már elmondja, ezért mellette nem ismételjük a szószedetet)
+      const det = !dd && detailOn() && App.cookDetails ? App.cookDetails(r.steps[i], r) : [];
       // V7.7: kezdőknek bővebben: eszközök, láng, mikor kész, és a hosszú lépés részekre bontva
-      const coach = detailOn() && App.cookCoach ? App.cookCoach(r.steps[i], r) : [];
-      const parts = detailOn() && App.cookSentences ? App.cookSentences(a.html) : [];
+      const est = detailOn() && App.cookCoach ? App.cookCoach(r.steps[i], r) : [];
+      const coach = dd ? coachFrom(dd, est) : est;
+      const parts = !dd && detailOn() && App.cookSentences ? App.cookSentences(a.html) : [];
       return '<div class="cm-card' + (d > 0 ? ' in-r' : d < 0 ? ' in-l' : '') + '">' +
         (art ? '<div class="cm-art" aria-hidden="true">' + art.svg + '<span class="ca-cap">' + art.name + '</span>' + (art.alsoName ? '<span class="ca-also">+ ' + art.alsoName + '</span>' : '') + '</div>' : '') +
         '<div class="cm-num">' + (i + 1) + '. lépés <span>/ ' + n + '</span></div>' +
-        (parts.length > 1 ? '<ol class="cm-txt cm-sub">' + parts.map(function (p) { return '<li data-sub role="checkbox" aria-checked="false" tabindex="0"><i>' + App.ico('check', 13) + '</i><span>' + p + '</span></li>'; }).join('') + '</ol>' : '<p class="cm-txt">' + a.html + '</p>') +
+        (parts.length > 1 ? '<ol class="cm-txt cm-sub">' + parts.map(function (p) { return '<li data-sub role="checkbox" aria-checked="false" tabindex="0"><i>' + App.ico('check', 13) + '</i><span>' + p + '</span></li>'; }).join('') + '</ol>' : '<p class="cm-txt' + (dd ? ' cm-long' : '') + '">' + a.html + '</p>') +
         // V7.3: az időzítő közvetlenül a szöveg alatt, nagy gombként (eddig a hozzávalók alá csúszott)
         (tm ? '<div class="cm-tbtns">' + tm + '</div>' : '') +
         (coach.length ? '<div class="cm-coach">' + coach.map(function (x) { return '<div class="cm-co cm-co-' + x.k + '">' + App.ico({ tool: 'cutlery', heat: 'flame', until: 'check' }[x.k], 16) + '<span><b>' + ctx.esc(x.t) + '</b>' + ctx.esc(x.x) + '</span></div>'; }).join('') + '</div>' : '') +
@@ -363,7 +388,7 @@
           return '<p>' + (x.t ? '<b>' + ctx.esc(x.t) + ':</b> ' : '') + ctx.esc(x.x) + '</p>';
         }).join('') + '</div>' : '') +
         (a.ings.length ? '<div class="cm-need"><div class="cm-lab">Kell hozzá</div><div class="cm-chips">' + a.ings.map(function (idx) { return ingChip(idx, have); }).join('') + '</div></div>' : '') +
-        (det.length ? '' : tips.map(function (t) { return '<div class="tip">' + App.ico('bulb', 14) + ' ' + ctx.esc(t.tip) + '</div>'; }).join('')) +
+        (det.length || dd ? '' : tips.map(function (t) { return '<div class="tip">' + App.ico('bulb', 14) + ' ' + ctx.esc(t.tip) + '</div>'; }).join('')) +
         (i === n - 1 && r.tip ? '<div class="tip">' + App.ico('bulb', 14) + ' <b>Tipp:</b> ' + ctx.esc(r.tip) + '</div>' : '') +
         '</div>' +
         (nextTxt ? '<button class="cm-next" data-cm="next"><span>Utána</span>' + ctx.esc(nextTxt) + '</button>' : '');
@@ -381,7 +406,7 @@
       const on = (sess.timers || []).some(function (x) { return x.step === i && x.k === k && !x.done; });
       return '<button class="btn cm-tbtn' + (on ? ' on' : '') + '" data-ct="' + k + '">' + App.ico('timer', 18) + '<span>' + (on ? 'Fut az időzítő' : 'Időzítő indítása') + '</span><b>' + ctx.esc(fmtDur(t.sec)) + '</b></button>';
     }
-    function detailOn() { return pref.detail === undefined ? !!ctx.beginner : !!pref.detail; }
+    function detailOn() { return App.cookDetailOn(ctx.beginner); }
     function fsIdx() { return pref.fs === undefined || pref.fs === null ? 1 : pref.fs; }
     function draw(d) {
       // V7.3: három betűméret (a 0-s méret eddig az 1-esre esett vissza, ezért csak kettő látszott)

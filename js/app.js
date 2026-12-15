@@ -1902,15 +1902,25 @@
       document.getElementById('srv-minus').onclick = function () { set(Math.max(1, srv - 1)); };
       document.getElementById('srv-plus').onclick = function () { set(Math.min(30, srv + 1)); };
     }
-    // egy magyarázat receptenként csak egyszer jelenjen meg (az első lépésnél, ahol előkerül)
-    const shownTips = [];
-    const steps = r.steps.map(function (txt) {
-      const tips = beginner ? App.COOKING_TIPS.filter(function (t) {
-        if (shownTips.indexOf(t) !== -1 || !t.re.test(txt)) return false;
-        shownTips.push(t); return true;
-      }) : [];
-      return '<li data-step tabindex="0"><span class="st-txt">' + esc(txt) + '</span>' + tips.map(function (t) { return '<div class="tip">' + App.ico('bulb', 14) + ' ' + esc(t.tip) + '</div>'; }).join('') + '</li>';
-    }).join('');
+    // V7.13: Részletes kapcsoló – ha a receptnek van részletes leírása, a lépések helyén az jön (ugyanannyi lépés);
+    // az állása közös a főzés móddal, kezdő szinten alapból bekapcsolva
+    const detSteps = App.detailedSteps ? App.detailedSteps(r) : null;
+    function stepsHtml() {
+      const on = !!detSteps && App.cookDetailOn(beginner);
+      // egy magyarázat receptenként csak egyszer jelenjen meg (az első lépésnél, ahol előkerül); a részletes szöveg mellett nem kell
+      const shownTips = [];
+      return r.steps.map(function (txt, k) {
+        const tips = beginner && !on ? App.COOKING_TIPS.filter(function (t) {
+          if (shownTips.indexOf(t) !== -1 || !t.re.test(txt)) return false;
+          shownTips.push(t); return true;
+        }) : [];
+        return '<li data-step tabindex="0"' + (on ? ' class="st-long"' : '') + '><span class="st-txt">' + esc(on ? detSteps[k].t : txt) + '</span>' + tips.map(function (t) { return '<div class="tip">' + App.ico('bulb', 14) + ' ' + esc(t.tip) + '</div>'; }).join('') + '</li>';
+      }).join('');
+    }
+    function detBtnHtml() {
+      const on = App.cookDetailOn(beginner);
+      return '<button class="rv-detail' + (on ? ' on' : '') + '" id="rv-detail" role="switch" aria-checked="' + on + '">' + App.ico('bulb', 15) + 'Részletes</button>';
+    }
     let statHtml = '';
     if (stat) {
       statHtml = '<div class="card" style="background:var(--surface-2)"><b>Korábban</b><div class="small">' + stat.count + '× főzted, utoljára ' +
@@ -1943,16 +1953,31 @@
       (allow.warnings.length ? '<p class="small" style="color:var(--warn)">' + App.ico('alert', 14) + ' ' + esc(allow.warnings.join(' · ')) + '</p>' : '') +
       // V7.12: nincs külön laktózmentes panel és ugrógomb-sor: a hozzávalókban már a laktózmentes változat áll
       '<div class="rv-sec-h" id="rv-sec-ing"><h3>Hozzávalók</h3>' + ring + '</div>' + (s.missing.length ? '<div id="rv-listslot">' + listBtnHtml() + '</div>' : '') + '<div id="rv-ings">' + ingsBlock(srv0) + '</div>' +
-      '<div class="rv-sec-h" id="rv-sec-steps"><h3>Elkészítés</h3></div>' +
+      '<div class="rv-sec-h" id="rv-sec-steps"><h3>Elkészítés</h3>' + (detSteps ? detBtnHtml() : '') + '</div>' +
       '<button class="btn primary block rv-cookbtn" id="rv-cookmode">' + App.ico('chef', 18) + ' Főzés mód indítása</button>' +
-      '<p class="small muted" style="margin:-4px 0 8px">Koppints egy lépésre, ha megvan.</p><ol class="steps rv-steps">' + steps + '</ol>' +
+      '<p class="small muted" style="margin:-4px 0 8px">Koppints egy lépésre, ha megvan.</p><ol class="steps rv-steps" id="rv-steps">' + stepsHtml() + '</ol>' +
       (r.tip ? '<div class="rv-tip"><b>' + App.ico('bulb', 15) + ' Tipp:</b> ' + esc(r.tip) + '</div>' : '') +
       (r.src ? '<p class="small"><a href="' + esc(r.src) + '" target="_blank" rel="noopener">' + App.ico('heart', 14) + ' Az eredeti recept anya blogján ↗</a></p>' : '') +
       '', keepScroll);
-    modalBody.querySelectorAll('.rv-steps [data-step]').forEach(function (li) {
-      li.onclick = function (e) { if (e.target.closest('a')) return; li.classList.toggle('done'); };
-      li.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); li.classList.toggle('done'); } };
-    });
+    function bindSteps() {
+      modalBody.querySelectorAll('.rv-steps [data-step]').forEach(function (li) {
+        li.onclick = function (e) { if (e.target.closest('a')) return; li.classList.toggle('done'); };
+        li.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); li.classList.toggle('done'); } };
+      });
+    }
+    bindSteps();
+    const detBtn = document.getElementById('rv-detail');
+    if (detBtn) detBtn.onclick = function () {
+      // a kipipált lépések megmaradnak, csak a szöveg cserélődik
+      const done = [].map.call(modalBody.querySelectorAll('.rv-steps [data-step]'), function (li) { return li.classList.contains('done'); });
+      App.setCookDetail(!App.cookDetailOn(beginner));
+      detBtn.outerHTML = detBtnHtml();
+      const ol = document.getElementById('rv-steps');
+      ol.innerHTML = stepsHtml();
+      ol.querySelectorAll('[data-step]').forEach(function (li, k) { if (done[k]) li.classList.add('done'); });
+      bindSteps();
+      document.getElementById('rv-detail').onclick = detBtn.onclick;
+    };
     document.getElementById('rv-cookmode').onclick = function () { cookMode(r); };
     document.getElementById('rv-close').onclick = closeModal;
     bindServings(srv0);
